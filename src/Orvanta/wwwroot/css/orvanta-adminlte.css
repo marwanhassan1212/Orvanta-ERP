@@ -1,0 +1,352 @@
+﻿:root {
+    --orvanta-navy: #172235;
+    --orvanta-navy-soft: #202D43;
+    --orvanta-navy-hover: #2B3A52;
+    --orvanta-gold: #C5A46D;
+    --orvanta-gold-light: #E0C99E;
+    --orvanta-gold-soft: rgba(197, 164, 109, 0.14);
+    --orvanta-ivory: #F5F2EB;
+    --orvanta-white: #FFFFFF;
+    --orvanta-border: #EAE5DB;
+    --orvanta-text: #252B35;
+    --orvanta-muted: #7D8490;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    direction: ltr;
+    text-align: left;
+    background-color: var(--orvanta-ivory) !important;
+    color: var(--orvanta-text);
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+.app-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: row;
+}
+
+/* Sidebar with Dedicated Scroll */
+.app-sidebar.orvanta-sidebar {
+    background-color: var(--orvanta-navy) !important;
+    color: #FFFFFF;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+    .app-sidebar.orvanta-sidebar .sidebar-wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-bottom: 18px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(197, 164, 109, 0.45) rgba(255, 255, 255, 0.04);
+    }
+
+        .app-sidebar.orvanta-sidebar .sidebar-wrapper::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .app-sidebar.orvanta-sidebar .sidebar-wrapper::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            margin: 6px 0;
+        }
+
+        .app-sidebar.orvanta-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb {
+            background: rgba(197, 164, 109, 0.42);
+            border-radius: 999px;
+            border: 1px solid rgba(23, 34, 53, 0.6);
+        }
+
+            .app-sidebar.orvanta-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb:hover {
+                background: var(--orvanta-gold);
+            }
+
+.app-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--orvanta-ivory);
+}
+
+.app-content {
+    flex: 1 1 auto;
+}
+
+.orvanta-brand {
+    min-height: 76px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.orvanta-brand-badge {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid rgba(197, 164, 109, 0.65);
+    background: rgba(197, 164, 109, 0.12);
+    color: var(--orvanta-gold-light);
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.orvanta-brand-sub {
+    color: #AAB3C1;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.orvanta-sidebar .nav-header {
+    color: var(--orvanta-gold) !important;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 14px 16px 6px;
+}
+
+.orvanta-sidebar .sidebar-menu .nav-item {
+    width: 100%;
+}
+
+.orvanta-sidebar .sidebar-menu .nav-link {
+    color: #D5DCE6;
+    border-radius: 8px;
+    margin: 2px 10px;
+    padding: 9px 12px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+    .orvanta-sidebar .sidebar-menu .nav-link:hover {
+        background-color: var(--orvanta-navy-hover);
+        color: #FFFFFF;
+    }
+
+    .orvanta-sidebar .sidebar-menu .nav-link.active {
+        background-color: var(--orvanta-gold-soft);
+        color: var(--orvanta-gold-light);
+        border: 1px solid rgba(197, 164, 109, 0.22);
+        font-weight: 600;
+    }
+
+.orvanta-sidebar .nav-icon {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    margin: 0 !important;
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #AAB5C5;
+    font-size: 15px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.orvanta-sidebar .sidebar-menu .nav-link p {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-block !important;
+    float: none !important;
+    line-height: 1.25;
+    flex: 1 1 auto;
+}
+
+.orvanta-sidebar .sidebar-menu .nav-link:hover .nav-icon {
+    color: #FFFFFF;
+}
+
+.orvanta-sidebar .sidebar-menu .nav-link.active .nav-icon {
+    color: var(--orvanta-gold);
+}
+
+.app-header.navbar {
+    background-color: var(--orvanta-white) !important;
+    border-bottom: 1px solid var(--orvanta-border) !important;
+    min-height: 76px;
+}
+
+.orvanta-eyebrow {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    color: #A18A65;
+}
+
+.orvanta-notif-btn {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-color: var(--orvanta-border);
+    color: #6D7480;
+}
+
+    .orvanta-notif-btn:hover {
+        border-color: var(--orvanta-gold);
+        background-color: var(--orvanta-gold-soft);
+        color: #967647;
+    }
+
+.orvanta-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background-color: #F7F1E6;
+    border: 1px solid #D8C49F;
+    color: #8B7047;
+    font-weight: 700;
+    font-family: Georgia, serif;
+}
+
+.card {
+    background-color: var(--orvanta-white);
+    border: 1px solid var(--orvanta-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(32, 39, 52, 0.04);
+}
+
+.card-header {
+    border-bottom-color: var(--orvanta-border);
+}
+
+.card-footer {
+    border-top-color: var(--orvanta-border);
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+    .table thead th {
+        background-color: #FAF8F4 !important;
+        color: var(--orvanta-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        border-bottom-color: var(--orvanta-border);
+    }
+
+.form-control,
+.form-select {
+    border-color: #DFD8CA;
+    border-radius: 8px;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--orvanta-gold);
+        box-shadow: 0 0 0 0.2rem rgba(197, 164, 109, 0.18);
+    }
+
+.btn-primary {
+    background-color: var(--orvanta-navy);
+    border-color: var(--orvanta-navy);
+    border-radius: 8px;
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background-color: var(--orvanta-navy-soft);
+        border-color: var(--orvanta-gold);
+    }
+
+.btn-outline-secondary,
+.btn-outline-dark {
+    border-radius: 8px;
+}
+
+.app-footer {
+    background-color: var(--orvanta-white) !important;
+    border-top: 1px solid var(--orvanta-border) !important;
+}
+
+.app-header.navbar {
+    background-color: var(--orvanta-white) !important;
+    border-bottom: 1px solid var(--orvanta-border) !important;
+    min-height: 58px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.orvanta-eyebrow {
+    display: block;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #A18A65;
+    line-height: 1.1;
+    margin-bottom: 1px;
+}
+
+.app-header.navbar h1 {
+    font-size: 17px !important;
+    line-height: 1.2;
+}
+
+.app-header.navbar small.text-secondary {
+    font-size: 11px;
+    line-height: 1.15;
+    display: block;
+    margin-top: 1px;
+}
+
+.orvanta-notif-btn {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-color: var(--orvanta-border);
+    color: #6D7480;
+    font-size: 14px;
+}
+
+    .orvanta-notif-btn:hover {
+        border-color: var(--orvanta-gold);
+        background-color: var(--orvanta-gold-soft);
+        color: #967647;
+    }
+
+.orvanta-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background-color: #F7F1E6;
+    border: 1px solid #D8C49F;
+    color: #8B7047;
+    font-weight: 700;
+    font-family: Georgia, serif;
+    font-size: 14px;
+}

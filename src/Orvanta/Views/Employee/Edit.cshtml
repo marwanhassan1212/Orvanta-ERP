@@ -1,0 +1,65 @@
+﻿@using Orvanta.ViewModels
+@model EditEmployeeViewModel
+
+@{
+    ViewData["Title"] = "Edit Employee";
+    ViewData["Subtitle"] = "Update employee details and assigned role";
+    Layout = "_Layout";
+
+    var roles = ViewBag.Roles as string[] ?? Array.Empty<string>();
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h2 class="h5 fw-bold mb-0">Edit Employee</h2>
+        <div class="text-secondary small">Modify employee details or role assignment</div>
+    </div>
+    <a asp-controller="Employee" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        Back to List
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-controller="Employee" asp-action="Edit" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
+            }
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="FullName" class="form-label small fw-semibold">Full Name</label>
+                    <input asp-for="FullName" class="form-control form-control-sm" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label small fw-semibold">Phone Number</label>
+                    <input asp-for="PhoneNumber" type="tel" class="form-control form-control-sm" placeholder="e.g. +20 100 000 0000" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Role" class="form-label small fw-semibold">Role</label>
+                    <select asp-for="Role" class="form-select form-select-sm">
+                        <option value="">-- Select Role --</option>
+                        @foreach (var role in roles)
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Role" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-controller="Employee" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-sm px-4">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
