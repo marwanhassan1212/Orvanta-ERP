@@ -20,7 +20,8 @@ namespace Orvanta.Controllers
             "Manager",
             "Accountant",
             "SalesEmployee",
-            "WarehouseEmployee"
+            "WarehouseEmployee",
+            "Driver"
         };
 
         private const int PageSize = 10;

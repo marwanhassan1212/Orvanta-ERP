@@ -163,6 +163,28 @@
                                 <p>Sales Invoices</p>
                             </a>
                         </li>
+                        
+                        @if (User.IsInRole("Driver"))
+                        {
+                            <li class="nav-header">DELIVERY OPERATIONS</li>
+
+                            <li class="nav-item">
+                                <a asp-controller="DriverDeliveries" asp-action="MyDeliveries"
+                                   class="nav-link @(IsActive("DriverDeliveries") ? "active" : "")">
+                                    <span class="nav-icon">⇢</span>
+                                    <p>My Deliveries</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-controller="DriverDeliveries" asp-action="History"
+                                   class="nav-link @(IsActive("DriverDeliveries") ? "active" : "")">
+                                    <span class="nav-icon">◷</span>
+                                    <p>Delivery History</p>
+                                </a>
+                            </li>
+                        }
+
                         <li class="nav-item">
                             <a asp-controller="Deliveries" asp-action="Index"
                                class="nav-link @(IsActive("Deliveries") ? "active" : "")">
