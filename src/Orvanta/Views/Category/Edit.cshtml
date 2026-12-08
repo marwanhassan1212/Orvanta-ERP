@@ -1,0 +1,61 @@
+﻿@using Orvanta.ViewModels.Categories
+@model CategoryUpdateViewModel
+
+@{
+    ViewData["Title"] = "Edit Category";
+    ViewData["Subtitle"] = "Update category details and status";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h2 class="h5 fw-bold mb-0">Edit Category</h2>
+        <div class="text-secondary small">Modify category name, description, or status</div>
+    </div>
+    <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        Back to List
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-controller="Category" asp-action="Edit" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
+            }
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Name" class="form-label small fw-semibold"></label>
+                    <input asp-for="Name" class="form-control form-control-sm" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6 d-flex align-items-end">
+                    <div class="form-check mb-1">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Active</label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="Description"
+                              rows="3"
+                              class="form-control form-control-sm"
+                              placeholder="Optional category description (up to 500 characters)"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-sm px-4">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿namespace Orvanta.Models.Entities
+﻿namespace Orvanta.Models
 {
     public class StockTransferItem
     {

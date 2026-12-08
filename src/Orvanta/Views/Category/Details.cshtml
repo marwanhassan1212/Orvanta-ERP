@@ -1,0 +1,125 @@
+﻿@using Orvanta.ViewModels.Categories
+@model CategoryDetailsViewModel
+
+@{
+    ViewData["Title"] = "Category Details";
+    ViewData["Subtitle"] = "Inspect category metadata and associated product counts";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="h5 fw-bold mb-0">@Model.Name</h2>
+            @if (Model.IsActive)
+            {
+                <span class="badge text-bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary">Inactive</span>
+            }
+        </div>
+        <div class="text-secondary small">Category #@Model.Id overview and product breakdown</div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a asp-controller="Category" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-sm px-3">
+            ✎ Edit
+        </a>
+
+        @if (Model.IsActive)
+        {
+            <form asp-controller="Category" asp-action="Deactivate" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    ⏻ Deactivate
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-controller="Category" asp-action="Activate" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-success btn-sm px-3">
+                    ✓ Activate
+                </button>
+            </form>
+        }
+
+        <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
+            Back to List
+        </a>
+    </div>
+</div>
+
+<!-- Product Summary Cards -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-sm-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+                <span class="orvanta-eyebrow">TOTAL PRODUCTS</span>
+                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalProducts</div>
+                <small class="text-secondary">Assigned to this category</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+                <span class="orvanta-eyebrow">ACTIVE PRODUCTS</span>
+                <div class="h4 fw-bold mb-0 mt-1 text-success">@Model.ActiveProducts</div>
+                <small class="text-secondary">Currently active in catalog</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+                <span class="orvanta-eyebrow">INACTIVE PRODUCTS</span>
+                <div class="h4 fw-bold mb-0 mt-1 text-secondary">@Model.InactiveProducts</div>
+                <small class="text-secondary">Disabled or archived items</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Information Card -->
+<div class="card shadow-sm">
+    <div class="card-header bg-transparent py-3">
+        <h3 class="h6 fw-bold mb-0">Category Information</h3>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0 g-3">
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Category ID</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">#@Model.Id</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Category Name</dt>
+            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.Name</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Status</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">
+                @if (Model.IsActive)
+                {
+                    <span class="badge text-bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Inactive</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Created At</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">
+                @(Model.CreatedAt == default ? "—" : Model.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
+            </dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Description</dt>
+            <dd class="col-sm-9 col-lg-10 text-secondary mb-0">
+                @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
+            </dd>
+        </dl>
+    </div>
+</div>

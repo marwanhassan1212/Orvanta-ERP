@@ -1,7 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Orvanta.Models.Entities;
+using Orvanta.Models;
 
 namespace Orvanta.Data.Configurations
 {

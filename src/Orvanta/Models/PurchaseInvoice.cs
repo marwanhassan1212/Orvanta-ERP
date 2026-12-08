@@ -1,6 +1,7 @@
-﻿using Orvanta.Models.Enums;
+﻿using Orvanta.Models;
+using Orvanta.Models.Enums;
 
-namespace Orvanta.Models.Entities
+namespace Orvanta.Models
 {
     public class PurchaseInvoice
     {

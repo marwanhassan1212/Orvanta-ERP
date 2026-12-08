@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Orvanta.Models.Entities;
+using Orvanta.Models;
 
 namespace Orvanta.Models
 {

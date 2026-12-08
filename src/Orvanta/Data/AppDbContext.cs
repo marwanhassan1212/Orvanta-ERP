@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Orvanta.Models;
-using Orvanta.Models.Entities;
+
 
 namespace Orvanta.Data
 {

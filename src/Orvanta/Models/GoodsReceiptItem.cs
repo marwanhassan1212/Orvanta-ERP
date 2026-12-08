@@ -1,5 +1,4 @@
-﻿namespace Orvanta.Models.Entities
-{
+﻿namespace Orvanta.Models;
     public class GoodsReceiptItem
     {
         public int Id { get; set; }
@@ -14,4 +13,3 @@
         public ICollection<PurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new List<PurchaseInvoiceItem>();
 
     }
-}

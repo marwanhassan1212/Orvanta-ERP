@@ -1,6 +1,6 @@
 ﻿using Orvanta.Models.Enums;
 
-namespace Orvanta.Models.Entities
+namespace Orvanta.Models
 {
     public class Delivery
     {

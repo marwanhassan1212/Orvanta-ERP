@@ -1,7 +1,5 @@
 ﻿using Orvanta.Models.Enums;
-using Orvanta.Models;
-
-namespace Orvanta.Models.Entities
+namespace Orvanta.Models
 {
     public class PurchaseOrder
     {

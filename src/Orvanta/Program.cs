@@ -3,8 +3,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Orvanta.Data;
 using Orvanta.Models;
+using Orvanta.Repositories.Implementations;
+using Orvanta.Repositories.Interfaces;
 using Orvanta.Services;
 using Orvanta.Services.ApplicationSignInManager;
+using Orvanta.Services.Implementations;
+using Orvanta.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,6 +82,21 @@ builder.Services.ConfigureApplicationCookie(options =>
         }
     };
 });
+
+// Repositories
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
+// Services
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+
+// Unit of Work
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+
+
 
 var app = builder.Build();
 
