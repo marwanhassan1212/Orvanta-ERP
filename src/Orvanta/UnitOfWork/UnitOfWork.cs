@@ -10,14 +10,26 @@ namespace Orvanta.Repositories.Implementations
 
         public IProductRepository Products { get; }
         public ICategoryRepository Categories { get; }
+        public ICustomerRepository Customers { get; }
+        public ISupplierRepository Suppliers { get; }
+        public IWarehouseRepository Warehouses { get; }
+        public IEmployeeRepository Employees { get; }
 
         public UnitOfWork(AppDbContext db,
             ICategoryRepository categoryRepository,
-            IProductRepository productRepository)
+            IProductRepository productRepository,
+            ICustomerRepository customerRepository,
+            ISupplierRepository supplierRepository,
+            IWarehouseRepository warehouseRepository,
+            IEmployeeRepository employeeRepository)
         {
             _db = db;
             Categories = categoryRepository;
             Products = productRepository;
+            Customers = customerRepository;
+            Suppliers = supplierRepository;
+            Warehouses = warehouseRepository;
+            Employees = employeeRepository;
         }
 
         public async Task<int> SaveChangesAsync()

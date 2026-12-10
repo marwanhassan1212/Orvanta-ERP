@@ -1,0 +1,255 @@
+﻿@using System.Collections
+@using Orvanta.ViewModels.Warehouses
+@model WarehouseIndexViewModel
+
+@{
+    ViewData["Title"] = "Warehouses";
+    ViewData["Subtitle"] = "Manage storage locations, codes, and operational status";
+    Layout = "_Layout";
+
+    var filter = Model?.Filter ?? new WarehouseFilterViewModel();
+    var items = new List<WarehouseListItemViewModel>();
+
+    int pageNumber = filter.PageNumber > 0 ? filter.PageNumber : 1;
+    int pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
+    int totalCount = 0;
+
+    if (Model?.Warehouses != null)
+    {
+        var pagedType = Model.Warehouses.GetType();
+        var itemsProp = pagedType.GetProperty("Items") ?? pagedType.GetProperty("Data") ?? pagedType.GetProperty("Results");
+
+        if (itemsProp?.GetValue(Model.Warehouses) is IEnumerable enumItems)
+        {
+            foreach (var item in enumItems)
+            {
+                if (item is WarehouseListItemViewModel whItem)
+                {
+                    items.Add(whItem);
+                }
+            }
+        }
+
+        var totalProp = pagedType.GetProperty("TotalCount") ?? pagedType.GetProperty("TotalItems") ?? pagedType.GetProperty("Count");
+        if (totalProp?.GetValue(Model.Warehouses) != null && int.TryParse(totalProp.GetValue(Model.Warehouses)?.ToString(), out var tc))
+        {
+            totalCount = tc;
+        }
+
+        var pageProp = pagedType.GetProperty("PageNumber") ?? pagedType.GetProperty("CurrentPage");
+        if (pageProp?.GetValue(Model.Warehouses) != null && int.TryParse(pageProp.GetValue(Model.Warehouses)?.ToString(), out var pn) && pn > 0)
+        {
+            pageNumber = pn;
+        }
+
+        var sizeProp = pagedType.GetProperty("PageSize");
+        if (sizeProp?.GetValue(Model.Warehouses) != null && int.TryParse(sizeProp.GetValue(Model.Warehouses)?.ToString(), out var ps) && ps > 0)
+        {
+            pageSize = ps;
+        }
+    }
+
+    var totalPages = totalCount > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 0;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h2 class="h5 fw-bold mb-0">Warehouses</h2>
+        <div class="text-secondary small">Browse, filter, and manage active storage facilities</div>
+    </div>
+    <a asp-controller="Warehouse" asp-action="Create" class="btn btn-primary btn-sm px-3">
+        Add Warehouse
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form asp-controller="Warehouse" asp-action="Index" method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="PageSize" value="@pageSize" />
+
+            <div class="col-12 col-md-5 col-lg-4">
+                <label class="form-label small fw-semibold mb-1">Search</label>
+                <input type="text"
+                       name="SearchTerm"
+                       value="@filter.SearchTerm"
+                       class="form-control form-control-sm"
+                       placeholder="Search by name, code, or location..." />
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Status</label>
+                <select name="IsActive" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="true" selected="@(filter.IsActive == true)">Active</option>
+                    <option value="false" selected="@(filter.IsActive == false)">Inactive</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-6 d-flex justify-content-end align-items-center gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
+                <a asp-controller="Warehouse" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Warehouse Name</th>
+                        <th>Location</th>
+                        <th>Created At</th>
+                        <th>Status</th>
+                        <th class="text-end" style="width: 145px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">No warehouses found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var wh in items)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-secondary">@wh.Code</td>
+                                <td class="fw-semibold">@wh.Name</td>
+                                <td>@(string.IsNullOrWhiteSpace(wh.Location) ? "—" : wh.Location)</td>
+                                <td>@(wh.CreatedAt == default ? "—" : wh.CreatedAt.ToString("yyyy-MM-dd"))</td>
+                                <td>
+                                    @if (wh.IsActive)
+                                    {
+                                        <span class="badge text-bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <!-- Details -->
+                                        <a asp-controller="Warehouse"
+                                           asp-action="Details"
+                                           asp-route-id="@wh.Id"
+                                           class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
+                                           style="width: 32px; height: 32px;"
+                                           title="Warehouse Details"
+                                           aria-label="Warehouse Details">
+                                            👁
+                                        </a>
+
+                                        <!-- Edit -->
+                                        <a asp-controller="Warehouse"
+                                           asp-action="Edit"
+                                           asp-route-id="@wh.Id"
+                                           class="btn btn-outline-dark btn-sm d-inline-flex align-items-center justify-content-center"
+                                           style="width: 32px; height: 32px;"
+                                           title="Edit Warehouse"
+                                           aria-label="Edit Warehouse">
+                                            ✎
+                                        </a>
+
+                                        <!-- Activate / Deactivate -->
+                                        @if (wh.IsActive)
+                                        {
+                                            <form asp-controller="Warehouse"
+                                                  asp-action="Deactivate"
+                                                  asp-route-id="@wh.Id"
+                                                  method="post"
+                                                  class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center"
+                                                        style="width: 32px; height: 32px;"
+                                                        title="Deactivate Warehouse"
+                                                        aria-label="Deactivate Warehouse">
+                                                    ⏻
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Warehouse"
+                                                  asp-action="Activate"
+                                                  asp-route-id="@wh.Id"
+                                                  method="post"
+                                                  class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-outline-success btn-sm d-inline-flex align-items-center justify-content-center"
+                                                        style="width: 32px; height: 32px;"
+                                                        title="Activate Warehouse"
+                                                        aria-label="Activate Warehouse">
+                                                    ✓
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+            <div class="small text-secondary">
+                Page @pageNumber of @totalPages (@totalCount total)
+            </div>
+            <div class="d-flex gap-1">
+                @if (pageNumber > 1)
+                {
+                    <a asp-controller="Warehouse"
+                       asp-action="Index"
+                       asp-route-PageNumber="@(pageNumber - 1)"
+                       asp-route-PageSize="@pageSize"
+                       asp-route-SearchTerm="@filter.SearchTerm"
+                       asp-route-IsActive="@filter.IsActive"
+                       class="btn btn-outline-secondary btn-sm">
+                        Previous
+                    </a>
+                }
+                @if (pageNumber < totalPages)
+                {
+                    <a asp-controller="Warehouse"
+                       asp-action="Index"
+                       asp-route-PageNumber="@(pageNumber + 1)"
+                       asp-route-PageSize="@pageSize"
+                       asp-route-SearchTerm="@filter.SearchTerm"
+                       asp-route-IsActive="@filter.IsActive"
+                       class="btn btn-outline-secondary btn-sm">
+                        Next
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

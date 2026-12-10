@@ -6,7 +6,7 @@
     ViewData["Subtitle"] = "Update employee details and assigned role";
     Layout = "_Layout";
 
-    var roles = ViewBag.Roles as string[] ?? Array.Empty<string>();
+    var roles = ViewBag.Roles as IEnumerable<string> ?? Array.Empty<string>();
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">

@@ -1,54 +1,98 @@
 ﻿@{
+    Layout = null;
     ViewData["Title"] = "Access Denied";
-    ViewData["Subtitle"] = "You do not have permission to access this resource";
-    Layout = User.Identity?.IsAuthenticated == true ? "_AdminLayout" : null;
 }
 
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <div class="row justify-content-center py-4">
-        <div class="col-12 col-md-7 col-lg-5">
-            <div class="card shadow-sm text-center p-4">
-                <div class="mx-auto mb-3 d-grid place-items-center rounded-circle"
-                     style="width: 56px; height: 56px; background-color: rgba(185, 92, 92, 0.12); color: #B95C5C; font-size: 24px; font-weight: 700;">
-                    !
-                </div>
-                <span class="orvanta-eyebrow mb-1">403 FORBIDDEN</span>
-                <h2 class="h5 fw-bold mb-2">Access Denied</h2>
-                <p class="text-secondary small mb-4">
-                    Your account does not have the required permissions to view this page or perform this action.
-                </p>
-                <div class="d-flex justify-content-center gap-2">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm px-4">
-                        Back to Dashboard
-                    </a>
-                    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm px-3">
-                        Go Back
-                    </a>
-                </div>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Access Denied | Orvanta ERP</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/orvanta-adminlte.css" asp-append-version="true" />
+
+    <style>
+        body.orvanta-auth-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #172235 0%, #1f2e48 60%, #172235 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .orvanta-auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: #F5F2EB;
+            border: 1px solid rgba(197, 164, 109, 0.35);
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+
+        .orvanta-auth-header {
+            background-color: #172235;
+            color: #ffffff;
+            padding: 1.5rem;
+            border-bottom: 2px solid #C5A46D;
+        }
+
+        .orvanta-auth-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            background-color: #C5A46D;
+            color: #172235;
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orvanta-auth-btn {
+            background-color: #172235;
+            border-color: #172235;
+            color: #ffffff;
+        }
+
+            .orvanta-auth-btn:hover {
+                background-color: #22324d;
+                border-color: #C5A46D;
+                color: #C5A46D;
+            }
+    </style>
+</head>
+<body class="orvanta-auth-page">
+    <div class="orvanta-auth-card shadow-lg">
+        <div class="orvanta-auth-header d-flex align-items-center gap-3">
+            <span class="orvanta-auth-badge">O</span>
+            <div>
+                <h1 class="h5 fw-bold mb-0 text-white">ORVANTA ERP</h1>
+                <small style="color: #C5A46D;">Permission Required</small>
+            </div>
+        </div>
+
+        <div class="card-body p-4 text-center">
+            <span class="badge text-bg-warning text-dark mb-2 px-3 py-1">403 &bull; Restricted</span>
+            <h2 class="h6 fw-bold mb-2" style="color: #172235;">Access Denied</h2>
+            <p class="text-secondary small mb-4">
+                Your account does not have permission to view this resource. Contact an administrator if you need access.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-controller="Home" asp-action="Index" class="btn orvanta-auth-btn btn-sm px-4 py-2 fw-semibold">
+                    Go to Dashboard
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-sm px-3 py-2">
+                    Switch Account
+                </a>
             </div>
         </div>
     </div>
-}
-else
-{
-    <!DOCTYPE html>
-    <html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Access Denied | Orvanta ERP</title>
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-        <link rel="stylesheet" href="~/css/orvanta-adminlte.css" asp-append-version="true" />
-    </head>
-    <body class="d-flex align-items-center justify-content-center min-vh-100 p-3">
-        <div class="card shadow-sm text-center p-4" style="max-width: 430px; width: 100%;">
-            <span class="orvanta-eyebrow mb-1">403 FORBIDDEN</span>
-            <h1 class="h5 fw-bold mb-2">Access Denied</h1>
-            <p class="text-secondary small mb-4">
-                You are not authorized to access this resource. Please sign in with an authorized account.
-            </p>
-        </div>
-    </body>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>
-}

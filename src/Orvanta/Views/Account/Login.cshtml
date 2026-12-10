@@ -2,8 +2,8 @@
 @model LoginViewModel
 
 @{
-    ViewData["Title"] = "Sign In";
     Layout = null;
+    ViewData["Title"] = "Sign In";
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
@@ -15,139 +15,144 @@
     <title>Sign In | Orvanta ERP</title>
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/orvanta-adminlte.css" asp-append-version="true" />
 
     <style>
-        .orvanta-auth-wrapper {
+        body.orvanta-auth-page {
             min-height: 100vh;
+            background: linear-gradient(135deg, #172235 0%, #1f2e48 60%, #172235 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
-            background: radial-gradient(circle at top right, rgba(197, 164, 109, 0.14), transparent 42%), radial-gradient(circle at bottom left, rgba(23, 34, 53, 0.08), transparent 45%), var(--orvanta-ivory);
+            padding: 1.5rem;
         }
 
-        .orvanta-login-card {
+        .orvanta-auth-card {
             width: 100%;
-            max-width: 430px;
-            background-color: var(--orvanta-white);
-            border: 1px solid var(--orvanta-border);
-            border-radius: 16px;
-            box-shadow: 0 14px 36px rgba(23, 34, 53, 0.08);
+            max-width: 420px;
+            background: #F5F2EB;
+            border: 1px solid rgba(197, 164, 109, 0.35);
+            border-radius: 0.75rem;
             overflow: hidden;
         }
 
-        .orvanta-login-header {
-            background-color: var(--orvanta-navy);
-            color: #FFFFFF;
-            padding: 24px 28px;
-            border-bottom: 1px solid rgba(197, 164, 109, 0.25);
+        .orvanta-auth-header {
+            background-color: #172235;
+            color: #ffffff;
+            padding: 1.5rem;
+            border-bottom: 2px solid #C5A46D;
         }
 
-        .orvanta-login-body {
-            padding: 26px 28px;
+        .orvanta-auth-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            background-color: #C5A46D;
+            color: #172235;
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .orvanta-gold-link {
-            color: #8E6F3E;
-            font-weight: 600;
-            text-decoration: none;
+        .orvanta-auth-btn {
+            background-color: #172235;
+            border-color: #172235;
+            color: #ffffff;
         }
 
-            .orvanta-gold-link:hover {
-                color: var(--orvanta-navy);
-                text-decoration: underline;
+            .orvanta-auth-btn:hover {
+                background-color: #22324d;
+                border-color: #C5A46D;
+                color: #C5A46D;
             }
 
-        .form-check-input:checked {
-            background-color: var(--orvanta-navy);
-            border-color: var(--orvanta-navy);
+        .orvanta-auth-link {
+            color: #172235;
+            text-decoration: none;
+            font-weight: 600;
         }
 
-        .form-check-input:focus {
-            border-color: var(--orvanta-gold);
-            box-shadow: 0 0 0 0.2rem rgba(197, 164, 109, 0.2);
-        }
+            .orvanta-auth-link:hover {
+                color: #9e7e47;
+                text-decoration: underline;
+            }
     </style>
 </head>
-<body>
-    <div class="orvanta-auth-wrapper">
-        <div class="orvanta-login-card">
-            <div class="orvanta-login-header">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="orvanta-brand-badge">O</span>
-                    <div>
-                        <div class="fw-bold fs-5 lh-1 text-white" style="font-family: Georgia, serif; letter-spacing: 1.5px;">
-                            ORVANTA
-                        </div>
-                        <small class="orvanta-brand-sub d-block mt-1">ENTERPRISE MANAGEMENT</small>
-                    </div>
-                </div>
+<body class="orvanta-auth-page">
+    <div class="orvanta-auth-card shadow-lg">
+        <div class="orvanta-auth-header d-flex align-items-center gap-3">
+            <span class="orvanta-auth-badge">O</span>
+            <div>
+                <h1 class="h5 fw-bold mb-0 text-white">ORVANTA ERP</h1>
+                <small style="color: #C5A46D;">Enterprise Operations Portal</small>
             </div>
+        </div>
 
-            <div class="orvanta-login-body">
+        <div class="card-body p-4">
+            <h2 class="h6 fw-bold mb-1" style="color: #172235;">Sign in to your account</h2>
+            <p class="text-secondary small mb-3">Enter your credentials to access the workspace</p>
+
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  asp-route-returnUrl="@returnUrl"
+                  method="post"
+                  novalidate>
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small fw-semibold" style="color: #172235;">Email</label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control form-control-sm bg-white"
+                           placeholder="name@orvanta.com"
+                           autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label asp-for="Password" class="form-label small fw-semibold mb-0" style="color: #172235;">Password</label>
+                        <a asp-controller="Account" asp-action="ForgotPassword" class="small orvanta-auth-link">
+                            Forgot password?
+                        </a>
+                    </div>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control form-control-sm bg-white"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
                 <div class="mb-4">
-                    <span class="orvanta-eyebrow">WELCOME BACK</span>
-                    <h1 class="h5 fw-bold mb-1">Sign in to your account</h1>
-                    <p class="text-secondary small mb-0">Enter your credentials to access Orvanta ERP.</p>
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small" style="color: #172235;">
+                            Remember me on this device
+                        </label>
+                    </div>
                 </div>
 
-                <form asp-controller="Account"
-                      asp-action="Login"
-                      asp-route-returnUrl="@returnUrl"
-                      method="post"
-                      novalidate>
-                    @Html.AntiForgeryToken()
+                <button type="submit" class="btn orvanta-auth-btn btn-sm w-100 py-2 fw-semibold">
+                    Sign In
+                </button>
+            </form>
+        </div>
 
-                    @if (!ViewData.ModelState.IsValid)
-                    {
-                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
-                    }
-
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label small fw-semibold">Email Address</label>
-                        <input asp-for="Email"
-                               type="email"
-                               class="form-control form-control-sm py-2"
-                               placeholder="name@orvanta.com"
-                               autocomplete="email"
-                               autofocus />
-                        <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label small fw-semibold">Password</label>
-                        <input asp-for="Password"
-                               type="password"
-                               class="form-control form-control-sm py-2"
-                               placeholder="Enter your password"
-                               autocomplete="current-password" />
-                        <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-between mb-4">
-                        <div class="form-check">
-                            <input asp-for="RememberMe" class="form-check-input" />
-                            <label asp-for="RememberMe" class="form-check-label small text-secondary">
-                                Remember me
-                            </label>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                        Sign In
-                    </button>
-                </form>
-            </div>
-
-            <div class="px-4 py-3 border-top bg-light d-flex justify-content-between align-items-center small text-secondary">
-                <span>&copy; @DateTime.Now.Year Orvanta ERP</span>
-                <span>Secure Access</span>
-            </div>
+        <div class="px-4 py-2 border-top small text-secondary d-flex justify-content-between" style="background-color: #ebe6da;">
+            <span>&copy; @DateTime.Now.Year Orvanta ERP</span>
+            <span>Secure Access</span>
         </div>
     </div>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <partial name="_ValidationScriptsPartial" />
 </body>
 </html>

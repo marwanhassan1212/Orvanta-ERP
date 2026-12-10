@@ -1,0 +1,98 @@
+﻿@using Orvanta.ViewModels.Customers
+@model CustomerDetailsViewModel
+
+@{
+    ViewData["Title"] = "Customer Details";
+    ViewData["Subtitle"] = "Inspect customer profile, contact information, and status";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="h5 fw-bold mb-0">@Model.Name</h2>
+            @if (Model.IsActive)
+            {
+                <span class="badge text-bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary">Inactive</span>
+            }
+        </div>
+        <div class="text-secondary small">Customer #@Model.Id profile overview</div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a asp-controller="Customer" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-sm px-3">
+            ✎ Edit
+        </a>
+
+        @if (Model.IsActive)
+        {
+            <form asp-controller="Customer" asp-action="Deactivate" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    ⏻ Deactivate
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-controller="Customer" asp-action="Activate" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-success btn-sm px-3">
+                    ✓ Activate
+                </button>
+            </form>
+        }
+
+        <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
+            Back to List
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-transparent py-3">
+        <h3 class="h6 fw-bold mb-0">Customer Information</h3>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0 g-3">
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Customer ID</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">#@Model.Id</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Customer Name</dt>
+            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.Name</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Tax Number</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">@(string.IsNullOrWhiteSpace(Model.TaxNumber) ? "—" : Model.TaxNumber)</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Email</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">@(string.IsNullOrWhiteSpace(Model.Email) ? "—" : Model.Email)</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Phone</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">@(string.IsNullOrWhiteSpace(Model.Phone) ? "—" : Model.Phone)</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Address</dt>
+            <dd class="col-sm-9 col-lg-10 text-secondary mb-0">@(string.IsNullOrWhiteSpace(Model.Address) ? "No address provided." : Model.Address)</dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Status</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">
+                @if (Model.IsActive)
+                {
+                    <span class="badge text-bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Inactive</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Created At</dt>
+            <dd class="col-sm-9 col-lg-10 mb-0">
+                @(Model.CreatedAt == default ? "—" : Model.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
+            </dd>
+        </dl>
+    </div>
+</div>
