@@ -1,228 +1,967 @@
-﻿@using Orvanta.Models.ViewModels.Products
-@model ProductListViewModel
+﻿@model Orvanta.Models.ViewModels.Products.ProductListViewModel
 
 @{
     ViewData["Title"] = "Products";
-    ViewData["Subtitle"] = "Manage catalog items, pricing, units, and stock thresholds";
-    Layout = "_Layout";
-
-    var filter = Model?.Filter ?? new ProductFilterViewModel();
-    var currentPage = Model?.CurrentPage > 0 ? Model.CurrentPage : (filter.PageNumber > 0 ? filter.PageNumber : 1);
-    var totalPages = Model?.TotalPages ?? 0;
-    var totalCount = Model?.TotalCount ?? 0;
-    var pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">Products</h2>
-        <div class="text-secondary small">Browse, filter, and manage active catalog products</div>
+<div class="products-page">
+
+    @* Page Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Products</h2>
+            <p class="products-page-subtitle">
+                Manage your products, prices and stock information.
+            </p>
+        </div>
+
+        <a asp-controller="Product"
+           asp-action="Create"
+           class="products-primary-btn">
+            <i class="bi bi-plus-lg"></i>
+            Add Product
+        </a>
     </div>
-    <a asp-controller="Product" asp-action="Create" class="btn btn-primary btn-sm px-3">
-        Add Product
-    </a>
-</div>
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+    @* Notifications *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="products-alert products-alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Success"]
+        </div>
+    }
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+    @if (TempData["Error"] != null)
+    {
+        <div class="products-alert products-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Error"]
+        </div>
+    }
 
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <form asp-controller="Product" asp-action="Index" method="get" class="row g-2 align-items-end">
-            <input type="hidden" name="PageSize" value="@pageSize" />
-
-            <div class="col-12 col-md-5 col-lg-4">
-                <label class="form-label small fw-semibold mb-1">Search</label>
-                <input type="text"
-                       name="SearchTerm"
-                       value="@filter.SearchTerm"
-                       class="form-control form-control-sm"
-                       placeholder="Search by product name or SKU..." />
+    @* Search and Filters *@
+    <div class="products-filter-card">
+        <div class="products-section-heading">
+            <div>
+                <h5>Search & Filters</h5>
+                <p>Filter products using the available criteria.</p>
             </div>
+        </div>
 
-            <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Status</label>
-                <select name="IsActive" class="form-select form-select-sm">
-                    <option value="">All Statuses</option>
-                    <option value="true" selected="@(filter.IsActive == true)">Active</option>
-                    <option value="false" selected="@(filter.IsActive == false)">Inactive</option>
-                </select>
-            </div>
+        <form asp-controller="Product"
+              asp-action="Index"
+              method="get">
 
-            <div class="col-6 col-md-4 col-lg-6 d-flex justify-content-end align-items-center gap-2">
-                <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
-                <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            <div class="products-filter-row">
+
+                <div class="products-filter-group search-group">
+                    <label class="products-filter-label" for="SearchTerm">
+                        Search
+                    </label>
+
+                    <input type="text"
+                           id="SearchTerm"
+                           name="SearchTerm"
+                           value="@Model.Filter.SearchTerm"
+                           class="products-filter-control"
+                           placeholder="Search by name or SKU..." />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="CategoryId">
+                        Category ID
+                    </label>
+
+                    <input type="number"
+                           id="CategoryId"
+                           name="CategoryId"
+                           value="@Model.Filter.CategoryId"
+                           min="1"
+                           class="products-filter-control"
+                           placeholder="Category ID" />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="IsActive">
+                        Status
+                    </label>
+
+                    <select id="IsActive"
+                            name="IsActive"
+                            class="products-filter-control">
+                        <option value="">All Status</option>
+
+                        @if (Model.Filter.IsActive == true)
+                        {
+                            <option value="true" selected>Active</option>
+                        }
+                        else
+                        {
+                            <option value="true">Active</option>
+                        }
+
+                        @if (Model.Filter.IsActive == false)
+                        {
+                            <option value="false" selected>Inactive</option>
+                        }
+                        else
+                        {
+                            <option value="false">Inactive</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="products-filter-group price-group">
+                    <label class="products-filter-label" for="MinCostPrice">
+                        Min Cost
+                    </label>
+
+                    <input type="number"
+                           id="MinCostPrice"
+                           name="MinCostPrice"
+                           value="@Model.Filter.MinCostPrice"
+                           min="0"
+                           step="0.01"
+                           class="products-filter-control"
+                           placeholder="Min" />
+                </div>
+
+                <div class="products-filter-group price-group">
+                    <label class="products-filter-label" for="MaxCostPrice">
+                        Max Cost
+                    </label>
+
+                    <input type="number"
+                           id="MaxCostPrice"
+                           name="MaxCostPrice"
+                           value="@Model.Filter.MaxCostPrice"
+                           min="0"
+                           step="0.01"
+                           class="products-filter-control"
+                           placeholder="Max" />
+                </div>
+
+                <div class="products-filter-group price-group">
+                    <label class="products-filter-label" for="MinSellingPrice">
+                        Min Selling
+                    </label>
+
+                    <input type="number"
+                           id="MinSellingPrice"
+                           name="MinSellingPrice"
+                           value="@Model.Filter.MinSellingPrice"
+                           min="0"
+                           step="0.01"
+                           class="products-filter-control"
+                           placeholder="Min" />
+                </div>
+
+                <div class="products-filter-group price-group">
+                    <label class="products-filter-label" for="MaxSellingPrice">
+                        Max Selling
+                    </label>
+
+                    <input type="number"
+                           id="MaxSellingPrice"
+                           name="MaxSellingPrice"
+                           value="@Model.Filter.MaxSellingPrice"
+                           min="0"
+                           step="0.01"
+                           class="products-filter-control"
+                           placeholder="Max" />
+                </div>
+
+                <div class="products-filter-actions">
+                    <button type="submit" class="products-primary-btn">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a asp-controller="Product"
+                       asp-action="Index"
+                       class="products-secondary-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+                </div>
+
             </div>
         </form>
     </div>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-body p-0">
+    @* Products Table *@
+    <div class="products-table-card">
+
+        <div class="products-table-header">
+            <div>
+                <h5>Products List</h5>
+                <p>
+                    Showing
+                    <strong>@Model.Products.Count()</strong>
+                    products
+                </p>
+            </div>
+
+            <div class="products-total-count">
+                Total Records:
+                <strong>@Model.TotalCount</strong>
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="products-table">
+                <thead>
                     <tr>
-                        <th>SKU</th>
-                        <th>Product Name</th>
+                        <th>Product</th>
                         <th>Category</th>
                         <th>Unit</th>
-                        <th class="text-end">Cost Price</th>
-                        <th class="text-end">Selling Price</th>
-                        <th class="text-end">Min Stock</th>
+                        <th>Cost Price</th>
+                        <th>Selling Price</th>
+                        <th>Min. Stock</th>
                         <th>Status</th>
-                        <th class="text-end" style="width: 145px;">Actions</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    @if (Model?.Products == null || !Model.Products.Any())
+                    @if (Model.Products.Any())
                     {
-                        <tr>
-                            <td colspan="9" class="text-center text-secondary py-4">No products found.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var item in Model.Products)
+                        @foreach (var product in Model.Products)
                         {
                             <tr>
-                                <td class="fw-semibold text-secondary">@item.SKU</td>
-                                <td class="fw-semibold">@item.Name</td>
                                 <td>
-                                    <span class="badge text-bg-light border text-dark">
-                                        @(string.IsNullOrWhiteSpace(item.CategoryName) ? "—" : item.CategoryName)
-                                    </span>
+                                    <div class="products-name">
+                                        <strong>@product.Name</strong>
+                                        <span>SKU: @product.SKU</span>
+                                    </div>
                                 </td>
-                                <td>@item.Unit</td>
-                                <td class="text-end">@item.CostPrice.ToString("N2")</td>
-                                <td class="text-end fw-semibold">@item.SellingPrice.ToString("N2")</td>
-                                <td class="text-end">@item.MinimumStockLevel.ToString("0.##")</td>
+
+                                <td>@product.CategoryName</td>
+
+                                <td>@product.Unit</td>
+
+                                <td class="products-price">
+                                    @product.CostPrice.ToString("N2") EGP
+                                </td>
+
+                                <td class="products-price">
+                                    @product.SellingPrice.ToString("N2") EGP
+                                </td>
+
                                 <td>
-                                    @if (item.IsActive)
+                                    @product.MinimumStockLevel.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @if (product.IsActive)
                                     {
-                                        <span class="badge text-bg-success">Active</span>
+                                        <span class="products-status products-status-active">
+                                            Active
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge text-bg-secondary">Inactive</span>
+                                        <span class="products-status products-status-inactive">
+                                            Inactive
+                                        </span>
                                     }
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex align-items-center gap-1">
-                                        <!-- Details -->
+
+                                <td>
+                                    <div class="products-actions">
+
                                         <a asp-controller="Product"
                                            asp-action="Details"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
-                                           title="Product Details"
-                                           aria-label="Product Details">
-                                            👁
+                                           asp-route-id="@product.Id"
+                                           class="products-action-btn"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
                                         </a>
 
-                                        <!-- Edit -->
                                         <a asp-controller="Product"
                                            asp-action="Edit"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-outline-dark btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
-                                           title="Edit Product"
-                                           aria-label="Edit Product">
-                                            ✎
+                                           asp-route-id="@product.Id"
+                                           class="products-action-btn"
+                                           title="Edit">
+                                            <i class="bi bi-pencil"></i>
                                         </a>
 
-                                        <!-- Activate / Deactivate -->
-                                            @if (item.IsActive)
-                                            {
-                                                <form asp-controller="Product"
-                                                      asp-action="Deactivate"
-                                                      asp-route-id="@item.Id"
-                                                      method="post"
-                                                      class="d-inline">
-                                                    @Html.AntiForgeryToken()
-                                                    <button type="submit"
-                                                            class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center"
-                                                            style="width: 32px; height: 32px;"
-                                                            title="Deactivate Product"
-                                                            aria-label="Deactivate Product">
-                                                        ⏻
-                                                    </button>
-                                                </form>
-                                            }
-                                            else
-                                            {
-                                                <form asp-controller="Product"
-                                                      asp-action="Activate"
-                                                      asp-route-id="@item.Id"
-                                                      method="post"
-                                                      class="d-inline">
-                                                    @Html.AntiForgeryToken()
-                                                    <button type="submit"
-                                                            class="btn btn-outline-success btn-sm d-inline-flex align-items-center justify-content-center"
-                                                            style="width: 32px; height: 32px;"
-                                                            title="Activate Product"
-                                                            aria-label="Activate Product">
-                                                        ✓
-                                                    </button>
-                                                </form>
-                                            }
+                                        @if (product.IsActive)
+                                        {
+                                            <form asp-controller="Product"
+                                                  asp-action="Deactivate"
+                                                  asp-route-id="@product.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this product?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="products-action-btn products-action-danger"
+                                                        title="Deactivate">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Product"
+                                                  asp-action="Activate"
+                                                  asp-route-id="@product.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to activate this product?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="products-action-btn products-action-success"
+                                                        title="Activate">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                            </form>
+                                        }
+
                                     </div>
                                 </td>
                             </tr>
                         }
                     }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="products-empty-state">
+                                    <i class="bi bi-box-seam"></i>
+                                    <h6>No Products Found</h6>
+                                    <p>
+                                        No products match your current search criteria.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
-    </div>
 
-    @if (totalPages > 1)
-    {
-        <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
-            <div class="small text-secondary">
-                Page @currentPage of @totalPages (@totalCount total)
+        @* Pagination *@
+        @if (Model.TotalPages > 1)
+        {
+            <div class="products-pagination">
+
+                <div class="products-pagination-info">
+                    Page <strong>@Model.CurrentPage</strong>
+                    of <strong>@Model.TotalPages</strong>
+                </div>
+
+                <div class="products-pagination-buttons">
+
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-CategoryId="@Model.Filter.CategoryId"
+                           asp-route-IsActive="@Model.Filter.IsActive"
+                           asp-route-MinCostPrice="@Model.Filter.MinCostPrice"
+                           asp-route-MaxCostPrice="@Model.Filter.MaxCostPrice"
+                           asp-route-MinSellingPrice="@Model.Filter.MinSellingPrice"
+                           asp-route-MaxSellingPrice="@Model.Filter.MaxSellingPrice"
+                           asp-route-PageNumber="@(Model.CurrentPage - 1)"
+                           asp-route-PageSize="@Model.Filter.PageSize"
+                           class="products-page-btn">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="products-page-btn disabled">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+                    }
+
+                    @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-CategoryId="@Model.Filter.CategoryId"
+                           asp-route-IsActive="@Model.Filter.IsActive"
+                           asp-route-MinCostPrice="@Model.Filter.MinCostPrice"
+                           asp-route-MaxCostPrice="@Model.Filter.MaxCostPrice"
+                           asp-route-MinSellingPrice="@Model.Filter.MinSellingPrice"
+                           asp-route-MaxSellingPrice="@Model.Filter.MaxSellingPrice"
+                           asp-route-PageNumber="@pageNumber"
+                           asp-route-PageSize="@Model.Filter.PageSize"
+                           class="products-page-number @(pageNumber == Model.CurrentPage ? "active" : "")">
+                            @pageNumber
+                        </a>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-CategoryId="@Model.Filter.CategoryId"
+                           asp-route-IsActive="@Model.Filter.IsActive"
+                           asp-route-MinCostPrice="@Model.Filter.MinCostPrice"
+                           asp-route-MaxCostPrice="@Model.Filter.MaxCostPrice"
+                           asp-route-MinSellingPrice="@Model.Filter.MinSellingPrice"
+                           asp-route-MaxSellingPrice="@Model.Filter.MaxSellingPrice"
+                           asp-route-PageNumber="@(Model.CurrentPage + 1)"
+                           asp-route-PageSize="@Model.Filter.PageSize"
+                           class="products-page-btn">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="products-page-btn disabled">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    }
+
+                </div>
             </div>
-            <div class="d-flex gap-1">
-                @if (currentPage > 1)
-                {
-                    <a asp-controller="Product"
-                       asp-action="Index"
-                       asp-route-PageNumber="@(currentPage - 1)"
-                       asp-route-PageSize="@pageSize"
-                       asp-route-SearchTerm="@filter.SearchTerm"
-                       asp-route-CategoryId="@filter.CategoryId"
-                       asp-route-IsActive="@filter.IsActive"
-                       class="btn btn-outline-secondary btn-sm">
-                        Previous
-                    </a>
-                }
-                @if (currentPage < totalPages)
-                {
-                    <a asp-controller="Product"
-                       asp-action="Index"
-                       asp-route-PageNumber="@(currentPage + 1)"
-                       asp-route-PageSize="@pageSize"
-                       asp-route-SearchTerm="@filter.SearchTerm"
-                       asp-route-CategoryId="@filter.CategoryId"
-                       asp-route-IsActive="@filter.IsActive"
-                       class="btn btn-outline-secondary btn-sm">
-                        Next
-                    </a>
-                }
-            </div>
-        </div>
-    }
+        }
+    </div>
 </div>
+
+<style>
+    /* ================================
+           PAGE LAYOUT
+        ================================= */
+
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .products-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    /* ================================
+           BUTTONS
+        ================================= */
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .products-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .products-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .products-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    /* ================================
+           ALERTS
+        ================================= */
+
+    .products-alert {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+
+    .products-alert-success {
+        background: #EDF6F1;
+        border: 1px solid #D4E9DC;
+        color: #287A57;
+    }
+
+    .products-alert-error {
+        background: #FBEEEE;
+        border: 1px solid #F0D5D5;
+        color: #BD4545;
+    }
+
+    /* ================================
+           FILTER CARD
+        ================================= */
+
+    .products-filter-card,
+    .products-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .products-filter-card {
+        padding: 19px;
+    }
+
+    .products-section-heading {
+        margin-bottom: 18px;
+    }
+
+        .products-section-heading h5,
+        .products-table-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .products-section-heading p,
+        .products-table-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* ================================
+           FILTER ROW
+        ================================= */
+
+    .products-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .products-filter-group {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .products-filter-group.search-group {
+            flex: 1.7 1 0;
+        }
+
+        .products-filter-group.price-group {
+            flex: 1 1 0;
+        }
+
+    .products-filter-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .products-filter-control {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 10px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .products-filter-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+        .products-filter-control::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+    .products-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+        .products-filter-actions .products-primary-btn,
+        .products-filter-actions .products-secondary-btn {
+            height: 40px;
+            min-height: 40px;
+            padding: 0 12px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+    /* ================================
+           TABLE HEADER
+        ================================= */
+
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .products-total-count {
+        color: #7B8794;
+        font-size: 12px;
+    }
+
+        .products-total-count strong {
+            color: #26313D;
+            font-weight: 700;
+        }
+
+    /* ================================
+           PRODUCTS TABLE
+        ================================= */
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .products-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .products-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            color: #52606D;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .products-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .products-name {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .products-name strong {
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .products-name span {
+            color: #98A2AD;
+            font-size: 11px;
+        }
+
+    .products-price {
+        color: #26313D !important;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ================================
+           STATUS
+        ================================= */
+
+    .products-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .products-status-active {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .products-status-inactive {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    /* ================================
+           ACTIONS
+        ================================= */
+
+    .products-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .products-actions form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+    .products-action-btn {
+        width: 31px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .products-action-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+            border-color: #CBD3DC;
+        }
+
+    .products-action-danger {
+        color: #BD4545;
+    }
+
+        .products-action-danger:hover {
+            background: #FBEEEE;
+            color: #BD4545;
+            border-color: #EBCACA;
+        }
+
+    .products-action-success {
+        color: #287A57;
+    }
+
+        .products-action-success:hover {
+            background: #EDF6F1;
+            color: #287A57;
+            border-color: #CDE4D6;
+        }
+
+    /* ================================
+           EMPTY STATE
+        ================================= */
+
+    .products-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .products-empty-state i {
+            display: block;
+            margin-bottom: 13px;
+            color: #B5BEC7;
+            font-size: 34px;
+        }
+
+        .products-empty-state h6 {
+            margin-bottom: 6px;
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .products-empty-state p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* ================================
+           PAGINATION
+        ================================= */
+
+    .products-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .products-pagination-info {
+        color: #87929D;
+        font-size: 12px;
+    }
+
+        .products-pagination-info strong {
+            color: #26313D;
+        }
+
+    .products-pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .products-page-btn,
+    .products-page-number {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 11px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .products-page-btn:hover,
+        .products-page-number:hover {
+            background: #F5F6F8;
+            color: #263B50;
+        }
+
+        .products-page-number.active {
+            background: #263B50;
+            border-color: #263B50;
+            color: #FFFFFF;
+        }
+
+        .products-page-btn.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+    /* ================================
+           RESPONSIVE
+        ================================= */
+
+    @@media (max-width: 1200px) {
+        .products-filter-row {
+            flex-wrap: wrap;
+        }
+
+        .products-filter-group.search-group {
+            flex: 1 1 100%;
+        }
+
+        .products-filter-group {
+            flex: 1 1 145px;
+        }
+
+        .products-filter-actions {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-pagination-buttons {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .products-filter-row {
+            gap: 12px;
+        }
+
+        .products-filter-group {
+            flex: 1 1 100%;
+        }
+
+        .products-filter-actions {
+            width: 100%;
+        }
+
+            .products-filter-actions .products-primary-btn,
+            .products-filter-actions .products-secondary-btn {
+                flex: 1;
+            }
+
+        .products-filter-card {
+            padding: 14px;
+        }
+    }
+</style>

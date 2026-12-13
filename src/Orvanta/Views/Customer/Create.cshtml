@@ -1,78 +1,452 @@
-﻿@using Orvanta.ViewModels.Customers
-@model CustomerCreateViewModel
+﻿@model Orvanta.ViewModels.Customers.CustomerCreateViewModel
 
 @{
-    ViewData["Title"] = "New Customer";
-    ViewData["Subtitle"] = "Create a new customer profile";
-    Layout = "_Layout";
+    ViewData["Title"] = "Create Customer";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">New Customer</h2>
-        <div class="text-secondary small">Add customer contact, billing, and tax details</div>
-    </div>
-    <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-        Back to List
-    </a>
-</div>
+<div class="customer-form-page">
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <form asp-controller="Customer" asp-action="Create" method="post" novalidate>
+    <div class="customer-form-header">
+        <div>
+            <h2 class="customer-form-title">Create Customer</h2>
+            <p class="customer-form-subtitle">
+                Add a new customer to your business records.
+            </p>
+        </div>
+
+        <a asp-controller="Customer"
+           asp-action="Index"
+           class="customer-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Customers
+        </a>
+    </div>
+
+    <div class="customer-form-card">
+
+        <div class="customer-form-card-header">
+            <div>
+                <h5>Customer Information</h5>
+                <p>Enter the customer's basic information and contact details.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Customer"
+              asp-action="Create"
+              method="post">
+
             @Html.AntiForgeryToken()
 
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
-            }
+            <div asp-validation-summary="ModelOnly"
+                 class="customer-validation-summary">
+            </div>
 
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label asp-for="Name" class="form-label small fw-semibold">Customer Name</label>
-                    <input asp-for="Name" class="form-control form-control-sm" placeholder="Enter customer or company name" />
-                    <span asp-validation-for="Name" class="text-danger small"></span>
+            <div class="customer-form-body">
+
+                <div class="customer-form-section">
+                    <h6>Basic Information</h6>
+                    <p>Provide the customer's name and business identification.</p>
                 </div>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="TaxNumber" class="form-label small fw-semibold">Tax Number</label>
-                    <input asp-for="TaxNumber" class="form-control form-control-sm" placeholder="Optional tax registration number" />
-                    <span asp-validation-for="TaxNumber" class="text-danger small"></span>
-                </div>
+                <div class="customer-form-grid">
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="Email" class="form-label small fw-semibold">Email</label>
-                    <input asp-for="Email" type="email" class="form-control form-control-sm" placeholder="customer@example.com" />
-                    <span asp-validation-for="Email" class="text-danger small"></span>
-                </div>
+                    <div class="customer-form-group full-width">
+                        <label asp-for="Name" class="customer-form-label">
+                            Customer Name <span class="required">*</span>
+                        </label>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="Phone" class="form-label small fw-semibold">Phone</label>
-                    <input asp-for="Phone" type="tel" class="form-control form-control-sm" placeholder="e.g. +20 100 000 0000" />
-                    <span asp-validation-for="Phone" class="text-danger small"></span>
-                </div>
+                        <input asp-for="Name"
+                               class="customer-form-control"
+                               placeholder="Enter customer name" />
 
-                <div class="col-12">
-                    <label asp-for="Address" class="form-label small fw-semibold">Address</label>
-                    <textarea asp-for="Address"
-                              rows="2"
-                              class="form-control form-control-sm"
-                              placeholder="Street, city, governorate"></textarea>
-                    <span asp-validation-for="Address" class="text-danger small"></span>
-                </div>
-
-                <div class="col-12">
-                    <div class="form-check mt-1">
-                        <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Active</label>
+                        <span asp-validation-for="Name"
+                              class="customer-field-error"></span>
                     </div>
+
+                    <div class="customer-form-group">
+                        <label asp-for="TaxNumber" class="customer-form-label">
+                            Tax Number
+                        </label>
+
+                        <input asp-for="TaxNumber"
+                               class="customer-form-control"
+                               placeholder="Enter tax number" />
+
+                        <span asp-validation-for="TaxNumber"
+                              class="customer-field-error"></span>
+                    </div>
+
+                    <div class="customer-form-group">
+                        <label asp-for="IsActive" class="customer-form-label">
+                            Customer Status
+                        </label>
+
+                        <select asp-for="IsActive"
+                                class="customer-form-control">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+
+                        <span asp-validation-for="IsActive"
+                              class="customer-field-error"></span>
+                    </div>
+
                 </div>
+
+                <div class="customer-form-divider"></div>
+
+                <div class="customer-form-section">
+                    <h6>Contact Information</h6>
+                    <p>Enter the customer's communication details and address.</p>
+                </div>
+
+                <div class="customer-form-grid">
+
+                    <div class="customer-form-group">
+                        <label asp-for="Email" class="customer-form-label">
+                            Email Address
+                        </label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               class="customer-form-control"
+                               placeholder="example@company.com" />
+
+                        <span asp-validation-for="Email"
+                              class="customer-field-error"></span>
+                    </div>
+
+                    <div class="customer-form-group">
+                        <label asp-for="Phone" class="customer-form-label">
+                            Phone Number
+                        </label>
+
+                        <input asp-for="Phone"
+                               type="tel"
+                               class="customer-form-control"
+                               placeholder="Enter phone number" />
+
+                        <span asp-validation-for="Phone"
+                              class="customer-field-error"></span>
+                    </div>
+
+                    <div class="customer-form-group full-width">
+                        <label asp-for="Address" class="customer-form-label">
+                            Address
+                        </label>
+
+                        <textarea asp-for="Address"
+                                  class="customer-form-control customer-textarea"
+                                  rows="4"
+                                  placeholder="Enter customer address"></textarea>
+
+                        <span asp-validation-for="Address"
+                              class="customer-field-error"></span>
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
-                <button type="submit" class="btn btn-primary btn-sm px-4">Create Customer</button>
+            <div class="customer-form-footer">
+                <a asp-controller="Customer"
+                   asp-action="Index"
+                   class="customer-secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="customer-primary-btn">
+                    <i class="bi bi-check-lg"></i>
+                    Create Customer
+                </button>
             </div>
+
         </form>
     </div>
 </div>
+
+<style>
+
+    /* ================================
+           PAGE LAYOUT
+        ================================= */
+
+    .customer-form-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .customer-form-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .customer-form-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .customer-form-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    /* ================================
+           FORM CARD
+        ================================= */
+
+    .customer-form-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+    .customer-form-card-header {
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .customer-form-card-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .customer-form-card-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    .customer-form-body {
+        padding: 22px 19px;
+    }
+
+    /* ================================
+           FORM SECTIONS
+        ================================= */
+
+    .customer-form-section {
+        margin-bottom: 18px;
+    }
+
+        .customer-form-section h6 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .customer-form-section p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    .customer-form-divider {
+        height: 1px;
+        background: #E5E9EE;
+        margin: 25px 0;
+    }
+
+    /* ================================
+           FORM GRID
+        ================================= */
+
+    .customer-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 19px 16px;
+    }
+
+    .customer-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+        .customer-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+    .customer-form-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+        .customer-form-label .required {
+            color: #BD4545;
+        }
+
+    .customer-form-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .customer-form-control::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+        .customer-form-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+    .customer-textarea {
+        min-height: 105px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    /* ================================
+           VALIDATION
+        ================================= */
+
+    .customer-field-error {
+        margin-top: 5px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .customer-form-control.input-validation-error {
+        border-color: #BD4545;
+    }
+
+    .customer-validation-summary {
+        margin: 18px 19px 0;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+        .customer-validation-summary:empty {
+            display: none;
+        }
+
+        .customer-validation-summary ul {
+            margin: 0;
+            padding: 10px 15px 10px 30px;
+            background: #FBEEEE;
+            border: 1px solid #F0D5D5;
+            border-radius: 5px;
+        }
+
+    /* ================================
+           BUTTONS
+        ================================= */
+
+    .customer-primary-btn,
+    .customer-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .customer-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .customer-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .customer-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .customer-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    /* ================================
+           FORM FOOTER
+        ================================= */
+
+    .customer-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+        background: #FFFFFF;
+    }
+
+    /* ================================
+           RESPONSIVE
+        ================================= */
+
+    @@media (max-width: 768px) {
+        .customer-form-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .customer-form-body {
+            padding: 18px 15px;
+        }
+
+        .customer-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .customer-form-group.full-width {
+            grid-column: auto;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .customer-form-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .customer-form-footer .customer-primary-btn,
+            .customer-form-footer .customer-secondary-btn {
+                width: 100%;
+            }
+    }
+
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

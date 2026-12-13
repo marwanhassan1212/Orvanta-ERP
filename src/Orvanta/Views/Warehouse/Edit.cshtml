@@ -1,64 +1,436 @@
-﻿@using Orvanta.ViewModels.Warehouses
-@model WarehouseUpdateViewModel
+﻿@model Orvanta.ViewModels.Warehouses.WarehouseUpdateViewModel
 
 @{
     ViewData["Title"] = "Edit Warehouse";
-    ViewData["Subtitle"] = "Update warehouse details and status";
-    Layout = "_Layout";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">Edit Warehouse</h2>
-        <div class="text-secondary small">Modify warehouse name, code, location, or status</div>
-    </div>
-    <a asp-controller="Warehouse" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-        Back to List
-    </a>
-</div>
+<div class="warehouse-form-page">
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <form asp-controller="Warehouse" asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+    <!-- Page Header -->
+    <div class="warehouse-form-header">
+        <div>
+            <h2 class="warehouse-form-title">Edit Warehouse</h2>
+            <p class="warehouse-form-subtitle">
+                Update warehouse information and configuration.
+            </p>
+        </div>
+
+        <a asp-controller="Warehouse"
+           asp-action="Index"
+           class="warehouse-form-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Warehouses
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="warehouse-form-card">
+
+        <div class="warehouse-form-card-header">
+            <div>
+                <h5>Warehouse Information</h5>
+                <p>Modify the warehouse details below.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Warehouse"
+              asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
             @Html.AntiForgeryToken()
+
             <input asp-for="Id" type="hidden" />
 
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
-            }
+            <div asp-validation-summary="ModelOnly"
+                 class="warehouse-form-validation-summary">
+            </div>
 
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label asp-for="Name" class="form-label small fw-semibold">Warehouse Name</label>
-                    <input asp-for="Name" class="form-control form-control-sm" />
-                    <span asp-validation-for="Name" class="text-danger small"></span>
-                </div>
+            <div class="warehouse-form-body">
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="Code" class="form-label small fw-semibold">Code</label>
-                    <input asp-for="Code" class="form-control form-control-sm" />
-                    <span asp-validation-for="Code" class="text-danger small"></span>
-                </div>
+                <div class="warehouse-form-grid">
 
-                <div class="col-12">
-                    <label asp-for="Location" class="form-label small fw-semibold">Location</label>
-                    <input asp-for="Location" class="form-control form-control-sm" />
-                    <span asp-validation-for="Location" class="text-danger small"></span>
-                </div>
+                    <!-- Warehouse Name -->
+                    <div class="warehouse-form-group">
+                        <label asp-for="Name">
+                            Warehouse Name <span>*</span>
+                        </label>
 
-                <div class="col-12">
-                    <div class="form-check mt-1">
-                        <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Active</label>
+                        <input asp-for="Name"
+                               class="warehouse-form-control"
+                               placeholder="Enter warehouse name"
+                               autocomplete="off" />
+
+                        <span asp-validation-for="Name"
+                              class="warehouse-form-error"></span>
                     </div>
+
+                    <!-- Warehouse Code -->
+                    <div class="warehouse-form-group">
+                        <label asp-for="Code">
+                            Warehouse Code <span>*</span>
+                        </label>
+
+                        <input asp-for="Code"
+                               class="warehouse-form-control"
+                               placeholder="Enter warehouse code"
+                               autocomplete="off" />
+
+                        <span asp-validation-for="Code"
+                              class="warehouse-form-error"></span>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="warehouse-form-group warehouse-form-group-full">
+                        <label asp-for="Location">Location</label>
+
+                        <textarea asp-for="Location"
+                                  class="warehouse-form-control warehouse-form-textarea"
+                                  rows="3"
+                                  placeholder="Enter warehouse location"></textarea>
+
+                        <span asp-validation-for="Location"
+                              class="warehouse-form-error"></span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="warehouse-form-group warehouse-form-group-full">
+                        <div class="warehouse-form-status-box">
+
+                            <div>
+                                <strong>Warehouse Status</strong>
+                                <p>Enable this option to make the warehouse active.</p>
+                            </div>
+
+                            <label class="warehouse-form-switch">
+                                <input asp-for="IsActive" type="checkbox" />
+                                <span class="warehouse-form-slider"></span>
+                            </label>
+
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <a asp-controller="Warehouse" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
-                <button type="submit" class="btn btn-primary btn-sm px-4">Save Changes</button>
+            <!-- Form Footer -->
+            <div class="warehouse-form-footer">
+
+                <a asp-controller="Warehouse"
+                   asp-action="Index"
+                   class="warehouse-form-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="warehouse-form-submit-btn">
+                    <i class="bi bi-check-lg"></i>
+                    Save Changes
+                </button>
+
             </div>
+
         </form>
     </div>
+
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    .warehouse-form-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .warehouse-form-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .warehouse-form-title {
+        margin: 0 0 5px;
+        font-size: 23px;
+        font-weight: 700;
+        color: #26313D;
+    }
+
+    .warehouse-form-subtitle {
+        margin: 0;
+        font-size: 13px;
+        color: #7B8794;
+    }
+
+    .warehouse-form-secondary-btn,
+    .warehouse-form-cancel-btn,
+    .warehouse-form-submit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .warehouse-form-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .warehouse-form-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .warehouse-form-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+    .warehouse-form-card-header {
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .warehouse-form-card-header h5 {
+            margin: 0 0 5px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #26313D;
+        }
+
+        .warehouse-form-card-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #87929D;
+        }
+
+    .warehouse-form-body {
+        padding: 24px 19px;
+    }
+
+    .warehouse-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 18px;
+    }
+
+    .warehouse-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .warehouse-form-group-full {
+        grid-column: 1 / -1;
+    }
+
+    .warehouse-form-group > label {
+        margin-bottom: 8px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+        .warehouse-form-group > label span {
+            color: #BD4545;
+        }
+
+    .warehouse-form-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 10px 12px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: .2s;
+    }
+
+        .warehouse-form-control::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+        .warehouse-form-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, .08);
+        }
+
+    .warehouse-form-textarea {
+        min-height: 100px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .warehouse-form-error {
+        margin-top: 6px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .warehouse-form-validation-summary {
+        margin: 18px 19px 0;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+        .warehouse-form-validation-summary:empty {
+            display: none;
+        }
+
+    .warehouse-form-status-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #F8F9FA;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+    }
+
+        .warehouse-form-status-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .warehouse-form-status-box p {
+            margin: 0;
+            color: #87929D;
+            font-size: 11px;
+        }
+
+    .warehouse-form-switch {
+        position: relative;
+        display: inline-block;
+        flex-shrink: 0;
+        width: 42px;
+        height: 23px;
+        margin: 0;
+    }
+
+        .warehouse-form-switch input {
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+    .warehouse-form-slider {
+        position: absolute;
+        inset: 0;
+        background: #CBD3DC;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .warehouse-form-slider::before {
+            position: absolute;
+            content: "";
+            width: 17px;
+            height: 17px;
+            left: 3px;
+            bottom: 3px;
+            background: #FFFFFF;
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+    .warehouse-form-switch input:checked + .warehouse-form-slider {
+        background: #287A57;
+    }
+
+        .warehouse-form-switch input:checked + .warehouse-form-slider::before {
+            transform: translateX(19px);
+        }
+
+    .warehouse-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 19px;
+        background: #FFFFFF;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .warehouse-form-cancel-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .warehouse-form-cancel-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .warehouse-form-submit-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .warehouse-form-submit-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    @@media (max-width: 768px) {
+        .warehouse-form-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .warehouse-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .warehouse-form-group-full {
+            grid-column: auto;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .warehouse-form-body {
+            padding: 18px 14px;
+        }
+
+        .warehouse-form-card-header {
+            padding: 16px 14px;
+        }
+
+        .warehouse-form-footer {
+            padding: 14px;
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .warehouse-form-footer > * {
+                width: 100%;
+            }
+    }
+</style>

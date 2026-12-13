@@ -1,125 +1,400 @@
-﻿@using Orvanta.ViewModels.Categories
-@model CategoryDetailsViewModel
+﻿@model Orvanta.ViewModels.Categories.CategoryDetailsViewModel
 
 @{
     ViewData["Title"] = "Category Details";
-    ViewData["Subtitle"] = "Inspect category metadata and associated product counts";
-    Layout = "_Layout";
+    ViewData["Subtitle"] = "View category information and related product statistics.";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <div class="d-flex align-items-center gap-2">
-            <h2 class="h5 fw-bold mb-0">@Model.Name</h2>
-            @if (Model.IsActive)
-            {
-                <span class="badge text-bg-success">Active</span>
-            }
-            else
-            {
-                <span class="badge text-bg-secondary">Inactive</span>
-            }
-        </div>
-        <div class="text-secondary small">Category #@Model.Id overview and product breakdown</div>
-    </div>
-
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <a asp-controller="Category" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-sm px-3">
-            ✎ Edit
-        </a>
-
-        @if (Model.IsActive)
-        {
-            <form asp-controller="Category" asp-action="Deactivate" asp-route-id="@Model.Id" method="post" class="d-inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
-                    ⏻ Deactivate
-                </button>
-            </form>
-        }
-        else
-        {
-            <form asp-controller="Category" asp-action="Activate" asp-route-id="@Model.Id" method="post" class="d-inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-success btn-sm px-3">
-                    ✓ Activate
-                </button>
-            </form>
+@section Styles {
+    <style>
+        .category-details-wrapper {
+            width: 100%;
+            min-height: calc(100vh - 180px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 0;
         }
 
-        <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
-            Back to List
-        </a>
-    </div>
-</div>
+        .category-details-container {
+            width: 100%;
+            max-width: none;
+        }
 
-<!-- Product Summary Cards -->
-<div class="row g-3 mb-3">
-    <div class="col-12 col-sm-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">TOTAL PRODUCTS</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalProducts</div>
-                <small class="text-secondary">Assigned to this category</small>
-            </div>
-        </div>
-    </div>
+        .category-details-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E9EE;
+            border-radius: 10px;
+            overflow: hidden;
+        }
 
-    <div class="col-12 col-sm-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">ACTIVE PRODUCTS</span>
-                <div class="h4 fw-bold mb-0 mt-1 text-success">@Model.ActiveProducts</div>
-                <small class="text-secondary">Currently active in catalog</small>
-            </div>
-        </div>
-    </div>
+        .category-details-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid #E5E9EE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
 
-    <div class="col-12 col-sm-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">INACTIVE PRODUCTS</span>
-                <div class="h4 fw-bold mb-0 mt-1 text-secondary">@Model.InactiveProducts</div>
-                <small class="text-secondary">Disabled or archived items</small>
-            </div>
-        </div>
-    </div>
-</div>
+            .category-details-header h6 {
+                color: #26313D;
+                font-size: 15px;
+                font-weight: 600;
+                margin-bottom: 5px;
+            }
 
-<!-- Category Information Card -->
-<div class="card shadow-sm">
-    <div class="card-header bg-transparent py-3">
-        <h3 class="h6 fw-bold mb-0">Category Information</h3>
-    </div>
-    <div class="card-body">
-        <dl class="row mb-0 g-3">
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Category ID</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">#@Model.Id</dd>
+            .category-details-header p {
+                color: #87919C;
+                font-size: 12px;
+                margin: 0;
+            }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Category Name</dt>
-            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.Name</dd>
+        .category-details-body {
+            padding: 28px;
+        }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Status</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
-                @if (Model.IsActive)
-                {
-                    <span class="badge text-bg-success">Active</span>
+        .category-info-label {
+            color: #87919C;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .category-info-value {
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .category-description {
+            color: #52606D;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            margin: 0;
+            padding: 0;
+            text-align: left;
+        }
+
+        .category-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+            .category-status.active {
+                color: #287A57;
+                background: rgba(40, 122, 87, .09);
+            }
+
+            .category-status.inactive {
+                color: #BD4545;
+                background: rgba(189, 69, 69, .09);
+            }
+
+        .category-stat-card {
+            height: 100%;
+            padding: 20px;
+            background: #FFFFFF;
+            border: 1px solid #E5E9EE;
+            border-radius: 8px;
+        }
+
+        .category-stat-label {
+            color: #87919C;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .category-stat-value {
+            color: #26313D;
+            font-size: 27px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .category-stat-note {
+            color: #87919C;
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .category-stat-total {
+            border-top: 3px solid #263B50;
+        }
+
+        .category-stat-active {
+            border-top: 3px solid #287A57;
+        }
+
+        .category-stat-inactive {
+            border-top: 3px solid #BD4545;
+        }
+
+        .category-details-divider {
+            border-top: 1px solid #E5E9EE;
+            margin: 28px 0;
+        }
+
+        .category-primary-btn {
+            background: #263B50;
+            color: #FFFFFF;
+            border: 1px solid #263B50;
+            border-radius: 6px;
+            padding: 10px 17px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+            .category-primary-btn:hover {
+                background: #182433;
+                border-color: #182433;
+                color: #FFFFFF;
+            }
+
+        .category-secondary-btn {
+            background: #FFFFFF;
+            color: #52606D;
+            border: 1px solid #E5E9EE;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+            .category-secondary-btn:hover {
+                background: #F5F6F8;
+                color: #26313D;
+            }
+
+        .category-details-footer {
+            padding: 18px 28px;
+            border-top: 1px solid #E5E9EE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        @@media (max-width: 575.98px) {
+            .category-details-wrapper {
+                min-height: auto;
+                padding: 12px 0;
+            }
+
+            .category-details-header,
+            .category-details-body,
+            .category-details-footer {
+                padding: 18px;
+            }
+
+            .category-details-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .category-details-footer {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+                .category-details-footer a {
+                    width: 100%;
                 }
-                else
-                {
-                    <span class="badge text-bg-secondary">Inactive</span>
-                }
-            </dd>
+        }
+    </style>
+}
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Created At</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
-                @(Model.CreatedAt == default ? "—" : Model.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
-            </dd>
+<div class="category-details-wrapper">
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Description</dt>
-            <dd class="col-sm-9 col-lg-10 text-secondary mb-0">
-                @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
-            </dd>
-        </dl>
+    <div class="category-details-container">
+
+        <div class="category-details-card">
+
+            <!-- Header -->
+            <div class="category-details-header">
+
+                <div>
+                    <h6>Category Information</h6>
+                    <p>Complete details and product statistics for this category.</p>
+                </div>
+
+                <span class="category-status @(Model.IsActive ? "active" : "inactive")">
+                    <i class="bi @(Model.IsActive ? "bi-check-circle-fill" : "bi-x-circle-fill")"></i>
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+
+            </div>
+
+            <!-- Body -->
+            <div class="category-details-body">
+
+                <!-- Basic Information -->
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <div class="category-info-label">
+                            Category ID
+                        </div>
+
+                        <div class="category-info-value">
+                            #@Model.Id
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="category-info-label">
+                            Category Name
+                        </div>
+
+                        <div class="category-info-value">
+                            @Model.Name
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="category-info-label">
+                            Description
+                        </div>
+
+                        <div class="category-description">
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                ? "No description provided."
+                                : Model.Description)
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="category-info-label">
+                            Created At
+                        </div>
+
+                        <div class="category-info-value">
+                            @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="category-info-label">
+                            Current Status
+                        </div>
+
+                        <div class="category-info-value">
+                            @(Model.IsActive ? "Active" : "Inactive")
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="category-details-divider"></div>
+
+                <!-- Product Statistics -->
+                <div class="mb-4">
+                    <h6 class="fw-semibold mb-1" style="color:#26313D; font-size:14px;">
+                        Product Statistics
+                    </h6>
+
+                    <p class="mb-0" style="color:#87919C; font-size:11px;">
+                        Overview of products assigned to this category.
+                    </p>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="category-stat-card category-stat-total">
+                            <div class="category-stat-label">
+                                TOTAL PRODUCTS
+                            </div>
+
+                            <div class="category-stat-value">
+                                @Model.TotalProducts
+                            </div>
+
+                            <div class="category-stat-note">
+                                All products in this category
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="category-stat-card category-stat-active">
+                            <div class="category-stat-label">
+                                ACTIVE PRODUCTS
+                            </div>
+
+                            <div class="category-stat-value">
+                                @Model.ActiveProducts
+                            </div>
+
+                            <div class="category-stat-note">
+                                Currently active products
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="category-stat-card category-stat-inactive">
+                            <div class="category-stat-label">
+                                INACTIVE PRODUCTS
+                            </div>
+
+                            <div class="category-stat-value">
+                                @Model.InactiveProducts
+                            </div>
+
+                            <div class="category-stat-note">
+                                Currently inactive products
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="category-details-footer">
+
+                <a asp-action="Index"
+                   class="category-secondary-btn">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Categories
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="category-primary-btn">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Category
+                </a>
+
+            </div>
+
+        </div>
+
     </div>
+
 </div>

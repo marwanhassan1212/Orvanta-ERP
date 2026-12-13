@@ -1,166 +1,444 @@
-﻿@using Orvanta.ViewModels.Warehouses
-@model WarehouseDetailsViewModel
+﻿@model Orvanta.ViewModels.Warehouses.WarehouseDetailsViewModel
 
 @{
     ViewData["Title"] = "Warehouse Details";
-    ViewData["Subtitle"] = "Inspect warehouse metadata and inventory movement counters";
-    Layout = "_Layout";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <div class="d-flex align-items-center gap-2">
-            <h2 class="h5 fw-bold mb-0">@Model.Name</h2>
-            @if (Model.IsActive)
-            {
-                <span class="badge text-bg-success">Active</span>
-            }
-            else
-            {
-                <span class="badge text-bg-secondary">Inactive</span>
-            }
+<div class="warehouse-details-page">
+
+    <!-- Page Header -->
+    <div class="warehouse-details-header">
+        <div>
+            <h2 class="warehouse-details-title">Warehouse Details</h2>
+            <p class="warehouse-details-subtitle">
+                View warehouse information and operational activity.
+            </p>
         </div>
-        <div class="text-secondary small">Code: <strong class="text-dark">@Model.Code</strong> &bull; Warehouse #@Model.Id</div>
+
+        <div class="warehouse-details-header-actions">
+            <a asp-controller="Warehouse"
+               asp-action="Index"
+               class="warehouse-details-secondary-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to Warehouses
+            </a>
+
+            <a asp-controller="Warehouse"
+               asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="warehouse-details-primary-btn">
+                <i class="bi bi-pencil"></i>
+                Edit Warehouse
+            </a>
+        </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <a asp-controller="Warehouse" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-sm px-3">
-            ✎ Edit
-        </a>
+    <!-- Warehouse Information -->
+    <div class="warehouse-details-card">
 
-        @if (Model.IsActive)
-        {
-            <form asp-controller="Warehouse" asp-action="Deactivate" asp-route-id="@Model.Id" method="post" class="d-inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
-                    ⏻ Deactivate
-                </button>
-            </form>
+        <div class="warehouse-details-card-header">
+            <div>
+                <h5>Warehouse Information</h5>
+                <p>Basic warehouse identification and location details.</p>
+            </div>
+
+            <span class="warehouse-details-status @(Model.IsActive ? "warehouse-details-status-active" : "warehouse-details-status-inactive")">
+                @(Model.IsActive ? "Active" : "Inactive")
+            </span>
+        </div>
+
+        <div class="warehouse-details-grid">
+
+            <div class="warehouse-details-field">
+                <label>Warehouse ID</label>
+                <span>@Model.Id</span>
+            </div>
+
+            <div class="warehouse-details-field">
+                <label>Warehouse Name</label>
+                <span>@Model.Name</span>
+            </div>
+
+            <div class="warehouse-details-field">
+                <label>Warehouse Code</label>
+                <span>@Model.Code</span>
+            </div>
+
+            <div class="warehouse-details-field">
+                <label>Created At</label>
+                <span>@Model.CreatedAt.ToString("dd MMM yyyy")</span>
+            </div>
+
+            <div class="warehouse-details-field warehouse-details-field-full">
+                <label>Location</label>
+                <span class="warehouse-details-location">@(string.IsNullOrWhiteSpace(Model.Location) ? "No location provided." : Model.Location.Trim())</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Operational Activity -->
+    <div class="warehouse-details-card">
+
+        <div class="warehouse-details-card-header">
+            <div>
+                <h5>Operational Activity</h5>
+                <p>Summary of recorded warehouse operations.</p>
+            </div>
+        </div>
+
+        <div class="warehouse-details-activity-grid">
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <div>
+                    <span>Goods Receipts</span>
+                    <strong>@Model.TotalGoodsReceipts</strong>
+                </div>
+            </div>
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-boxes"></i>
+                </div>
+
+                <div>
+                    <span>Inventory Stocks</span>
+                    <strong>@Model.TotalInventoryStocks</strong>
+                </div>
+            </div>
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+
+                <div>
+                    <span>Inventory Transactions</span>
+                    <strong>@Model.TotalInventoryTransactions</strong>
+                </div>
+            </div>
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </div>
+
+                <div>
+                    <span>Source Transfers</span>
+                    <strong>@Model.TotalSourceTransfers</strong>
+                </div>
+            </div>
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-box-arrow-in-down-left"></i>
+                </div>
+
+                <div>
+                    <span>Destination Transfers</span>
+                    <strong>@Model.TotalDestinationTransfers</strong>
+                </div>
+            </div>
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+
+                <div>
+                    <span>Inventory Adjustments</span>
+                    <strong>@Model.TotalInventoryAdjustments</strong>
+                </div>
+            </div>
+
+            <div class="warehouse-details-activity-item">
+                <div class="warehouse-details-activity-icon">
+                    <i class="bi bi-truck"></i>
+                </div>
+
+                <div>
+                    <span>Deliveries</span>
+                    <strong>@Model.TotalDeliveries</strong>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .warehouse-details-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .warehouse-details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .warehouse-details-title {
+        margin: 0 0 5px;
+        font-size: 23px;
+        font-weight: 700;
+        color: #26313D;
+    }
+
+    .warehouse-details-subtitle {
+        margin: 0;
+        font-size: 13px;
+        color: #7B8794;
+    }
+
+    .warehouse-details-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .warehouse-details-primary-btn,
+    .warehouse-details-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .warehouse-details-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .warehouse-details-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
         }
-        else
-        {
-            <form asp-controller="Warehouse" asp-action="Activate" asp-route-id="@Model.Id" method="post" class="d-inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-success btn-sm px-3">
-                    ✓ Activate
-                </button>
-            </form>
+
+    .warehouse-details-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .warehouse-details-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
         }
 
-        <a asp-controller="Warehouse" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
-            Back to List
-        </a>
-    </div>
-</div>
+    .warehouse-details-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
 
-<!-- Inventory & Operations Summary Cards -->
-<div class="row g-3 mb-3">
-    <div class="col-6 col-md-4 col-xl-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">INVENTORY STOCKS</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalInventoryStocks</div>
-                <small class="text-secondary">Stock balance records</small>
-            </div>
-        </div>
-    </div>
+    .warehouse-details-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
 
-    <div class="col-6 col-md-4 col-xl-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">TRANSACTIONS</span>
-                <div class="h4 fw-bold mb-0 mt-1" style="color: var(--orvanta-navy);">@Model.TotalInventoryTransactions</div>
-                <small class="text-secondary">Stock movements logged</small>
-            </div>
-        </div>
-    </div>
+        .warehouse-details-card-header h5 {
+            margin: 0 0 5px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #26313D;
+        }
 
-    <div class="col-6 col-md-4 col-xl-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">GOODS RECEIPTS</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalGoodsReceipts</div>
-                <small class="text-secondary">Inbound receiving notes</small>
-            </div>
-        </div>
-    </div>
+        .warehouse-details-card-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #87929D;
+        }
 
-    <div class="col-6 col-md-4 col-xl-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">ADJUSTMENTS</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalInventoryAdjustments</div>
-                <small class="text-secondary">Stock count adjustments</small>
-            </div>
-        </div>
-    </div>
+    .warehouse-details-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
 
-    <div class="col-6 col-md-4 col-xl-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">SOURCE TRANSFERS</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalSourceTransfers</div>
-                <small class="text-secondary">Outgoing transfers from here</small>
-            </div>
-        </div>
-    </div>
+    .warehouse-details-status-active {
+        background: #EDF6F1;
+        color: #287A57;
+    }
 
-    <div class="col-6 col-md-4 col-xl-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">DESTINATION TRANSFERS</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.TotalDestinationTransfers</div>
-                <small class="text-secondary">Incoming transfers to here</small>
-            </div>
-        </div>
-    </div>
+    .warehouse-details-status-inactive {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
 
-    <div class="col-12 col-md-4 col-xl-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">DELIVERIES</span>
-                <div class="h4 fw-bold mb-0 mt-1 text-success">@Model.TotalDeliveries</div>
-                <small class="text-secondary">Associated delivery orders</small>
-            </div>
-        </div>
-    </div>
-</div>
+    .warehouse-details-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        padding: 8px 19px;
+    }
 
-<!-- Warehouse Information Card -->
-<div class="card shadow-sm">
-    <div class="card-header bg-transparent py-3">
-        <h3 class="h6 fw-bold mb-0">Warehouse Information</h3>
-    </div>
-    <div class="card-body">
-        <dl class="row mb-0 g-3">
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Warehouse ID</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">#@Model.Id</dd>
+    .warehouse-details-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+        padding: 15px 12px;
+        border-bottom: 1px solid #EEF0F2;
+    }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Code</dt>
-            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.Code</dd>
+        .warehouse-details-field label {
+            margin: 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: #87929D;
+        }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Warehouse Name</dt>
-            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.Name</dd>
+        .warehouse-details-field span {
+            font-size: 12px;
+            font-weight: 600;
+            color: #26313D;
+            overflow-wrap: anywhere;
+        }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Location</dt>
-            <dd class="col-sm-9 col-lg-10 text-secondary mb-0">@(string.IsNullOrWhiteSpace(Model.Location) ? "No location specified." : Model.Location)</dd>
+    .warehouse-details-field-full {
+        grid-column: 1 / -1;
+        border-bottom: none;
+    }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Status</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
-                @if (Model.IsActive)
-                {
-                    <span class="badge text-bg-success">Active</span>
-                }
-                else
-                {
-                    <span class="badge text-bg-secondary">Inactive</span>
-                }
-            </dd>
+    .warehouse-details-field .warehouse-details-location {
+        display: block;
+        margin: 0;
+        padding: 0;
+        font-weight: 400;
+        line-height: 1.7;
+        text-align: left;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Created At</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
-                @(Model.CreatedAt == default ? "—" : Model.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
-            </dd>
-        </dl>
-    </div>
-</div>
+    .warehouse-details-activity-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        padding: 19px;
+    }
+
+    .warehouse-details-activity-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        padding: 16px;
+        background: #F8F9FA;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+    }
+
+    .warehouse-details-activity-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        background: #EDF1F5;
+        border-radius: 5px;
+        color: #263B50;
+        font-size: 17px;
+    }
+
+    .warehouse-details-activity-item div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .warehouse-details-activity-item span {
+        font-size: 11px;
+        color: #7B8794;
+    }
+
+    .warehouse-details-activity-item strong {
+        font-size: 19px;
+        font-weight: 700;
+        color: #26313D;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    @@media (max-width: 992px) {
+        .warehouse-details-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .warehouse-details-activity-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .warehouse-details-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .warehouse-details-header-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .warehouse-details-card-header {
+            align-items: flex-start;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .warehouse-details-header-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+            .warehouse-details-header-actions a {
+                width: 100%;
+            }
+
+        .warehouse-details-grid {
+            grid-template-columns: 1fr;
+            padding: 8px 14px;
+        }
+
+        .warehouse-details-field-full {
+            grid-column: auto;
+        }
+
+        .warehouse-details-activity-grid {
+            grid-template-columns: 1fr;
+            padding: 14px;
+        }
+    }
+</style>

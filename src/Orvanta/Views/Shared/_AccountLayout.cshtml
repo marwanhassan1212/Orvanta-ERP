@@ -1,0 +1,160 @@
+﻿@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Account";
+}
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@pageTitle | Orvanta ERP</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet" href="~/css/orvanta.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+    <style>
+        .account-layout {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+        .account-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 85px;
+            padding: 18px 24px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E5E9EE;
+        }
+
+        .account-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #26313D;
+            text-decoration: none;
+        }
+
+        .account-brand-mark {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            background: #182433;
+            border-radius: 6px;
+            color: #FFFFFF;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .account-brand-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .account-brand-name {
+            color: #182433;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            line-height: 1.2;
+        }
+
+        .account-brand-caption {
+            color: #87929D;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .account-main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 45px 20px;
+        }
+
+        .account-content {
+            width: 100%;
+            max-width: 470px;
+        }
+
+        .account-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60px;
+            padding: 15px 20px;
+            border-top: 1px solid #E5E9EE;
+            background: #FFFFFF;
+            color: #87929D;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @@media (max-width: 576px) {
+            .account-header {
+                min-height: 72px;
+            }
+
+            .account-main {
+                padding: 30px 15px;
+            }
+
+            .account-content {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="account-layout">
+
+        <header class="account-header">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="account-brand">
+
+                <span class="account-brand-mark">O</span>
+
+                <span class="account-brand-copy">
+                    <span class="account-brand-name">ORVANTA</span>
+                    <span class="account-brand-caption">BUSINESS MANAGEMENT</span>
+                </span>
+
+            </a>
+        </header>
+
+        <main class="account-main">
+            <div class="account-content">
+                @RenderBody()
+            </div>
+        </main>
+
+        <footer class="account-footer">
+            &copy; @DateTime.Now.Year Orvanta ERP. All rights reserved.
+        </footer>
+
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

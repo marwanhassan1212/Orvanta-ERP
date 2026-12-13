@@ -1,193 +1,842 @@
-﻿@using Orvanta.ViewModels
-@model EmployeeListViewModel
+﻿@model Orvanta.ViewModels.EmployeeListViewModel
 
 @{
     ViewData["Title"] = "Employees";
-    ViewData["Subtitle"] = "Manage system users, roles, and account status";
-    Layout = "_Layout";
+
+    var searchTerm = Model.SearchTerm ?? string.Empty;
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">Employees</h2>
-        <div class="text-secondary small">View and manage employee accounts and access roles</div>
-    </div>
-    <a asp-controller="Employee" asp-action="Create" class="btn btn-primary btn-sm px-3">
-        Add Employee
-    </a>
-</div>
+<div class="employees-page">
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+    <!-- Page Header -->
+    <div class="employees-page-header">
+        <div>
+            <h1 class="employees-page-title">Employees</h1>
+            <p class="employees-page-subtitle">
+                Manage employee accounts, roles, and access status.
+            </p>
+        </div>
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <a asp-controller="Employee"
+           asp-action="Create"
+           class="employees-primary-btn">
+            <i class="bi bi-plus-lg"></i>
+            Add Employee
+        </a>
     </div>
-}
 
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <form asp-controller="Employee" asp-action="Index" method="get" class="row g-2 align-items-end">
-            <div class="col-12 col-md-5 col-lg-4">
-                <label class="form-label small fw-semibold mb-1">Search</label>
-                <input type="text"
-                       name="searchTerm"
-                       value="@Model.SearchTerm"
-                       class="form-control form-control-sm"
-                       placeholder="Search by full name or email..." />
+    <!-- Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="employees-alert employees-alert-success">
+            <i class="bi bi-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="employees-alert employees-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- Filters -->
+    <div class="employees-filter-card">
+
+        <div class="employees-section-heading">
+            <div>
+                <h5>Filter Employees</h5>
+                <p>Search and filter employee accounts.</p>
             </div>
+        </div>
 
-            <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Status</label>
-                <select name="isActive" class="form-select form-select-sm">
-                    <option value="">All Statuses</option>
-                    <option value="true" selected="@(Model.IsActive == true)">Active</option>
-                    <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
-                </select>
-            </div>
+        <form asp-controller="Employee"
+              asp-action="Index"
+              method="get">
 
-            <div class="col-6 col-md-4 col-lg-6 d-flex justify-content-end align-items-center gap-2">
-                <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
-                <a asp-controller="Employee" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            <div class="employees-filter-row">
+
+                <div class="employees-filter-group employees-search-group">
+                    <label for="searchTerm">Search</label>
+                    <div class="employees-search-wrapper">
+                        <i class="bi bi-search"></i>
+                        <input type="text"
+                               id="searchTerm"
+                               name="searchTerm"
+                               value="@searchTerm"
+                               placeholder="Search by name, email, or phone..." />
+                    </div>
+                </div>
+
+                <div class="employees-filter-group">
+                    <label for="isActive">Account Status</label>
+                    <select id="isActive" name="isActive">
+                        @if (Model.IsActive == null)
+                        {
+                            <option value="" selected>All Statuses</option>
+                        }
+                        else
+                        {
+                            <option value="">All Statuses</option>
+                        }
+
+                        @if (Model.IsActive == true)
+                        {
+                            <option value="true" selected>Active</option>
+                        }
+                        else
+                        {
+                            <option value="true">Active</option>
+                        }
+
+                        @if (Model.IsActive == false)
+                        {
+                            <option value="false" selected>Inactive</option>
+                        }
+                        else
+                        {
+                            <option value="false">Inactive</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="employees-filter-actions">
+                    <button type="submit" class="employees-primary-btn">
+                        <i class="bi bi-funnel"></i>
+                        Apply Filters
+                    </button>
+
+                    <a asp-controller="Employee"
+                       asp-action="Index"
+                       class="employees-secondary-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+                </div>
+
             </div>
         </form>
     </div>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-body p-0">
+    <!-- Employees Table -->
+    <div class="employees-table-card">
+
+        <div class="employees-table-header">
+            <div class="employees-section-heading">
+                <div>
+                    <h5>Employee Directory</h5>
+                    <p>View and manage registered employees.</p>
+                </div>
+            </div>
+
+            <div class="employees-total-count">
+                Total Records:
+                <strong>@Model.TotalEmployees</strong>
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="employees-table">
+                <thead>
                     <tr>
-                        <th>Full Name</th>
+                        <th>Employee</th>
                         <th>Email</th>
                         <th>Phone Number</th>
                         <th>Role</th>
                         <th>Status</th>
-                        <th class="text-end" style="width: 140px;">Actions</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    @if (Model.Employees == null || Model.Employees.Count == 0)
+                    @if (Model.Employees != null && Model.Employees.Any())
                     {
-                        <tr>
-                            <td colspan="6" class="text-center text-secondary py-4">No employees found.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var emp in Model.Employees)
+                        @foreach (var employee in Model.Employees)
                         {
                             <tr>
-                                <td class="fw-semibold">@emp.FullName</td>
-                                <td>@emp.Email</td>
-                                <td>@(string.IsNullOrWhiteSpace(emp.PhoneNumber) ? "—" : emp.PhoneNumber)</td>
                                 <td>
-                                    <span class="badge text-bg-light border text-dark">
-                                        @(string.IsNullOrWhiteSpace(emp.Role) ? "Unassigned" : emp.Role)
+                                    <div class="employees-name">
+                                        <strong>@employee.FullName</strong>
+                                        <span>EMP-@employee.Id</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="employees-text">
+                                        @employee.Email
                                     </span>
                                 </td>
+
                                 <td>
-                                    @if (emp.IsActive)
+                                    <span class="employees-text">
+                                        @(string.IsNullOrWhiteSpace(employee.PhoneNumber)
+                                            ? "—"
+                                            : employee.PhoneNumber)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="employees-role">
+                                        @employee.Role
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (employee.IsActive)
                                     {
-                                        <span class="badge text-bg-success">Active</span>
+                                        <span class="employees-status employees-status-active">
+                                            Active
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge text-bg-secondary">Inactive</span>
+                                        <span class="employees-status employees-status-inactive">
+                                            Inactive
+                                        </span>
                                     }
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex align-items-center gap-1">
-                                        <!-- Edit -->
+
+                                <td>
+                                    <div class="employees-actions">
+
                                         <a asp-controller="Employee"
                                            asp-action="Edit"
-                                           asp-route-id="@emp.Id"
-                                           class="btn btn-outline-dark btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
-                                           title="Edit Employee"
-                                           aria-label="Edit Employee">
-                                            ✎
+                                           asp-route-id="@employee.Id"
+                                           class="employees-action-btn"
+                                           title="Edit Employee">
+                                            <i class="bi bi-pencil"></i>
                                         </a>
 
-                                        <!-- Activate / Deactivate -->
                                         <form asp-controller="Employee"
                                               asp-action="SetActive"
                                               method="post"
-                                              class="d-inline">
+                                              onsubmit="return confirm('@(employee.IsActive
+                                                  ? "Are you sure you want to deactivate this employee?"
+                                                  : "Are you sure you want to activate this employee?")');">
+
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@emp.Id" />
-                                            <input type="hidden" name="isActive" value="@(!emp.IsActive)" />
-                                            @if (emp.IsActive)
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@employee.Id" />
+
+                                            <input type="hidden"
+                                                   name="isActive"
+                                                   value="@(!employee.IsActive)" />
+
+                                            @if (employee.IsActive)
                                             {
                                                 <button type="submit"
-                                                        class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 32px; height: 32px;"
-                                                        title="Deactivate Account"
-                                                        aria-label="Deactivate Account">
-                                                    ⏻
+                                                        class="employees-action-btn employees-action-danger"
+                                                        title="Deactivate Employee">
+                                                    <i class="bi bi-person-x"></i>
                                                 </button>
                                             }
                                             else
                                             {
                                                 <button type="submit"
-                                                        class="btn btn-outline-success btn-sm d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 32px; height: 32px;"
-                                                        title="Activate Account"
-                                                        aria-label="Activate Account">
-                                                    ✓
+                                                        class="employees-action-btn employees-action-success"
+                                                        title="Activate Employee">
+                                                    <i class="bi bi-person-check"></i>
                                                 </button>
                                             }
                                         </form>
+
                                     </div>
                                 </td>
                             </tr>
                         }
                     }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="employees-empty-state">
+                                    <i class="bi bi-people"></i>
+                                    <h6>No Employees Found</h6>
+                                    <p>
+                                        No employee accounts match your current filters.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
-    </div>
 
-    @if (Model.TotalPages > 1)
-    {
-        <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
-            <div class="small text-secondary">
-                Page @Model.CurrentPage of @Model.TotalPages (@Model.TotalEmployees total)
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="employees-pagination">
+
+                <div class="employees-pagination-info">
+                    Page
+                    <strong>@Model.CurrentPage</strong>
+                    of
+                    <strong>@Model.TotalPages</strong>
+                </div>
+
+                <div class="employees-pagination-buttons">
+
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-controller="Employee"
+                           asp-action="Index"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           class="employees-page-btn">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="employees-page-btn employees-page-disabled">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+                    }
+
+                    @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                    {
+                        <a asp-controller="Employee"
+                           asp-action="Index"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-page="@pageNumber"
+                           class="employees-page-btn @(pageNumber == Model.CurrentPage ? "employees-page-number-active" : "")">
+                            @pageNumber
+                        </a>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-controller="Employee"
+                           asp-action="Index"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           class="employees-page-btn">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="employees-page-btn employees-page-disabled">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    }
+
+                </div>
             </div>
-            <div class="d-flex gap-1">
-                @if (Model.CurrentPage > 1)
-                {
-                    <a asp-controller="Employee"
-                       asp-action="Index"
-                       asp-route-page="@(Model.CurrentPage - 1)"
-                       asp-route-searchTerm="@Model.SearchTerm"
-                       asp-route-isActive="@Model.IsActive"
-                       class="btn btn-outline-secondary btn-sm">
-                        Previous
-                    </a>
-                }
-                @if (Model.CurrentPage < Model.TotalPages)
-                {
-                    <a asp-controller="Employee"
-                       asp-action="Index"
-                       asp-route-page="@(Model.CurrentPage + 1)"
-                       asp-route-searchTerm="@Model.SearchTerm"
-                       asp-route-isActive="@Model.IsActive"
-                       class="btn btn-outline-secondary btn-sm">
-                        Next
-                    </a>
-                }
-            </div>
-        </div>
-    }
+        }
+
+    </div>
 </div>
+
+<style>
+    .employees-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .employees-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .employees-page-title {
+        margin: 0 0 5px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .employees-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    .employees-primary-btn,
+    .employees-secondary-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+        white-space: nowrap;
+    }
+
+    .employees-primary-btn {
+        background: #263B50;
+        border-color: #263B50;
+        color: #FFFFFF;
+    }
+
+        .employees-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .employees-secondary-btn {
+        background: #FFFFFF;
+        border-color: #E5E9EE;
+        color: #52606D;
+    }
+
+        .employees-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+        }
+
+    .employees-alert {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+
+    .employees-alert-success {
+        background: #EDF6F1;
+        border: 1px solid #D4E9DC;
+        color: #287A57;
+    }
+
+    .employees-alert-error {
+        background: #FBEEEE;
+        border: 1px solid #F0D5D5;
+        color: #BD4545;
+    }
+
+    .employees-filter-card,
+    .employees-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .employees-filter-card {
+        padding: 19px;
+    }
+
+    .employees-section-heading h5 {
+        margin: 0 0 5px;
+        color: #26313D;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .employees-section-heading p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .employees-filter-card > .employees-section-heading {
+        margin-bottom: 18px;
+    }
+
+    .employees-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap;
+    }
+
+    .employees-filter-group {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .employees-search-group {
+        flex: 1.7;
+    }
+
+    .employees-filter-group label {
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .employees-filter-group input,
+    .employees-filter-group select {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 10px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+    }
+
+        .employees-filter-group input::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+        .employees-filter-group input:focus,
+        .employees-filter-group select:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, .08);
+        }
+
+    .employees-search-wrapper {
+        position: relative;
+    }
+
+        .employees-search-wrapper i {
+            position: absolute;
+            top: 50%;
+            left: 11px;
+            transform: translateY(-50%);
+            color: #9AA5B1;
+            font-size: 13px;
+        }
+
+        .employees-search-wrapper input {
+            padding-left: 34px;
+        }
+
+    .employees-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .employees-table-card {
+        overflow: hidden;
+    }
+
+    .employees-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .employees-total-count {
+        color: #7B8794;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+        .employees-total-count strong {
+            color: #26313D;
+            font-weight: 700;
+        }
+
+    .employees-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .employees-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .3px;
+            text-transform: uppercase;
+        }
+
+        .employees-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            color: #52606D;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .employees-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .employees-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .employees-name {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .employees-name strong {
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .employees-name span {
+            color: #98A2AD;
+            font-size: 11px;
+        }
+
+    .employees-text {
+        color: #52606D;
+        font-size: 12px;
+    }
+
+    .employees-role {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        background: #F5F6F8;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        color: #52606D;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .employees-status {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .employees-status-active {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .employees-status-inactive {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    .employees-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .employees-actions form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+    .employees-action-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 31px;
+        height: 31px;
+        padding: 0;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        color: #52606D;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+        .employees-action-btn:hover {
+            background: #F5F6F8;
+            border-color: #CBD3DC;
+            color: #263B50;
+        }
+
+    .employees-action-danger {
+        color: #BD4545;
+    }
+
+        .employees-action-danger:hover {
+            background: #FBEEEE;
+            border-color: #EBCACA;
+            color: #BD4545;
+        }
+
+    .employees-action-success {
+        color: #287A57;
+    }
+
+        .employees-action-success:hover {
+            background: #EDF6F1;
+            border-color: #CDE4D6;
+            color: #287A57;
+        }
+
+    .employees-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .employees-empty-state > i {
+            display: block;
+            margin-bottom: 13px;
+            color: #B5BEC7;
+            font-size: 34px;
+        }
+
+        .employees-empty-state h6 {
+            margin-bottom: 6px;
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .employees-empty-state p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    .employees-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .employees-pagination-info {
+        color: #87929D;
+        font-size: 12px;
+    }
+
+        .employees-pagination-info strong {
+            color: #26313D;
+        }
+
+    .employees-pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .employees-page-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        color: #52606D;
+        font-size: 11px;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    a.employees-page-btn:hover {
+        background: #F5F6F8;
+        color: #263B50;
+    }
+
+    .employees-page-number-active {
+        background: #263B50;
+        border-color: #263B50;
+        color: #FFFFFF;
+    }
+
+        .employees-page-number-active:hover {
+            background: #182433 !important;
+            border-color: #182433 !important;
+            color: #FFFFFF !important;
+        }
+
+    .employees-page-disabled {
+        opacity: .45;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    @@media (max-width: 1200px) {
+        .employees-filter-row {
+            flex-wrap: wrap;
+        }
+
+        .employees-search-group {
+            flex: 1 1 100%;
+        }
+
+        .employees-filter-group:not(.employees-search-group) {
+            flex: 1 1 145px;
+        }
+
+        .employees-filter-actions {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .employees-page-header,
+        .employees-table-header,
+        .employees-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .employees-pagination-buttons {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .employees-filter-card {
+            padding: 14px;
+        }
+
+        .employees-filter-row {
+            gap: 12px;
+        }
+
+        .employees-filter-group {
+            flex: 1 1 100% !important;
+        }
+
+        .employees-filter-actions {
+            width: 100%;
+        }
+
+            .employees-filter-actions > * {
+                flex: 1;
+            }
+    }
+</style>

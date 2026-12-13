@@ -1,158 +1,339 @@
-﻿@using Orvanta.ViewModels.Login
-@model LoginViewModel
+﻿@model Orvanta.ViewModels.Login.LoginViewModel
 
 @{
-    Layout = null;
+    Layout = "_AccountLayout";
     ViewData["Title"] = "Sign In";
-    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign In | Orvanta ERP</title>
+<div class="login-card">
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/orvanta-adminlte.css" asp-append-version="true" />
-
-    <style>
-        body.orvanta-auth-page {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #172235 0%, #1f2e48 60%, #172235 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        .orvanta-auth-card {
-            width: 100%;
-            max-width: 420px;
-            background: #F5F2EB;
-            border: 1px solid rgba(197, 164, 109, 0.35);
-            border-radius: 0.75rem;
-            overflow: hidden;
-        }
-
-        .orvanta-auth-header {
-            background-color: #172235;
-            color: #ffffff;
-            padding: 1.5rem;
-            border-bottom: 2px solid #C5A46D;
-        }
-
-        .orvanta-auth-badge {
-            width: 40px;
-            height: 40px;
-            border-radius: 0.5rem;
-            background-color: #C5A46D;
-            color: #172235;
-            font-weight: 800;
-            font-size: 1.15rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .orvanta-auth-btn {
-            background-color: #172235;
-            border-color: #172235;
-            color: #ffffff;
-        }
-
-            .orvanta-auth-btn:hover {
-                background-color: #22324d;
-                border-color: #C5A46D;
-                color: #C5A46D;
-            }
-
-        .orvanta-auth-link {
-            color: #172235;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-            .orvanta-auth-link:hover {
-                color: #9e7e47;
-                text-decoration: underline;
-            }
-    </style>
-</head>
-<body class="orvanta-auth-page">
-    <div class="orvanta-auth-card shadow-lg">
-        <div class="orvanta-auth-header d-flex align-items-center gap-3">
-            <span class="orvanta-auth-badge">O</span>
-            <div>
-                <h1 class="h5 fw-bold mb-0 text-white">ORVANTA ERP</h1>
-                <small style="color: #C5A46D;">Enterprise Operations Portal</small>
-            </div>
+    <div class="login-heading">
+        <div class="login-icon">
+            <i class="bi bi-shield-lock"></i>
         </div>
 
-        <div class="card-body p-4">
-            <h2 class="h6 fw-bold mb-1" style="color: #172235;">Sign in to your account</h2>
-            <p class="text-secondary small mb-3">Enter your credentials to access the workspace</p>
+        <h1>Welcome Back</h1>
 
-            <form asp-controller="Account"
-                  asp-action="Login"
-                  asp-route-returnUrl="@returnUrl"
-                  method="post"
-                  novalidate>
-                @Html.AntiForgeryToken()
-
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
-                }
-
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label small fw-semibold" style="color: #172235;">Email</label>
-                    <input asp-for="Email"
-                           type="email"
-                           class="form-control form-control-sm bg-white"
-                           placeholder="name@orvanta.com"
-                           autocomplete="username" />
-                    <span asp-validation-for="Email" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label asp-for="Password" class="form-label small fw-semibold mb-0" style="color: #172235;">Password</label>
-                        <a asp-controller="Account" asp-action="ForgotPassword" class="small orvanta-auth-link">
-                            Forgot password?
-                        </a>
-                    </div>
-                    <input asp-for="Password"
-                           type="password"
-                           class="form-control form-control-sm bg-white"
-                           placeholder="Enter your password"
-                           autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-4">
-                    <div class="form-check">
-                        <input asp-for="RememberMe" class="form-check-input" />
-                        <label asp-for="RememberMe" class="form-check-label small" style="color: #172235;">
-                            Remember me on this device
-                        </label>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn orvanta-auth-btn btn-sm w-100 py-2 fw-semibold">
-                    Sign In
-                </button>
-            </form>
-        </div>
-
-        <div class="px-4 py-2 border-top small text-secondary d-flex justify-content-between" style="background-color: #ebe6da;">
-            <span>&copy; @DateTime.Now.Year Orvanta ERP</span>
-            <span>Secure Access</span>
-        </div>
+        <p>Sign in to access your Orvanta workspace.</p>
     </div>
 
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <form asp-controller="Account"
+          asp-action="Login"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger login-validation-summary">
+        </div>
+
+        <div class="login-form-group">
+            <label asp-for="Email" class="login-label">Email Address</label>
+
+            <div class="login-input-wrapper">
+                <i class="bi bi-envelope"></i>
+
+                <input asp-for="Email"
+                       class="form-control login-input"
+                       type="email"
+                       placeholder="Enter your email address"
+                       autocomplete="username" />
+            </div>
+
+            <span asp-validation-for="Email"
+                  class="login-validation-message"></span>
+        </div>
+
+        <div class="login-form-group">
+            <div class="login-password-heading">
+                <label asp-for="Password" class="login-label">Password</label>
+
+                <a asp-controller="Account"
+                   asp-action="ForgotPassword"
+                   class="login-forgot-link">
+                    Forgot password?
+                </a>
+            </div>
+
+            <div class="login-input-wrapper">
+                <i class="bi bi-lock"></i>
+
+                <input asp-for="Password"
+                       class="form-control login-input"
+                       type="password"
+                       id="loginPassword"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" />
+
+                <button type="button"
+                        class="login-password-toggle"
+                        id="toggleLoginPassword"
+                        aria-label="Show password">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+
+            <span asp-validation-for="Password"
+                  class="login-validation-message"></span>
+        </div>
+
+        <div class="login-remember">
+            <label class="login-checkbox-label">
+                <input asp-for="RememberMe" />
+                <span>Remember me</span>
+            </label>
+        </div>
+
+        <button type="submit" class="login-submit-button">
+            Sign In
+            <i class="bi bi-arrow-right"></i>
+        </button>
+
+    </form>
+
+    <div class="login-security-note">
+        <i class="bi bi-shield-check"></i>
+        <span>Your account is protected by secure authentication.</span>
+    </div>
+
+</div>
+
+<style>
+    .login-card {
+        width: 100%;
+        padding: 38px 36px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 8px;
+        box-shadow: 0 8px 30px rgba(24, 36, 51, 0.04);
+    }
+
+    .login-heading {
+        margin-bottom: 32px;
+        text-align: center;
+    }
+
+    .login-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 18px;
+        background: #F0F3F6;
+        border-radius: 8px;
+        color: #263B50;
+        font-size: 23px;
+    }
+
+    .login-heading h1 {
+        margin-bottom: 8px;
+        color: #182433;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .login-heading p {
+        margin: 0;
+        color: #87929D;
+        font-size: 13px;
+    }
+
+    .login-form-group {
+        margin-bottom: 22px;
+    }
+
+    .login-label {
+        display: block;
+        margin-bottom: 9px;
+        color: #26313D;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .login-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .login-input-wrapper > i:first-child {
+            position: absolute;
+            left: 14px;
+            z-index: 2;
+            color: #87929D;
+            font-size: 16px;
+        }
+
+    .login-input {
+        min-height: 46px;
+        padding: 10px 42px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+        .login-input:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 3px rgba(38, 59, 80, 0.08);
+        }
+
+        .login-input::placeholder {
+            color: #A3ADB7;
+        }
+
+    .login-password-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .login-forgot-link {
+        margin-bottom: 9px;
+        color: #263B50;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .login-forgot-link:hover {
+            color: #B18B55;
+        }
+
+    .login-password-toggle {
+        position: absolute;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        border: 0;
+        background: transparent;
+        color: #87929D;
+        cursor: pointer;
+    }
+
+        .login-password-toggle:hover {
+            color: #263B50;
+        }
+
+    .login-remember {
+        margin: 2px 0 24px;
+    }
+
+    .login-checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #596675;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+        .login-checkbox-label input {
+            width: 15px;
+            height: 15px;
+            accent-color: #263B50;
+            cursor: pointer;
+        }
+
+    .login-submit-button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 47px;
+        border: 1px solid #263B50;
+        border-radius: 5px;
+        background: #263B50;
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+        .login-submit-button:hover {
+            border-color: #182433;
+            background: #182433;
+        }
+
+    .login-security-note {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 1px solid #E5E9EE;
+        color: #87929D;
+        font-size: 11px;
+        text-align: center;
+    }
+
+        .login-security-note i {
+            color: #287A57;
+            font-size: 14px;
+        }
+
+    .login-validation-summary {
+        margin-bottom: 20px;
+        font-size: 12px;
+    }
+
+        .login-validation-summary:empty {
+            display: none;
+        }
+
+    .login-validation-message {
+        display: block;
+        margin-top: 6px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    @@media (max-width: 576px) {
+        .login-card {
+            padding: 30px 22px;
+        }
+
+        .login-heading h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const passwordInput = document.getElementById("loginPassword");
+            const toggleButton = document.getElementById("toggleLoginPassword");
+
+            if (!passwordInput || !toggleButton) {
+                return;
+            }
+
+            toggleButton.addEventListener("click", () => {
+                const isPassword = passwordInput.type === "password";
+
+                passwordInput.type = isPassword ? "text" : "password";
+
+                toggleButton.innerHTML = isPassword
+                    ? '<i class="bi bi-eye-slash"></i>'
+                    : '<i class="bi bi-eye"></i>';
+
+                toggleButton.setAttribute(
+                    "aria-label",
+                    isPassword ? "Hide password" : "Show password"
+                );
+            });
+        })();
+    </script>
+}

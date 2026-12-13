@@ -1,91 +1,605 @@
-﻿@using Orvanta.Models.ViewModels.Products
-@model CreateProductViewModel
+﻿@model Orvanta.Models.ViewModels.Products.CreateProductViewModel
 
 @{
-    ViewData["Title"] = "New Product";
-    ViewData["Subtitle"] = "Add a new product to the catalog";
-    Layout = "_Layout";
+    ViewData["Title"] = "Create Product";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">New Product</h2>
-        <div class="text-secondary small">Define product identity, category, unit, and pricing</div>
+<div class="product-create-page">
+
+    <div class="product-create-header">
+        <div>
+            <h2>Create Product</h2>
+            <p>Add a new product to your inventory catalog.</p>
+        </div>
+
+        <a asp-controller="Product"
+           asp-action="Index"
+           class="product-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Products
+        </a>
     </div>
-    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-        Back to List
-    </a>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <form asp-controller="Product" asp-action="Create" method="post" novalidate>
-            @Html.AntiForgeryToken()
+    <form asp-controller="Product"
+          asp-action="Create"
+          method="post">
 
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
-            }
+        @Html.AntiForgeryToken()
 
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label asp-for="Name" class="form-label small fw-semibold">Product Name</label>
-                    <input asp-for="Name" class="form-control form-control-sm" placeholder="Enter product name" />
-                    <span asp-validation-for="Name" class="text-danger small"></span>
+        <div asp-validation-summary="ModelOnly"
+             class="product-validation-summary">
+        </div>
+
+        <div class="product-create-card">
+
+            @* Product Information *@
+            <div class="product-form-section">
+
+                <div class="product-section-header">
+                    <div class="product-section-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <div>
+                        <h5>Product Information</h5>
+                        <p>Enter the basic details of the product.</p>
+                    </div>
                 </div>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="SKU" class="form-label small fw-semibold">SKU</label>
-                    <input asp-for="SKU" class="form-control form-control-sm" placeholder="e.g. PRD-001" />
-                    <span asp-validation-for="SKU" class="text-danger small"></span>
+                <div class="product-form-grid">
+
+                    <div class="product-form-group">
+                        <label asp-for="Name" class="product-form-label">
+                            Product Name <span>*</span>
+                        </label>
+
+                        <input asp-for="Name"
+                               class="product-form-control"
+                               placeholder="Enter product name" />
+
+                        <span asp-validation-for="Name"
+                              class="product-validation-message"></span>
+                    </div>
+
+                    <div class="product-form-group">
+                        <label asp-for="SKU" class="product-form-label">
+                            SKU <span>*</span>
+                        </label>
+
+                        <input asp-for="SKU"
+                               class="product-form-control"
+                               placeholder="Enter product SKU" />
+
+                        <span asp-validation-for="SKU"
+                              class="product-validation-message"></span>
+                    </div>
+
+                    <div class="product-form-group">
+                        <label asp-for="CategoryId" class="product-form-label">
+                            Category <span>*</span>
+                        </label>
+
+                        <select asp-for="CategoryId"
+                                asp-items="Model.Categories"
+                                class="product-form-control">
+                            <option value="">Select a category</option>
+                        </select>
+
+                        <span asp-validation-for="CategoryId"
+                              class="product-validation-message"></span>
+                    </div>
+
+                    <div class="product-form-group">
+                        <label asp-for="Unit" class="product-form-label">
+                            Unit <span>*</span>
+                        </label>
+
+                        <input asp-for="Unit"
+                               class="product-form-control"
+                               placeholder="e.g. Piece, Box, Kg" />
+
+                        <span asp-validation-for="Unit"
+                              class="product-validation-message"></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="product-form-divider"></div>
+
+            @* Pricing Information *@
+            <div class="product-form-section">
+
+                <div class="product-section-header">
+                    <div class="product-section-icon">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+
+                    <div>
+                        <h5>Pricing Information</h5>
+                        <p>Define the cost and selling prices in EGP.</p>
+                    </div>
                 </div>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="CategoryId" class="form-label small fw-semibold">Category</label>
-                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select form-select-sm">
-                        <option value="">-- Select Category --</option>
-                    </select>
-                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                <div class="product-form-grid">
+
+                    <div class="product-form-group">
+                        <label asp-for="CostPrice" class="product-form-label">
+                            Cost Price (EGP) <span>*</span>
+                        </label>
+
+                        <div class="product-input-wrapper">
+                            <input asp-for="CostPrice"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   class="product-form-control"
+                                   placeholder="0.00" />
+
+                            <span class="product-input-suffix">EGP</span>
+                        </div>
+
+                        <span asp-validation-for="CostPrice"
+                              class="product-validation-message"></span>
+                    </div>
+
+                    <div class="product-form-group">
+                        <label asp-for="SellingPrice" class="product-form-label">
+                            Selling Price (EGP) <span>*</span>
+                        </label>
+
+                        <div class="product-input-wrapper">
+                            <input asp-for="SellingPrice"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   class="product-form-control"
+                                   placeholder="0.00" />
+
+                            <span class="product-input-suffix">EGP</span>
+                        </div>
+
+                        <span asp-validation-for="SellingPrice"
+                              class="product-validation-message"></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="product-form-divider"></div>
+
+            @* Inventory Information *@
+            <div class="product-form-section">
+
+                <div class="product-section-header">
+                    <div class="product-section-icon">
+                        <i class="bi bi-clipboard-data"></i>
+                    </div>
+
+                    <div>
+                        <h5>Inventory Information</h5>
+                        <p>Set the minimum stock level for this product.</p>
+                    </div>
                 </div>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="Unit" class="form-label small fw-semibold">Unit</label>
-                    <input asp-for="Unit" class="form-control form-control-sm" placeholder="e.g. Piece, Box, Kg" />
-                    <span asp-validation-for="Unit" class="text-danger small"></span>
+                <div class="product-form-grid">
+
+                    <div class="product-form-group">
+                        <label asp-for="MinimumStockLevel"
+                               class="product-form-label">
+                            Minimum Stock Level <span>*</span>
+                        </label>
+
+                        <input asp-for="MinimumStockLevel"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               class="product-form-control"
+                               placeholder="Enter minimum stock level" />
+
+                        <span asp-validation-for="MinimumStockLevel"
+                              class="product-validation-message"></span>
+
+                        <small class="product-form-hint">
+                            The minimum quantity that should be available in inventory.
+                        </small>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="product-form-divider"></div>
+
+            @* Description *@
+            <div class="product-form-section">
+
+                <div class="product-section-header">
+                    <div class="product-section-icon">
+                        <i class="bi bi-card-text"></i>
+                    </div>
+
+                    <div>
+                        <h5>Description</h5>
+                        <p>Provide additional information about the product.</p>
+                    </div>
                 </div>
 
-                <div class="col-12 col-md-4">
-                    <label asp-for="CostPrice" class="form-label small fw-semibold">Cost Price</label>
-                    <input asp-for="CostPrice" type="number" step="0.01" min="0" class="form-control form-control-sm" />
-                    <span asp-validation-for="CostPrice" class="text-danger small"></span>
-                </div>
+                <div class="product-form-group">
+                    <label asp-for="Description"
+                           class="product-form-label">
+                        Product Description
+                    </label>
 
-                <div class="col-12 col-md-4">
-                    <label asp-for="SellingPrice" class="form-label small fw-semibold">Selling Price</label>
-                    <input asp-for="SellingPrice" type="number" step="0.01" min="0" class="form-control form-control-sm" />
-                    <span asp-validation-for="SellingPrice" class="text-danger small"></span>
-                </div>
-
-                <div class="col-12 col-md-4">
-                    <label asp-for="MinimumStockLevel" class="form-label small fw-semibold">Minimum Stock Level</label>
-                    <input asp-for="MinimumStockLevel" type="number" step="0.01" min="0" class="form-control form-control-sm" />
-                    <span asp-validation-for="MinimumStockLevel" class="text-danger small"></span>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Description" class="form-label small fw-semibold">Description</label>
                     <textarea asp-for="Description"
-                              rows="3"
-                              class="form-control form-control-sm"
-                              placeholder="Optional product description (up to 500 characters)"></textarea>
-                    <span asp-validation-for="Description" class="text-danger small"></span>
+                              class="product-form-control product-description-input"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Enter product description..."></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="product-validation-message"></span>
+
+                    <small class="product-form-hint">
+                        Maximum 500 characters.
+                    </small>
                 </div>
+
             </div>
 
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
-                <button type="submit" class="btn btn-primary btn-sm px-4">Create Product</button>
+            @* Form Actions *@
+            <div class="product-form-footer">
+
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="product-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="product-submit-btn">
+                    <i class="bi bi-check-lg"></i>
+                    Create Product
+                </button>
+
             </div>
-        </form>
-    </div>
+
+        </div>
+    </form>
 </div>
+
+<style>
+    /* ================================
+           PAGE
+        ================================= */
+
+    .product-create-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .product-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+        .product-create-header h2 {
+            margin: 0 0 6px;
+            color: #26313D;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .product-create-header p {
+            margin: 0;
+            color: #7B8794;
+            font-size: 13px;
+        }
+
+    .product-back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 39px;
+        padding: 0 13px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .product-back-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+            border-color: #CBD3DC;
+        }
+
+    /* ================================
+           MAIN CARD
+        ================================= */
+
+    .product-create-card {
+        width: 100%;
+        padding: 26px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+    /* ================================
+           SECTION HEADER
+        ================================= */
+
+    .product-form-section {
+        width: 100%;
+    }
+
+    .product-section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .product-section-icon {
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        background: #F0F3F6;
+        color: #263B50;
+        font-size: 17px;
+    }
+
+    .product-section-header h5 {
+        margin: 0 0 4px;
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .product-section-header p {
+        margin: 0;
+        color: #87929D;
+        font-size: 11px;
+    }
+
+    /* ================================
+           FORM GRID
+        ================================= */
+
+    .product-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .product-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .product-form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #465360;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .product-form-label span {
+            color: #BD4545;
+        }
+
+    /* ================================
+           INPUTS
+        ================================= */
+
+    .product-form-control {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .product-form-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+        .product-form-control::placeholder {
+            color: #A0AAB4;
+            font-size: 11px;
+        }
+
+        .product-form-control.input-validation-error {
+            border-color: #BD4545;
+        }
+
+    .product-description-input {
+        min-height: 110px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    /* ================================
+           PRICE INPUTS
+        ================================= */
+
+    .product-input-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+        .product-input-wrapper .product-form-control {
+            padding-right: 55px;
+        }
+
+    .product-input-suffix {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        color: #87929D;
+        font-size: 11px;
+        font-weight: 600;
+        pointer-events: none;
+    }
+
+    /* ================================
+           VALIDATION
+        ================================= */
+
+    .product-validation-message {
+        display: block;
+        margin-top: 5px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .product-validation-summary {
+        margin-bottom: 15px;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+        .product-validation-summary:empty {
+            display: none;
+        }
+
+        .product-validation-summary ul {
+            margin: 0;
+            padding: 0 20px;
+        }
+
+    .product-form-hint {
+        margin-top: 7px;
+        color: #98A2AD;
+        font-size: 10px;
+    }
+
+    /* ================================
+           DIVIDER
+        ================================= */
+
+    .product-form-divider {
+        width: 100%;
+        height: 1px;
+        margin: 25px 0;
+        background: #E5E9EE;
+    }
+
+    /* ================================
+           FORM FOOTER
+        ================================= */
+
+    .product-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .product-cancel-btn,
+    .product-submit-btn {
+        min-height: 41px;
+        padding: 0 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .product-cancel-btn {
+        border: 1px solid #E5E9EE;
+        background: #FFFFFF;
+        color: #52606D;
+    }
+
+        .product-cancel-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .product-submit-btn {
+        border: 1px solid #263B50;
+        background: #263B50;
+        color: #FFFFFF;
+    }
+
+        .product-submit-btn:hover {
+            border-color: #182433;
+            background: #182433;
+            color: #FFFFFF;
+        }
+
+    /* ================================
+           RESPONSIVE
+        ================================= */
+
+    @@media (max-width: 768px) {
+        .product-create-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .product-create-card {
+            padding: 20px;
+        }
+
+        .product-form-grid {
+            grid-template-columns: 1fr;
+            gap: 17px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .product-create-card {
+            padding: 16px;
+        }
+
+        .product-create-header h2 {
+            font-size: 20px;
+        }
+
+        .product-form-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .product-cancel-btn,
+        .product-submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,60 +1,306 @@
-﻿@using Orvanta.ViewModels.Categories
-@model CategoryCreateViewModel
+﻿@model Orvanta.ViewModels.Categories.CategoryCreateViewModel
 
 @{
-    ViewData["Title"] = "New Category";
-    ViewData["Subtitle"] = "Create a new product category";
-    Layout = "_Layout";
+    ViewData["Title"] = "Create Category";
+    ViewData["Subtitle"] = "Add a new product category.";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">New Category</h2>
-        <div class="text-secondary small">Add a new category to organize catalog products</div>
-    </div>
-    <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-        Back to List
-    </a>
-</div>
+@section Styles {
+    <style>
+        .category-create-wrapper {
+            width: 100%;
+            min-height: calc(100vh - 180px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 0;
+        }
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <form asp-controller="Category" asp-action="Create" method="post" novalidate>
-            @Html.AntiForgeryToken()
+        .category-form-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E9EE;
+            border-radius: 10px;
+            width: 100%;
+            max-width: none;
+            margin: 0 auto;
+        }
 
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
+        .category-form-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid #E5E9EE;
+        }
+
+            .category-form-header h6 {
+                color: #26313D;
+                font-size: 15px;
             }
 
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label asp-for="Name" class="form-label small fw-semibold"></label>
-                    <input asp-for="Name" class="form-control form-control-sm" placeholder="Enter category name" />
-                    <span asp-validation-for="Name" class="text-danger small"></span>
+            .category-form-header p {
+                font-size: 12px;
+                color: #87919C;
+            }
+
+        .category-form-body {
+            padding: 30px 28px;
+        }
+
+        .category-form-label {
+            display: block;
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .category-form-control {
+            border: 1px solid #E5E9EE;
+            border-radius: 6px;
+            min-height: 44px;
+            font-size: 13px;
+            color: #26313D;
+            width: 100%;
+        }
+
+            .category-form-control:focus {
+                border-color: #263B50;
+                box-shadow: 0 0 0 3px rgba(38, 59, 80, 0.08);
+            }
+
+        textarea.category-form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .category-form-hint {
+            color: #87919C;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .category-status-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border: 1px solid #E5E9EE;
+            border-radius: 7px;
+            padding: 16px 18px;
+        }
+
+        .category-status-title {
+            color: #26313D;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .category-status-description {
+            color: #87919C;
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .category-form-control.is-invalid {
+            border-color: #BD4545;
+        }
+
+        .category-validation {
+            font-size: 11px;
+        }
+
+        .category-form-footer {
+            padding: 18px 28px;
+            border-top: 1px solid #E5E9EE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .category-primary-btn {
+            background: #263B50;
+            color: #FFFFFF;
+            border: 1px solid #263B50;
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+            .category-primary-btn:hover {
+                background: #182433;
+                border-color: #182433;
+                color: #FFFFFF;
+            }
+
+        .category-secondary-btn {
+            background: #FFFFFF;
+            color: #52606D;
+            border: 1px solid #E5E9EE;
+            border-radius: 6px;
+            padding: 11px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s ease;
+        }
+
+            .category-secondary-btn:hover {
+                background: #F5F6F8;
+                color: #26313D;
+            }
+
+        @@media (max-width: 575.98px) {
+            .category-create-wrapper {
+                min-height: auto;
+                padding: 12px 0;
+            }
+
+            .category-form-body {
+                padding: 20px 18px;
+            }
+
+            .category-form-header,
+            .category-form-footer {
+                padding: 16px 18px;
+            }
+
+            .category-form-footer {
+                align-items: stretch;
+                flex-direction: column-reverse;
+            }
+
+                .category-form-footer a,
+                .category-form-footer button {
+                    width: 100%;
+                }
+        }
+    </style>
+}
+
+<div class="category-create-wrapper">
+
+    <div class="category-form-card">
+
+        <div class="category-form-header">
+            <h6 class="fw-semibold mb-1">
+                Category Information
+            </h6>
+
+            <p class="mb-0">
+                Enter the basic information for this category.
+            </p>
+        </div>
+
+        <form asp-controller="Category"
+              asp-action="Create"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="category-form-body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger category-validation"
+                     role="alert">
                 </div>
 
-                <div class="col-12 col-md-6 d-flex align-items-end">
-                    <div class="form-check mb-1">
-                        <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Active</label>
+                <div class="mb-4">
+                    <label asp-for="Name"
+                           class="category-form-label">
+                        Category Name <span class="text-danger">*</span>
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control category-form-control"
+                           placeholder="e.g. Electronics"
+                           maxlength="100"
+                           autofocus />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger category-validation">
+                    </span>
+
+                    <div class="category-form-hint">
+                        Enter a unique category name between 2 and 100 characters.
                     </div>
                 </div>
 
-                <div class="col-12">
-                    <label asp-for="Description" class="form-label small fw-semibold"></label>
+                <div class="mb-4">
+                    <label asp-for="Description"
+                           class="category-form-label">
+                        Description
+                    </label>
+
                     <textarea asp-for="Description"
-                              rows="3"
-                              class="form-control form-control-sm"
-                              placeholder="Optional category description (up to 500 characters)"></textarea>
-                    <span asp-validation-for="Description" class="text-danger small"></span>
+                              class="form-control category-form-control"
+                              placeholder="Add a short description for this category..."
+                              maxlength="500"
+                              rows="5"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger category-validation">
+                    </span>
+
+                    <div class="category-form-hint">
+                        Optional. Maximum 500 characters.
+                    </div>
                 </div>
+
+                <div class="category-status-box">
+
+                    <div>
+                        <div class="category-status-title">
+                            Active Category
+                        </div>
+
+                        <p class="category-status-description">
+                            Make this category available for use immediately.
+                        </p>
+                    </div>
+
+                    <div class="form-check form-switch mb-0">
+                        <input asp-for="IsActive"
+                               class="form-check-input"
+                               role="switch"
+                               style="width:40px; height:21px; cursor:pointer;" />
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
-                <button type="submit" class="btn btn-primary btn-sm px-4">Create Category</button>
+            <div class="category-form-footer">
+
+                <a asp-action="Index"
+                   class="category-secondary-btn">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Categories
+                </a>
+
+                <button type="submit"
+                        class="category-primary-btn">
+                    <i class="bi bi-check-lg"></i>
+                    Create Category
+                </button>
+
             </div>
+
         </form>
+
     </div>
+
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

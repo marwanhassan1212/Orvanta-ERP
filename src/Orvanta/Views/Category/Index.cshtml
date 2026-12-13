@@ -1,259 +1,690 @@
-﻿@using System.Collections
-@using Orvanta.ViewModels.Categories
-@model CategoryIndexViewModel
+﻿
+@model Orvanta.ViewModels.Categories.CategoryIndexViewModel
 
 @{
     ViewData["Title"] = "Categories";
-    ViewData["Subtitle"] = "Manage product categories, descriptions, and status";
-    Layout = "_Layout";
+    ViewData["Subtitle"] = "Manage and organize your product categories.";
 
-    var filter = Model?.Filter ?? new CategoryFilterViewModel();
+    var categories = Model.Categories;
+    var filter = Model.Filter;
 
-    var items = new List<CategoryListItemViewModel>();
-    int pageNumber = filter.PageNumber > 0 ? filter.PageNumber : 1;
-    int pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
-    int totalCount = 0;
+    var startItem = categories.TotalCount == 0
+        ? 0
+        : ((categories.PageNumber - 1) * categories.PageSize) + 1;
 
-    if (Model?.Categories != null)
-    {
-        var pagedType = Model.Categories.GetType();
-        var itemsProp = pagedType.GetProperty("Items") ?? pagedType.GetProperty("Data") ?? pagedType.GetProperty("Results");
+    var endItem = Math.Min(
+        categories.PageNumber * categories.PageSize,
+        categories.TotalCount);
+}
 
-        if (itemsProp?.GetValue(Model.Categories) is IEnumerable enumItems)
-        {
-            foreach (var item in enumItems)
-            {
-                if (item is CategoryListItemViewModel catItem)
-                {
-                    items.Add(catItem);
-                }
+@section Styles {
+    <style>
+        .category-page {
+            color: #26313D;
+        }
+
+        .category-toolbar {
+            background: #fff;
+            border: 1px solid #E5E9EE;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .category-toolbar .form-control,
+        .category-toolbar .form-select {
+            min-height: 40px;
+            border-color: #E5E9EE;
+            font-size: 13px;
+        }
+
+        .category-toolbar .form-control:focus,
+        .category-toolbar .form-select:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 3px rgba(38, 59, 80, .08);
+        }
+
+        .category-table-card {
+            background: #fff;
+            border: 1px solid #E5E9EE;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .category-table-header {
+            padding: 17px 20px;
+            border-bottom: 1px solid #E5E9EE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .category-table {
+            margin-bottom: 0;
+        }
+
+        .category-table thead th {
+            background: #F8F9FB;
+            color: #687482;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .45px;
+            padding: 13px 20px;
+            border-bottom: 1px solid #E5E9EE;
+            white-space: nowrap;
+        }
+
+        .category-table tbody td {
+            padding: 15px 20px;
+            vertical-align: middle;
+            border-bottom: 1px solid #EEF0F3;
+            font-size: 13px;
+        }
+
+        .category-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .category-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+        .category-name {
+            color: #26313D;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .category-name:hover {
+            color: #263B50;
+        }
+
+        .category-description {
+            color: #87919C;
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .category-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .category-status.active {
+            background: #EAF4EF;
+            color: #287A57;
+        }
+
+        .category-status.inactive {
+            background: #F1F2F4;
+            color: #687482;
+        }
+
+        .category-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .category-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .category-action-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #E5E9EE;
+            border-radius: 6px;
+            background: #fff;
+            color: #687482;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .category-action-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+            border-color: #C9D1DA;
+        }
+
+        .category-action-btn.danger:hover {
+            color: #BD4545;
+            border-color: #E7CACA;
+            background: #FCF4F4;
+        }
+
+        .category-pagination {
+            padding: 15px 20px;
+            border-top: 1px solid #E5E9EE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .category-pagination .page-link {
+            color: #263B50;
+            border-color: #E5E9EE;
+            font-size: 12px;
+            padding: 7px 11px;
+        }
+
+        .category-pagination .page-item.active .page-link {
+            background: #263B50;
+            border-color: #263B50;
+            color: #fff;
+        }
+
+        .category-pagination .page-item.disabled .page-link {
+            color: #AAB2BB;
+            background: #fff;
+        }
+
+        .category-empty {
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .category-empty i {
+            font-size: 30px;
+            color: #AAB2BB;
+            margin-bottom: 12px;
+        }
+
+        .category-empty h6 {
+            color: #26313D;
+            font-weight: 600;
+        }
+
+        .category-empty p {
+            color: #87919C;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .category-primary-btn {
+            background: #263B50;
+            color: #fff;
+            border: 1px solid #263B50;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .category-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #fff;
+        }
+
+        .category-secondary-btn {
+            background: #fff;
+            color: #52606D;
+            border: 1px solid #E5E9EE;
+            border-radius: 6px;
+            padding: 9px 13px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .category-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+        .category-toolbar-label {
+            display: block;
+            color: #687482;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .category-count {
+            color: #87919C;
+            font-size: 12px;
+        }
+
+        @@media (max-width: 767.98px) {
+            .category-table-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .category-table thead th,
+            .category-table tbody td {
+                padding: 12px;
+            }
+
+            .category-pagination {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+        
+        .category-filter-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+            .category-filter-row > div {
+                min-width: 0;
+            }
+
+        .filter-search {
+            flex: 2;
+        }
+
+        .filter-status,
+        .filter-sort,
+        .filter-direction,
+        .filter-size {
+            flex: 1;
+        }
+
+        .filter-buttons {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .category-filter-row .form-control,
+        .category-filter-row .form-select {
+            min-width: 0;
+            width: 100%;
+        }
+
+        @@media (max-width: 1100px) {
+            .category-filter-row {
+                flex-wrap: wrap;
+            }
+
+            .filter-search {
+                flex: 1 1 100%;
+            }
+
+            .filter-status,
+            .filter-sort,
+            .filter-direction,
+            .filter-size {
+                flex: 1 1 140px;
             }
         }
 
-        var totalProp = pagedType.GetProperty("TotalCount") ?? pagedType.GetProperty("TotalItems") ?? pagedType.GetProperty("Count");
-        if (totalProp?.GetValue(Model.Categories) != null && int.TryParse(totalProp.GetValue(Model.Categories)?.ToString(), out var tc))
-        {
-            totalCount = tc;
+        @@media (max-width: 575.98px) {
+            .filter-buttons {
+                width: 100%;
+            }
+
+                .filter-buttons button,
+                .filter-buttons a {
+                    flex: 1;
+                    justify-content: center;
+                    text-align: center;
+                }
         }
 
-        var pageProp = pagedType.GetProperty("PageNumber") ?? pagedType.GetProperty("CurrentPage");
-        if (pageProp?.GetValue(Model.Categories) != null && int.TryParse(pageProp.GetValue(Model.Categories)?.ToString(), out var pn) && pn > 0)
-        {
-            pageNumber = pn;
-        }
+    </style>
+}
 
-        var sizeProp = pagedType.GetProperty("PageSize");
-        if (sizeProp?.GetValue(Model.Categories) != null && int.TryParse(sizeProp.GetValue(Model.Categories)?.ToString(), out var ps) && ps > 0)
-        {
-            pageSize = ps;
-        }
+<div class="category-page">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3"
+             role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
     }
 
-    var totalPages = totalCount > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 0;
-}
+    @* Search and filters *@
+   
+    <div class="category-toolbar">
+        <form asp-controller="Category"
+              asp-action="Index"
+              method="get">
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">Categories</h2>
-        <div class="text-secondary small">Organize catalog groups and control active availability</div>
-    </div>
-    <a asp-controller="Category" asp-action="Create" class="btn btn-primary btn-sm px-3">
-        Add Category
-    </a>
-</div>
+            <div class="category-filter-row">
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+                <div class="filter-search">
+                    <label asp-for="Filter.SearchTerm"
+                           class="category-toolbar-label">
+                        Search
+                    </label>
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+                    <input asp-for="Filter.SearchTerm"
+                           class="form-control"
+                           placeholder="Category name..." />
+                </div>
 
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <form asp-controller="Category" asp-action="Index" method="get" class="row g-2 align-items-end">
-            <input type="hidden" name="SortBy" value="@filter.SortBy" />
-            <input type="hidden" name="SortDirection" value="@filter.SortDirection" />
-            <input type="hidden" name="PageSize" value="@pageSize" />
+                <div class="filter-status">
+                    <label asp-for="Filter.IsActive"
+                           class="category-toolbar-label">
+                        Status
+                    </label>
 
-            <div class="col-12 col-md-5 col-lg-4">
-                <label class="form-label small fw-semibold mb-1">Search</label>
-                <input type="text"
-                       name="SearchTerm"
-                       value="@filter.SearchTerm"
-                       class="form-control form-control-sm"
-                       placeholder="Search by name or description..." />
-            </div>
+                    <select asp-for="Filter.IsActive" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
 
-            <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Status</label>
-                <select name="IsActive" class="form-select form-select-sm">
-                    <option value="">All Statuses</option>
-                    <option value="true" selected="@(filter.IsActive == true)">Active</option>
-                    <option value="false" selected="@(filter.IsActive == false)">Inactive</option>
-                </select>
-            </div>
+                <div class="filter-sort">
+                    <label asp-for="Filter.SortBy"
+                           class="category-toolbar-label">
+                        Sort By
+                    </label>
 
-            <div class="col-6 col-md-4 col-lg-6 d-flex justify-content-end align-items-center gap-2">
-                <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
-                <a asp-controller="Category" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+                    <select asp-for="Filter.SortBy" class="form-select">
+                        <option value="name">Name</option>
+                        <option value="createdAt">Created Date</option>
+                    </select>
+                </div>
+
+                <div class="filter-direction">
+                    <label asp-for="Filter.SortDirection"
+                           class="category-toolbar-label">
+                        Direction
+                    </label>
+
+                    <select asp-for="Filter.SortDirection" class="form-select">
+                        <option value="ascending">Ascending</option>
+                        <option value="descending">Descending</option>
+                    </select>
+                </div>
+
+                <div class="filter-size">
+                    <label asp-for="Filter.PageSize"
+                           class="category-toolbar-label">
+                        Per Page
+                    </label>
+
+                    <select asp-for="Filter.PageSize" class="form-select">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+                <input type="hidden"
+                       name="Filter.PageNumber"
+                       value="1" />
+
+                <div class="filter-buttons">
+                    <button type="submit" class="category-primary-btn">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a asp-action="Index" class="category-secondary-btn">
+                        Reset
+                    </a>
+                </div>
+
             </div>
         </form>
     </div>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Category Name</th>
-                        <th>Description</th>
-                        <th>Created At</th>
-                        <th>Status</th>
-                        <th class="text-end" style="width: 140px;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (items.Count == 0)
-                    {
+    @* Categories table *@
+    <div class="category-table-card">
+
+        <div class="category-table-header">
+
+            <div>
+                <h6 class="mb-1 fw-semibold">All Categories</h6>
+
+                <div class="category-count">
+                    @categories.TotalCount categories found
+                </div>
+            </div>
+
+            <a asp-action="Create"
+               class="category-primary-btn">
+                <i class="bi bi-plus-lg"></i>
+                New Category
+            </a>
+
+        </div>
+
+        @if (categories.Items.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table category-table">
+
+                    <thead>
                         <tr>
-                            <td colspan="5" class="text-center text-secondary py-4">No categories found.</td>
+                            <th style="width: 7%;">ID</th>
+                            <th style="width: 25%;">Category Name</th>
+                            <th style="width: 30%;">Description</th>
+                            <th style="width: 13%;">Status</th>
+                            <th style="width: 15%;">Created At</th>
+                            <th class="text-end" style="width: 10%;">Actions</th>
                         </tr>
-                    }
-                    else
-                    {
-                        foreach (var cat in items)
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var category in categories.Items)
                         {
                             <tr>
-                                <td class="fw-semibold">@cat.Name</td>
-                                <td class="text-secondary">@(string.IsNullOrWhiteSpace(cat.Description) ? "—" : cat.Description)</td>
-                                <td>@(cat.CreatedAt == default ? "—" : cat.CreatedAt.ToString("yyyy-MM-dd"))</td>
+
+                                <td class="text-muted">
+                                    #@category.Id
+                                </td>
+
                                 <td>
-                                    @if (cat.IsActive)
+                                    <a asp-action="Details"
+                                       asp-route-id="@category.Id"
+                                       class="category-name">
+                                        @category.Name
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <div class="category-description"
+                                         title="@category.Description">
+                                        @(string.IsNullOrWhiteSpace(category.Description)
+                                            ? "—"
+                                            : category.Description)
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if (category.IsActive)
                                     {
-                                        <span class="badge text-bg-success">Active</span>
+                                        <span class="category-status active">
+                                            <span class="category-status-dot"></span>
+                                            Active
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge text-bg-secondary">Inactive</span>
+                                        <span class="category-status inactive">
+                                            <span class="category-status-dot"></span>
+                                            Inactive
+                                        </span>
                                     }
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex align-items-center gap-1">
 
-                                        <a asp-controller="Category"
-                                           asp-action="Details"
-                                           asp-route-id="@cat.Id"
-                                           class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
-                                           title="Category Details"
-                                           aria-label="Category Details">
-                                            👁
+                                <td class="text-muted">
+                                    @category.CreatedAt.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    <div class="category-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@category.Id"
+                                           class="category-action-btn"
+                                           title="View Details"
+                                           aria-label="View Details">
+                                            <i class="bi bi-eye"></i>
                                         </a>
 
-                                        <!-- Edit -->
-                                        <a asp-controller="Category"
-                                           asp-action="Edit"
-                                           asp-route-id="@cat.Id"
-                                           class="btn btn-outline-dark btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
+                                        <a asp-action="Edit"
+                                           asp-route-id="@category.Id"
+                                           class="category-action-btn"
                                            title="Edit Category"
                                            aria-label="Edit Category">
-                                            ✎
+                                            <i class="bi bi-pencil"></i>
                                         </a>
 
-                                        <!-- Activate / Deactivate -->
-                                        @if (cat.IsActive)
+                                        @if (category.IsActive)
                                         {
-                                            <form asp-controller="Category"
-                                                  asp-action="Deactivate"
-                                                  asp-route-id="@cat.Id"
+                                            <form asp-action="Deactivate"
+                                                  asp-route-id="@category.Id"
                                                   method="post"
                                                   class="d-inline">
                                                 @Html.AntiForgeryToken()
+
                                                 <button type="submit"
-                                                        class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 32px; height: 32px;"
+                                                        class="category-action-btn danger"
                                                         title="Deactivate Category"
                                                         aria-label="Deactivate Category">
-                                                    ⏻
+                                                    <i class="bi bi-pause-circle"></i>
                                                 </button>
                                             </form>
                                         }
                                         else
                                         {
-                                            <form asp-controller="Category"
-                                                  asp-action="Activate"
-                                                  asp-route-id="@cat.Id"
+                                            <form asp-action="Activate"
+                                                  asp-route-id="@category.Id"
                                                   method="post"
                                                   class="d-inline">
                                                 @Html.AntiForgeryToken()
+
                                                 <button type="submit"
-                                                        class="btn btn-outline-success btn-sm d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 32px; height: 32px;"
+                                                        class="category-action-btn"
                                                         title="Activate Category"
                                                         aria-label="Activate Category">
-                                                    ✓
+                                                    <i class="bi bi-check-circle"></i>
                                                 </button>
                                             </form>
                                         }
+
                                     </div>
                                 </td>
+
                             </tr>
                         }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
 
-    @if (totalPages > 1)
-    {
-        <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
-            <div class="small text-secondary">
-                Page @pageNumber of @totalPages (@totalCount total)
+                    </tbody>
+                </table>
+
             </div>
-            <div class="d-flex gap-1">
-                @if (pageNumber > 1)
-                {
-                    <a asp-controller="Category"
-                       asp-action="Index"
-                       asp-route-PageNumber="@(pageNumber - 1)"
-                       asp-route-PageSize="@pageSize"
-                       asp-route-SearchTerm="@filter.SearchTerm"
-                       asp-route-IsActive="@filter.IsActive"
-                       asp-route-SortBy="@filter.SortBy"
-                       asp-route-SortDirection="@filter.SortDirection"
-                       class="btn btn-outline-secondary btn-sm">
-                        Previous
-                    </a>
-                }
-                @if (pageNumber < totalPages)
-                {
-                    <a asp-controller="Category"
-                       asp-action="Index"
-                       asp-route-PageNumber="@(pageNumber + 1)"
-                       asp-route-PageSize="@pageSize"
-                       asp-route-SearchTerm="@filter.SearchTerm"
-                       asp-route-IsActive="@filter.IsActive"
-                       asp-route-SortBy="@filter.SortBy"
-                       asp-route-SortDirection="@filter.SortDirection"
-                       class="btn btn-outline-secondary btn-sm">
-                        Next
-                    </a>
-                }
+        }
+        else
+        {
+            <div class="category-empty">
+                <i class="bi bi-folder2-open d-block"></i>
+
+                <h6>No Categories Found</h6>
+
+                <p>
+                    No categories match your current search or filters.
+                </p>
+
+                <a asp-action="Index"
+                   class="category-secondary-btn mt-3 d-inline-block">
+                    Clear Filters
+                </a>
             </div>
-        </div>
-    }
+        }
+
+        @* Pagination *@
+        @if (categories.TotalPages > 1)
+        {
+            <div class="category-pagination">
+
+                <div class="category-count">
+                    Showing <strong>@startItem</strong>–<strong>@endItem</strong>
+                    of <strong>@categories.TotalCount</strong> categories
+                </div>
+
+                <nav aria-label="Categories pagination">
+                    <ul class="pagination pagination-sm mb-0">
+
+                        <li class="page-item @(!categories.HasPreviousPage ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-SearchTerm="@filter.SearchTerm"
+                               asp-route-IsActive="@filter.IsActive"
+                               asp-route-SortBy="@filter.SortBy"
+                               asp-route-SortDirection="@filter.SortDirection"
+                               asp-route-PageSize="@filter.PageSize"
+                               asp-route-PageNumber="@(categories.PageNumber - 1)">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        @for (var pageNumber = 1; pageNumber <= categories.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == categories.PageNumber ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-SearchTerm="@filter.SearchTerm"
+                                   asp-route-IsActive="@filter.IsActive"
+                                   asp-route-SortBy="@filter.SortBy"
+                                   asp-route-SortDirection="@filter.SortDirection"
+                                   asp-route-PageSize="@filter.PageSize"
+                                   asp-route-PageNumber="@pageNumber">
+                                    @pageNumber
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(!categories.HasNextPage ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-SearchTerm="@filter.SearchTerm"
+                               asp-route-IsActive="@filter.IsActive"
+                               asp-route-SortBy="@filter.SortBy"
+                               asp-route-SortDirection="@filter.SortDirection"
+                               asp-route-PageSize="@filter.PageSize"
+                               asp-route-PageNumber="@(categories.PageNumber + 1)">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+
+            </div>
+        }
+
+    </div>
 </div>

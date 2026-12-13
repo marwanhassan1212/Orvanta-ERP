@@ -1,0 +1,602 @@
+﻿/* =========================================================
+   ORVANTA ERP — CORE DESIGN SYSTEM
+   ========================================================= */
+
+:root {
+    --ov-sidebar: #182433;
+    --ov-sidebar-hover: #243449;
+    --ov-sidebar-active: #30445c;
+    --ov-primary: #263b50;
+    --ov-primary-hover: #1c2e40;
+    --ov-accent: #b18b55;
+    --ov-accent-light: #f3eee5;
+    --ov-page: #f5f6f8;
+    --ov-surface: #ffffff;
+    --ov-text: #26313d;
+    --ov-text-secondary: #687585;
+    --ov-text-muted: #929daa;
+    --ov-border: #e5e9ee;
+    --ov-border-dark: #d9dfe6;
+    --ov-success: #287a57;
+    --ov-danger: #bd4545;
+    --ov-sidebar-width: 258px;
+    --ov-topbar-height: 86px;
+    --ov-radius-sm: 5px;
+    --ov-radius-md: 8px;
+    --ov-radius-lg: 11px;
+    --ov-shadow: 0 2px 8px rgba(25, 38, 52, 0.045);
+}
+
+/* =========================================================
+   RESET & BASE
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    font-size: 14px;
+}
+
+body.orvanta-body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--ov-page);
+    color: var(--ov-text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+/* =========================================================
+   APPLICATION SHELL
+   ========================================================= */
+
+.orvanta-shell {
+    min-height: 100vh;
+}
+
+.orvanta-main {
+    min-height: 100vh;
+    margin-left: var(--ov-sidebar-width);
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.orvanta-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    width: var(--ov-sidebar-width);
+    height: 100vh;
+    background: var(--ov-sidebar);
+    color: #fff;
+}
+
+.sidebar-brand {
+    min-height: 83px;
+    padding: 0 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.brand-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.brand-mark {
+    width: 39px;
+    height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--ov-accent);
+    color: #fff;
+    border-radius: 7px;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.brand-name {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: 2px;
+    line-height: 1.2;
+}
+
+.brand-caption {
+    color: #aeb9c6;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.15px;
+}
+
+.sidebar-close {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 19px;
+}
+
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 19px 13px 22px;
+    scrollbar-width: thin;
+    scrollbar-color: #42546a transparent;
+}
+
+.sidebar-section {
+    margin-bottom: 23px;
+}
+
+.sidebar-section-label {
+    padding: 0 11px;
+    margin-bottom: 8px;
+    color: #8e9bab;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.15px;
+}
+
+.sidebar-subsection-label {
+    padding: 12px 11px 5px;
+    color: #8494a6;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+}
+
+.sidebar-link {
+    min-height: 40px;
+    padding: 0 11px;
+    margin: 2px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--ov-radius-sm);
+    color: #c5ced8;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .sidebar-link i {
+        width: 18px;
+        flex-shrink: 0;
+        color: #9eacbc;
+        font-size: 15px;
+        text-align: center;
+    }
+
+    .sidebar-link:hover {
+        background: var(--ov-sidebar-hover);
+        color: #fff;
+    }
+
+        .sidebar-link:hover i {
+            color: #fff;
+        }
+
+    .sidebar-link.active {
+        background: var(--ov-sidebar-active);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 var(--ov-accent);
+    }
+
+        .sidebar-link.active i {
+            color: #e0c49a;
+        }
+
+.sidebar-footer {
+    min-height: 67px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sidebar-footer-mark {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    color: #d6bd96;
+    font-size: 15px;
+}
+
+.sidebar-footer-title,
+.sidebar-footer-caption {
+    display: block;
+}
+
+.sidebar-footer-title {
+    color: #e7ebef;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-footer-caption {
+    margin-top: 2px;
+    color: #8998a9;
+    font-size: 10px;
+}
+
+/* =========================================================
+   TOPBAR
+   ========================================================= */
+
+.orvanta-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    min-height: var(--ov-topbar-height);
+    padding: 13px 31px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--ov-surface);
+    border-bottom: 1px solid var(--ov-border);
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.topbar-left {
+    gap: 15px;
+    min-width: 0;
+}
+
+.topbar-right {
+    gap: 17px;
+    flex-shrink: 0;
+}
+
+.page-heading {
+    min-width: 0;
+}
+
+.page-breadcrumb {
+    margin-bottom: 3px;
+    color: var(--ov-text-muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.15px;
+}
+
+    .page-breadcrumb span {
+        padding: 0 5px;
+        color: #bdc5ce;
+    }
+
+.page-heading h1 {
+    margin: 0;
+    color: var(--ov-text);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.page-heading p {
+    margin: 3px 0 0;
+    color: var(--ov-text-secondary);
+    font-size: 11px;
+}
+
+.sidebar-toggle {
+    width: 37px;
+    height: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ov-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ov-text);
+    font-size: 21px;
+}
+
+.topbar-icon-button {
+    width: 37px;
+    height: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ov-border);
+    border-radius: 6px;
+    color: var(--ov-text-secondary);
+    font-size: 16px;
+    transition: all 0.15s ease;
+}
+
+    .topbar-icon-button:hover {
+        border-color: var(--ov-border-dark);
+        background: #f8f9fa;
+        color: var(--ov-primary);
+    }
+
+.topbar-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--ov-border);
+}
+
+.user-menu-button {
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ov-text);
+}
+
+    .user-menu-button::after {
+        display: none;
+    }
+
+.user-avatar {
+    width: 37px;
+    height: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5d9c5;
+    border-radius: 50%;
+    background: #f2ece2;
+    color: #80643e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.user-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+    .user-details strong {
+        max-width: 160px;
+        overflow: hidden;
+        color: var(--ov-text);
+        font-size: 12px;
+        font-weight: 650;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-details small {
+        color: var(--ov-text-muted);
+        font-size: 10px;
+    }
+
+.user-menu-chevron {
+    color: var(--ov-text-muted);
+    font-size: 10px;
+}
+
+.user-dropdown {
+    min-width: 205px;
+    padding: 7px;
+    border: 1px solid var(--ov-border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(25, 38, 52, 0.12);
+}
+
+.dropdown-user-heading {
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+    .dropdown-user-heading strong {
+        color: var(--ov-text);
+        font-size: 12px;
+    }
+
+    .dropdown-user-heading span {
+        color: var(--ov-text-muted);
+        font-size: 11px;
+    }
+
+.user-dropdown .dropdown-item {
+    padding: 9px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.logout-item {
+    color: var(--ov-danger);
+}
+
+    .logout-item i {
+        margin-right: 8px;
+    }
+
+/* =========================================================
+   CONTENT
+   ========================================================= */
+
+.orvanta-content {
+    flex: 1;
+    width: 100%;
+    padding: 28px 31px 38px;
+}
+
+.content-container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.orvanta-footer {
+    min-height: 49px;
+    padding: 12px 31px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #fff;
+    border-top: 1px solid var(--ov-border);
+    color: var(--ov-text-muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   MOBILE SIDEBAR
+   ========================================================= */
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1030;
+    visibility: hidden;
+    background: rgba(13, 22, 32, 0.48);
+    opacity: 0;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+    .sidebar-overlay.is-visible {
+        visibility: visible;
+        opacity: 1;
+    }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 991.98px) {
+
+    .orvanta-main {
+        margin-left: 0;
+    }
+
+    .orvanta-sidebar {
+        z-index: 1040;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+    }
+
+        .orvanta-sidebar.is-open {
+            transform: translateX(0);
+        }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .orvanta-topbar {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .orvanta-content {
+        padding: 24px 20px 32px;
+    }
+
+    .orvanta-footer {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    :root {
+        --ov-topbar-height: 75px;
+    }
+
+    .orvanta-topbar {
+        min-height: var(--ov-topbar-height);
+        padding: 10px 14px;
+        gap: 10px;
+    }
+
+    .topbar-left {
+        gap: 9px;
+    }
+
+    .topbar-right {
+        gap: 10px;
+    }
+
+    .page-heading h1 {
+        font-size: 17px;
+    }
+
+    .page-heading p {
+        max-width: 210px;
+        overflow: hidden;
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .page-breadcrumb {
+        font-size: 8px;
+    }
+
+    .topbar-divider,
+    .user-menu-chevron {
+        display: none;
+    }
+
+    .orvanta-content {
+        padding: 19px 13px 27px;
+    }
+
+    .orvanta-footer {
+        padding: 12px 14px;
+        font-size: 9px;
+    }
+
+        .orvanta-footer span:last-child {
+            text-align: right;
+        }
+}

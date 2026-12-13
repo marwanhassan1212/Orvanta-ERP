@@ -1,78 +1,483 @@
-﻿@using Orvanta.ViewModels.Suppliers
-@model SupplierCreateViewModel
+﻿@model Orvanta.ViewModels.Suppliers.SupplierCreateViewModel
 
 @{
-    ViewData["Title"] = "New Supplier";
-    ViewData["Subtitle"] = "Create a new supplier profile";
-    Layout = "_Layout";
+    ViewData["Title"] = "Create Supplier";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">New Supplier</h2>
-        <div class="text-secondary small">Add vendor contact, address, and tax details</div>
-    </div>
-    <a asp-controller="Supplier" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-        Back to List
-    </a>
-</div>
+<div class="supplier-form-page">
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <form asp-controller="Supplier" asp-action="Create" method="post" novalidate>
+    <!-- Page Header -->
+    <div class="supplier-form-header">
+        <div>
+            <h2 class="supplier-form-title">Add New Supplier</h2>
+            <p class="supplier-form-subtitle">
+                Register a new supplier and manage their contact information.
+            </p>
+        </div>
+
+        <a asp-controller="Supplier"
+           asp-action="Index"
+           class="supplier-form-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Suppliers
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="supplier-form-card">
+
+        <div class="supplier-form-card-header">
+            <div>
+                <h5>Supplier Information</h5>
+                <p>Enter the supplier's basic information and contact details.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Supplier"
+              asp-action="Create"
+              method="post">
+
             @Html.AntiForgeryToken()
 
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
-            }
+            <div asp-validation-summary="ModelOnly"
+                 class="supplier-form-validation-summary">
+            </div>
 
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label asp-for="Name" class="form-label small fw-semibold">Supplier Name</label>
-                    <input asp-for="Name" class="form-control form-control-sm" placeholder="Enter supplier or company name" />
-                    <span asp-validation-for="Name" class="text-danger small"></span>
+            <div class="supplier-form-body">
+
+                <!-- Basic Information -->
+                <div class="supplier-form-section-heading">
+                    <i class="bi bi-building"></i>
+                    Basic Information
                 </div>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="TaxNumber" class="form-label small fw-semibold">Tax Number</label>
-                    <input asp-for="TaxNumber" class="form-control form-control-sm" placeholder="Optional tax registration number" />
-                    <span asp-validation-for="TaxNumber" class="text-danger small"></span>
-                </div>
+                <div class="supplier-form-grid">
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="Email" class="form-label small fw-semibold">Email</label>
-                    <input asp-for="Email" type="email" class="form-control form-control-sm" placeholder="supplier@example.com" />
-                    <span asp-validation-for="Email" class="text-danger small"></span>
-                </div>
+                    <div class="supplier-form-group supplier-form-full">
+                        <label asp-for="Name">
+                            Supplier Name <span class="supplier-required">*</span>
+                        </label>
 
-                <div class="col-12 col-md-6">
-                    <label asp-for="Phone" class="form-label small fw-semibold">Phone</label>
-                    <input asp-for="Phone" type="tel" class="form-control form-control-sm" placeholder="e.g. +20 100 000 0000" />
-                    <span asp-validation-for="Phone" class="text-danger small"></span>
-                </div>
+                        <input asp-for="Name"
+                               class="supplier-form-control"
+                               placeholder="Enter supplier name" />
 
-                <div class="col-12">
-                    <label asp-for="Address" class="form-label small fw-semibold">Address</label>
-                    <textarea asp-for="Address"
-                              rows="2"
-                              class="form-control form-control-sm"
-                              placeholder="Street, city, governorate"></textarea>
-                    <span asp-validation-for="Address" class="text-danger small"></span>
-                </div>
-
-                <div class="col-12">
-                    <div class="form-check mt-1">
-                        <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Active</label>
+                        <span asp-validation-for="Name"
+                              class="supplier-form-error"></span>
                     </div>
+
+                    <div class="supplier-form-group">
+                        <label asp-for="TaxNumber">Tax Number</label>
+
+                        <input asp-for="TaxNumber"
+                               class="supplier-form-control"
+                               placeholder="Enter tax number" />
+
+                        <span asp-validation-for="TaxNumber"
+                              class="supplier-form-error"></span>
+                    </div>
+
+                    <div class="supplier-form-group">
+                        <label class="supplier-form-switch-label">
+                            Supplier Status
+                        </label>
+
+                        <div class="supplier-form-switch-container">
+                            <label class="supplier-form-switch">
+                                <input asp-for="IsActive" type="checkbox" />
+                                <span class="supplier-form-switch-slider"></span>
+                            </label>
+
+                            <span class="supplier-form-switch-text">
+                                Active Supplier
+                            </span>
+                        </div>
+                    </div>
+
                 </div>
+
+                <!-- Contact Information -->
+                <div class="supplier-form-section-heading supplier-form-section-spaced">
+                    <i class="bi bi-telephone"></i>
+                    Contact Information
+                </div>
+
+                <div class="supplier-form-grid">
+
+                    <div class="supplier-form-group">
+                        <label asp-for="Email">Email Address</label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               class="supplier-form-control"
+                               placeholder="example@company.com" />
+
+                        <span asp-validation-for="Email"
+                              class="supplier-form-error"></span>
+                    </div>
+
+                    <div class="supplier-form-group">
+                        <label asp-for="Phone">Phone Number</label>
+
+                        <input asp-for="Phone"
+                               type="tel"
+                               class="supplier-form-control"
+                               placeholder="Enter phone number" />
+
+                        <span asp-validation-for="Phone"
+                              class="supplier-form-error"></span>
+                    </div>
+
+                    <div class="supplier-form-group supplier-form-full">
+                        <label asp-for="Address">Address</label>
+
+                        <textarea asp-for="Address"
+                                  class="supplier-form-control supplier-form-textarea"
+                                  rows="3"
+                                  placeholder="Enter supplier address"></textarea>
+
+                        <span asp-validation-for="Address"
+                              class="supplier-form-error"></span>
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <a asp-controller="Supplier" asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
-                <button type="submit" class="btn btn-primary btn-sm px-4">Create Supplier</button>
+            <!-- Form Footer -->
+            <div class="supplier-form-footer">
+
+                <a asp-controller="Supplier"
+                   asp-action="Index"
+                   class="supplier-form-secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="supplier-form-primary-btn">
+                    <i class="bi bi-check-lg"></i>
+                    Create Supplier
+                </button>
+
             </div>
+
         </form>
     </div>
 </div>
+
+<style>
+    .supplier-form-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .supplier-form-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .supplier-form-title {
+        margin: 0 0 5px;
+        font-size: 23px;
+        font-weight: 700;
+        color: #26313D;
+    }
+
+    .supplier-form-subtitle {
+        margin: 0;
+        font-size: 13px;
+        color: #7B8794;
+    }
+
+    .supplier-form-primary-btn,
+    .supplier-form-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+        cursor: pointer;
+    }
+
+    .supplier-form-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .supplier-form-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .supplier-form-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .supplier-form-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .supplier-form-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+    .supplier-form-card-header {
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .supplier-form-card-header h5 {
+            margin: 0 0 5px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #26313D;
+        }
+
+        .supplier-form-card-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #87929D;
+        }
+
+    .supplier-form-body {
+        padding: 24px 19px;
+    }
+
+    .supplier-form-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding-bottom: 13px;
+        margin-bottom: 19px;
+        border-bottom: 1px solid #EEF0F2;
+        color: #26313D;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+        .supplier-form-section-heading i {
+            color: #52606D;
+            font-size: 15px;
+        }
+
+    .supplier-form-section-spaced {
+        margin-top: 30px;
+    }
+
+    .supplier-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .supplier-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .supplier-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .supplier-form-group > label {
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .supplier-required {
+        color: #BD4545;
+    }
+
+    .supplier-form-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: .2s;
+    }
+
+        .supplier-form-control::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+        .supplier-form-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, .08);
+        }
+
+    .supplier-form-textarea {
+        min-height: 95px;
+        resize: vertical;
+    }
+
+    .supplier-form-error {
+        display: block;
+        margin-top: 5px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .supplier-form-validation-summary {
+        margin: 18px 19px 0;
+        padding: 11px 13px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FBEEEE;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+        .supplier-form-validation-summary:empty {
+            display: none;
+        }
+
+    .supplier-form-switch-label {
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .supplier-form-switch-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+    }
+
+    .supplier-form-switch {
+        position: relative;
+        display: inline-block;
+        width: 38px;
+        height: 21px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+        .supplier-form-switch input {
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+    .supplier-form-switch-slider {
+        position: absolute;
+        inset: 0;
+        background: #D5DCE3;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .supplier-form-switch-slider::before {
+            position: absolute;
+            content: "";
+            width: 15px;
+            height: 15px;
+            left: 3px;
+            bottom: 3px;
+            background: #FFFFFF;
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+    .supplier-form-switch input:checked + .supplier-form-switch-slider {
+        background: #287A57;
+    }
+
+        .supplier-form-switch input:checked + .supplier-form-switch-slider::before {
+            transform: translateX(17px);
+        }
+
+    .supplier-form-switch input:focus-visible + .supplier-form-switch-slider {
+        outline: 2px solid #263B50;
+        outline-offset: 3px;
+    }
+
+    .supplier-form-switch-text {
+        color: #52606D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .supplier-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+        background: #FAFBFC;
+    }
+
+    @@media (max-width: 768px) {
+        .supplier-form-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .supplier-form-grid {
+            gap: 16px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .supplier-form-header > a {
+            width: 100%;
+        }
+
+        .supplier-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .supplier-form-full {
+            grid-column: auto;
+        }
+
+        .supplier-form-body {
+            padding: 20px 14px;
+        }
+
+        .supplier-form-footer {
+            padding: 14px;
+        }
+
+            .supplier-form-footer a,
+            .supplier-form-footer button {
+                flex: 1;
+            }
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

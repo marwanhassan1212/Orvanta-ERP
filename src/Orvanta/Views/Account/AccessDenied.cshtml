@@ -1,98 +1,106 @@
 ﻿@{
-    Layout = null;
+    Layout = "_AccountLayout";
     ViewData["Title"] = "Access Denied";
 }
 
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Access Denied | Orvanta ERP</title>
-
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/orvanta-adminlte.css" asp-append-version="true" />
-
-    <style>
-        body.orvanta-auth-page {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #172235 0%, #1f2e48 60%, #172235 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        .orvanta-auth-card {
-            width: 100%;
-            max-width: 440px;
-            background: #F5F2EB;
-            border: 1px solid rgba(197, 164, 109, 0.35);
-            border-radius: 0.75rem;
-            overflow: hidden;
-        }
-
-        .orvanta-auth-header {
-            background-color: #172235;
-            color: #ffffff;
-            padding: 1.5rem;
-            border-bottom: 2px solid #C5A46D;
-        }
-
-        .orvanta-auth-badge {
-            width: 40px;
-            height: 40px;
-            border-radius: 0.5rem;
-            background-color: #C5A46D;
-            color: #172235;
-            font-weight: 800;
-            font-size: 1.15rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .orvanta-auth-btn {
-            background-color: #172235;
-            border-color: #172235;
-            color: #ffffff;
-        }
-
-            .orvanta-auth-btn:hover {
-                background-color: #22324d;
-                border-color: #C5A46D;
-                color: #C5A46D;
-            }
-    </style>
-</head>
-<body class="orvanta-auth-page">
-    <div class="orvanta-auth-card shadow-lg">
-        <div class="orvanta-auth-header d-flex align-items-center gap-3">
-            <span class="orvanta-auth-badge">O</span>
-            <div>
-                <h1 class="h5 fw-bold mb-0 text-white">ORVANTA ERP</h1>
-                <small style="color: #C5A46D;">Permission Required</small>
-            </div>
-        </div>
-
-        <div class="card-body p-4 text-center">
-            <span class="badge text-bg-warning text-dark mb-2 px-3 py-1">403 &bull; Restricted</span>
-            <h2 class="h6 fw-bold mb-2" style="color: #172235;">Access Denied</h2>
-            <p class="text-secondary small mb-4">
-                Your account does not have permission to view this resource. Contact an administrator if you need access.
-            </p>
-            <div class="d-flex justify-content-center gap-2">
-                <a asp-controller="Home" asp-action="Index" class="btn orvanta-auth-btn btn-sm px-4 py-2 fw-semibold">
-                    Go to Dashboard
-                </a>
-                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-sm px-3 py-2">
-                    Switch Account
-                </a>
-            </div>
-        </div>
+<div class="access-denied-card">
+    <div class="access-denied-icon">
+        <i class="bi bi-shield-lock"></i>
     </div>
 
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <h1>Access Denied</h1>
+
+    <p>
+        You don't have permission to access this page.
+        Please contact your system administrator if you believe this is a mistake.
+    </p>
+
+    <a asp-controller="Home" asp-action="Index" class="access-denied-button">
+        Return to Dashboard
+        <i class="bi bi-arrow-right"></i>
+    </a>
+
+    <a asp-controller="Account" asp-action="Login" class="access-denied-link">
+        Sign in with another account
+    </a>
+</div>
+
+<style>
+    .access-denied-card {
+        width: 100%;
+        padding: 40px 36px;
+        text-align: center;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 8px;
+        box-shadow: 0 8px 30px rgba(24,36,51,.04);
+    }
+
+    .access-denied-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 22px;
+        border-radius: 50%;
+        background: #FBECEC;
+        color: #BD4545;
+        font-size: 26px;
+    }
+
+    .access-denied-card h1 {
+        margin-bottom: 12px;
+        color: #182433;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .access-denied-card p {
+        margin-bottom: 26px;
+        color: #87929D;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .access-denied-button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 47px;
+        border: 1px solid #263B50;
+        border-radius: 5px;
+        background: #263B50;
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .access-denied-button:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .access-denied-link {
+        display: inline-block;
+        margin-top: 22px;
+        color: #263B50;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .access-denied-link:hover {
+            color: #B18B55;
+        }
+
+    @@media (max-width: 576px) {
+        .access-denied-card {
+            padding: 30px 22px;
+        }
+    }
+</style>

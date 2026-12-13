@@ -1,195 +1,312 @@
-﻿@using System.Collections
-@using Orvanta.ViewModels.Customers
-@model CustomerIndexViewModel
+﻿@model Orvanta.ViewModels.Customers.CustomerIndexViewModel
 
 @{
     ViewData["Title"] = "Customers";
-    ViewData["Subtitle"] = "Manage customer profiles, contact details, and status";
-    Layout = "_Layout";
+}
 
-    var filter = Model?.Filter ?? new CustomerFilterViewModel();
-    var items = new List<CustomerListItemViewModel>();
+<div class="customers-page">
 
-    int pageNumber = filter.PageNumber > 0 ? filter.PageNumber : 1;
-    int pageSize = filter.PageSize > 0 ? filter.PageSize : 10;
-    int totalCount = 0;
+    @* Page Header *@
+    <div class="customers-page-header">
+        <div>
+            <h2 class="customers-page-title">Customers</h2>
+            <p class="customers-page-subtitle">
+                Manage your customers and their contact information.
+            </p>
+        </div>
 
-    if (Model?.Customers != null)
+        <a asp-controller="Customer"
+           asp-action="Create"
+           class="customers-primary-btn">
+            <i class="bi bi-plus-lg"></i>
+            Add Customer
+        </a>
+    </div>
+
+    @* Notifications *@
+    @if (TempData["Success"] != null)
     {
-        var pagedType = Model.Customers.GetType();
-        var itemsProp = pagedType.GetProperty("Items") ?? pagedType.GetProperty("Data") ?? pagedType.GetProperty("Results");
-
-        if (itemsProp?.GetValue(Model.Customers) is IEnumerable enumItems)
-        {
-            foreach (var item in enumItems)
-            {
-                if (item is CustomerListItemViewModel custItem)
-                {
-                    items.Add(custItem);
-                }
-            }
-        }
-
-        var totalProp = pagedType.GetProperty("TotalCount") ?? pagedType.GetProperty("TotalItems") ?? pagedType.GetProperty("Count");
-        if (totalProp?.GetValue(Model.Customers) != null && int.TryParse(totalProp.GetValue(Model.Customers)?.ToString(), out var tc))
-        {
-            totalCount = tc;
-        }
-
-        var pageProp = pagedType.GetProperty("PageNumber") ?? pagedType.GetProperty("CurrentPage");
-        if (pageProp?.GetValue(Model.Customers) != null && int.TryParse(pageProp.GetValue(Model.Customers)?.ToString(), out var pn) && pn > 0)
-        {
-            pageNumber = pn;
-        }
-
-        var sizeProp = pagedType.GetProperty("PageSize");
-        if (sizeProp?.GetValue(Model.Customers) != null && int.TryParse(sizeProp.GetValue(Model.Customers)?.ToString(), out var ps) && ps > 0)
-        {
-            pageSize = ps;
-        }
+        <div class="customers-alert customers-alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Success"]
+        </div>
     }
 
-    var totalPages = totalCount > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 0;
-}
+    @if (TempData["Error"] != null)
+    {
+        <div class="customers-alert customers-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Error"]
+        </div>
+    }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <h2 class="h5 fw-bold mb-0">Customers</h2>
-        <div class="text-secondary small">Browse, filter, and manage customer accounts</div>
-    </div>
-    <a asp-controller="Customer" asp-action="Create" class="btn btn-primary btn-sm px-3">
-        Add Customer
-    </a>
-</div>
-
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
-        @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <form asp-controller="Customer" asp-action="Index" method="get" class="row g-2 align-items-end">
-            <input type="hidden" name="PageSize" value="@pageSize" />
-
-            <div class="col-12 col-md-5 col-lg-4">
-                <label class="form-label small fw-semibold mb-1">Search</label>
-                <input type="text"
-                       name="SearchTerm"
-                       value="@filter.SearchTerm"
-                       class="form-control form-control-sm"
-                       placeholder="Search by name, email, phone, or tax number..." />
+    @* Search and Filters *@
+    <div class="customers-filter-card">
+        <div class="customers-section-heading">
+            <div>
+                <h5>Search & Filters</h5>
+                <p>Filter customers using the available criteria.</p>
             </div>
+        </div>
 
-            <div class="col-6 col-md-3 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Status</label>
-                <select name="IsActive" class="form-select form-select-sm">
-                    <option value="">All Statuses</option>
-                    <option value="true" selected="@(filter.IsActive == true)">Active</option>
-                    <option value="false" selected="@(filter.IsActive == false)">Inactive</option>
-                </select>
-            </div>
+        <form asp-controller="Customer"
+              asp-action="Index"
+              method="get">
 
-            <div class="col-6 col-md-4 col-lg-6 d-flex justify-content-end align-items-center gap-2">
-                <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
-                <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            <div class="customers-filter-row">
+
+                <div class="customers-filter-group search-group">
+                    <label class="customers-filter-label" for="SearchTerm">
+                        Search
+                    </label>
+
+                    <input type="text"
+                           id="SearchTerm"
+                           name="SearchTerm"
+                           value="@Model.Filter.SearchTerm"
+                           class="customers-filter-control"
+                           placeholder="Search by name, email, phone or tax number..." />
+                </div>
+
+                <div class="customers-filter-group">
+                    <label class="customers-filter-label" for="IsActive">
+                        Status
+                    </label>
+
+                    <select id="IsActive"
+                            name="IsActive"
+                            class="customers-filter-control">
+                        <option value="">All Status</option>
+
+                        @if (Model.Filter.IsActive == true)
+                        {
+                            <option value="true" selected>Active</option>
+                        }
+                        else
+                        {
+                            <option value="true">Active</option>
+                        }
+
+                        @if (Model.Filter.IsActive == false)
+                        {
+                            <option value="false" selected>Inactive</option>
+                        }
+                        else
+                        {
+                            <option value="false">Inactive</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="customers-filter-group">
+                    <label class="customers-filter-label" for="SortBy">
+                        Sort By
+                    </label>
+
+                    <select id="SortBy"
+                            name="SortBy"
+                            class="customers-filter-control">
+                        <option value="name"
+                                selected="@(Model.Filter.SortBy == "name")">
+                            Name
+                        </option>
+                        <option value="createdAt"
+                                selected="@(Model.Filter.SortBy == "createdAt")">
+                            Date Created
+                        </option>
+                    </select>
+                </div>
+
+                <div class="customers-filter-group">
+                    <label class="customers-filter-label" for="SortDirection">
+                        Sort Direction
+                    </label>
+
+                    <select id="SortDirection"
+                            name="SortDirection"
+                            class="customers-filter-control">
+                        <option value="ascending"
+                                selected="@(Model.Filter.SortDirection == "ascending")">
+                            Ascending
+                        </option>
+                        <option value="descending"
+                                selected="@(Model.Filter.SortDirection == "descending")">
+                            Descending
+                        </option>
+                    </select>
+                </div>
+
+                <div class="customers-filter-group">
+                    <label class="customers-filter-label" for="PageSize">
+                        Page Size
+                    </label>
+
+                    <select id="PageSize"
+                            name="PageSize"
+                            class="customers-filter-control">
+                        @foreach (var size in new[] { 10, 20, 50 })
+                        {
+                            if (Model.Customers.PageSize == size)
+                            {
+                                <option value="@size" selected>@size</option>
+                            }
+                            else
+                            {
+                                <option value="@size">@size</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="customers-filter-actions">
+                    <button type="submit" class="customers-primary-btn">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a asp-controller="Customer"
+                       asp-action="Index"
+                       class="customers-secondary-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+                </div>
+
             </div>
         </form>
     </div>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-body p-0">
+    @* Customers Table *@
+    <div class="customers-table-card">
+
+        <div class="customers-table-header">
+            <div>
+                <h5>Customers List</h5>
+                <p>
+                    Showing
+                    <strong>@Model.Customers.Items.Count()</strong>
+                    customers
+                </p>
+            </div>
+
+            <div class="customers-total-count">
+                Total Records:
+                <strong>@Model.Customers.TotalCount</strong>
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="customers-table">
+                <thead>
                     <tr>
-                        <th>Customer Name</th>
+                        <th>Customer</th>
                         <th>Email</th>
                         <th>Phone</th>
                         <th>Tax Number</th>
-                        <th>Created At</th>
+                        <th>Date Created</th>
                         <th>Status</th>
-                        <th class="text-end" style="width: 145px;">Actions</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    @if (items.Count == 0)
+                    @if (Model.Customers.Items.Any())
                     {
-                        <tr>
-                            <td colspan="7" class="text-center text-secondary py-4">No customers found.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var cust in items)
+                        @foreach (var customer in Model.Customers.Items)
                         {
                             <tr>
-                                <td class="fw-semibold">@cust.Name</td>
-                                <td>@(string.IsNullOrWhiteSpace(cust.Email) ? "—" : cust.Email)</td>
-                                <td>@(string.IsNullOrWhiteSpace(cust.Phone) ? "—" : cust.Phone)</td>
-                                <td>@(string.IsNullOrWhiteSpace(cust.TaxNumber) ? "—" : cust.TaxNumber)</td>
-                                <td>@(cust.CreatedAt == default ? "—" : cust.CreatedAt.ToString("yyyy-MM-dd"))</td>
                                 <td>
-                                    @if (cust.IsActive)
+                                    <div class="customers-name">
+                                        <strong>@customer.Name</strong>
+                                        <span>Customer ID: #@customer.Id</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(customer.Email))
                                     {
-                                        <span class="badge text-bg-success">Active</span>
+                                        @customer.Email
                                     }
                                     else
                                     {
-                                        <span class="badge text-bg-secondary">Inactive</span>
+                                        <span class="customers-muted">—</span>
                                     }
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex align-items-center gap-1">
-                                        <!-- Details -->
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(customer.Phone))
+                                    {
+                                        @customer.Phone
+                                    }
+                                    else
+                                    {
+                                        <span class="customers-muted">—</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(customer.TaxNumber))
+                                    {
+                                        @customer.TaxNumber
+                                    }
+                                    else
+                                    {
+                                        <span class="customers-muted">—</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @customer.CreatedAt.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    @if (customer.IsActive)
+                                    {
+                                        <span class="customers-status customers-status-active">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="customers-status customers-status-inactive">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="customers-actions">
+
                                         <a asp-controller="Customer"
                                            asp-action="Details"
-                                           asp-route-id="@cust.Id"
-                                           class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
-                                           title="Customer Details"
-                                           aria-label="Customer Details">
-                                            👁
+                                           asp-route-id="@customer.Id"
+                                           class="customers-action-btn"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
                                         </a>
 
-                                        <!-- Edit -->
                                         <a asp-controller="Customer"
                                            asp-action="Edit"
-                                           asp-route-id="@cust.Id"
-                                           class="btn btn-outline-dark btn-sm d-inline-flex align-items-center justify-content-center"
-                                           style="width: 32px; height: 32px;"
-                                           title="Edit Customer"
-                                           aria-label="Edit Customer">
-                                            ✎
+                                           asp-route-id="@customer.Id"
+                                           class="customers-action-btn"
+                                           title="Edit">
+                                            <i class="bi bi-pencil"></i>
                                         </a>
 
-                                        <!-- Activate / Deactivate -->
-                                        @if (cust.IsActive)
+                                        @if (customer.IsActive)
                                         {
                                             <form asp-controller="Customer"
                                                   asp-action="Deactivate"
-                                                  asp-route-id="@cust.Id"
+                                                  asp-route-id="@customer.Id"
                                                   method="post"
-                                                  class="d-inline">
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this customer?');">
+
                                                 @Html.AntiForgeryToken()
+
                                                 <button type="submit"
-                                                        class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 32px; height: 32px;"
-                                                        title="Deactivate Customer"
-                                                        aria-label="Deactivate Customer">
-                                                    ⏻
+                                                        class="customers-action-btn customers-action-danger"
+                                                        title="Deactivate">
+                                                    <i class="bi bi-x-circle"></i>
                                                 </button>
                                             </form>
                                         }
@@ -197,61 +314,647 @@
                                         {
                                             <form asp-controller="Customer"
                                                   asp-action="Activate"
-                                                  asp-route-id="@cust.Id"
+                                                  asp-route-id="@customer.Id"
                                                   method="post"
-                                                  class="d-inline">
+                                                  onsubmit="return confirm('Are you sure you want to activate this customer?');">
+
                                                 @Html.AntiForgeryToken()
+
                                                 <button type="submit"
-                                                        class="btn btn-outline-success btn-sm d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 32px; height: 32px;"
-                                                        title="Activate Customer"
-                                                        aria-label="Activate Customer">
-                                                    ✓
+                                                        class="customers-action-btn customers-action-success"
+                                                        title="Activate">
+                                                    <i class="bi bi-check-circle"></i>
                                                 </button>
                                             </form>
                                         }
+
                                     </div>
                                 </td>
                             </tr>
                         }
                     }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="customers-empty-state">
+                                    <i class="bi bi-people"></i>
+                                    <h6>No Customers Found</h6>
+                                    <p>
+                                        No customers match your current search criteria.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
-    </div>
 
-    @if (totalPages > 1)
-    {
-        <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
-            <div class="small text-secondary">
-                Page @pageNumber of @totalPages (@totalCount total)
+        @* Pagination *@
+        @if (Model.Customers.TotalPages > 1)
+        {
+            <div class="customers-pagination">
+
+                <div class="customers-pagination-info">
+                    Page <strong>@Model.Customers.PageNumber</strong>
+                    of <strong>@Model.Customers.TotalPages</strong>
+                </div>
+
+                <div class="customers-pagination-buttons">
+
+                    @if (Model.Customers.HasPreviousPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-IsActive="@Model.Filter.IsActive"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-SortDirection="@Model.Filter.SortDirection"
+                           asp-route-PageNumber="@(Model.Customers.PageNumber - 1)"
+                           asp-route-PageSize="@Model.Customers.PageSize"
+                           class="customers-page-btn">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="customers-page-btn disabled">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+                    }
+
+                    @for (int pageNumber = 1;
+                          pageNumber <= Model.Customers.TotalPages;
+                          pageNumber++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-IsActive="@Model.Filter.IsActive"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-SortDirection="@Model.Filter.SortDirection"
+                           asp-route-PageNumber="@pageNumber"
+                           asp-route-PageSize="@Model.Customers.PageSize"
+                           class="customers-page-number @(pageNumber == Model.Customers.PageNumber ? "active" : "")">
+                            @pageNumber
+                        </a>
+                    }
+
+                    @if (Model.Customers.HasNextPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-IsActive="@Model.Filter.IsActive"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-SortDirection="@Model.Filter.SortDirection"
+                           asp-route-PageNumber="@(Model.Customers.PageNumber + 1)"
+                           asp-route-PageSize="@Model.Customers.PageSize"
+                           class="customers-page-btn">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="customers-page-btn disabled">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    }
+
+                </div>
             </div>
-            <div class="d-flex gap-1">
-                @if (pageNumber > 1)
-                {
-                    <a asp-controller="Customer"
-                       asp-action="Index"
-                       asp-route-PageNumber="@(pageNumber - 1)"
-                       asp-route-PageSize="@pageSize"
-                       asp-route-SearchTerm="@filter.SearchTerm"
-                       asp-route-IsActive="@filter.IsActive"
-                       class="btn btn-outline-secondary btn-sm">
-                        Previous
-                    </a>
-                }
-                @if (pageNumber < totalPages)
-                {
-                    <a asp-controller="Customer"
-                       asp-action="Index"
-                       asp-route-PageNumber="@(pageNumber + 1)"
-                       asp-route-PageSize="@pageSize"
-                       asp-route-SearchTerm="@filter.SearchTerm"
-                       asp-route-IsActive="@filter.IsActive"
-                       class="btn btn-outline-secondary btn-sm">
-                        Next
-                    </a>
-                }
-            </div>
-        </div>
-    }
+        }
+    </div>
 </div>
+
+<style>
+    /* ================================
+           PAGE LAYOUT
+        ================================= */
+
+    .customers-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .customers-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .customers-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .customers-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    /* ================================
+           BUTTONS
+        ================================= */
+
+    .customers-primary-btn,
+    .customers-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .customers-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .customers-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .customers-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .customers-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    /* ================================
+           ALERTS
+        ================================= */
+
+    .customers-alert {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+
+    .customers-alert-success {
+        background: #EDF6F1;
+        border: 1px solid #D4E9DC;
+        color: #287A57;
+    }
+
+    .customers-alert-error {
+        background: #FBEEEE;
+        border: 1px solid #F0D5D5;
+        color: #BD4545;
+    }
+
+    /* ================================
+           FILTER CARD
+        ================================= */
+
+    .customers-filter-card,
+    .customers-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .customers-filter-card {
+        padding: 19px;
+    }
+
+    .customers-section-heading {
+        margin-bottom: 18px;
+    }
+
+        .customers-section-heading h5,
+        .customers-table-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .customers-section-heading p,
+        .customers-table-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* ================================
+           FILTER ROW
+        ================================= */
+
+    .customers-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .customers-filter-group {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .customers-filter-group.search-group {
+            flex: 1.7 1 0;
+        }
+
+    .customers-filter-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .customers-filter-control {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 10px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .customers-filter-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+        .customers-filter-control::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+    .customers-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+        .customers-filter-actions .customers-primary-btn,
+        .customers-filter-actions .customers-secondary-btn {
+            height: 40px;
+            min-height: 40px;
+            padding: 0 12px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+    /* ================================
+           TABLE HEADER
+        ================================= */
+
+    .customers-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .customers-total-count {
+        color: #7B8794;
+        font-size: 12px;
+    }
+
+        .customers-total-count strong {
+            color: #26313D;
+            font-weight: 700;
+        }
+
+    /* ================================
+           CUSTOMERS TABLE
+        ================================= */
+
+    .customers-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .customers-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .customers-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            color: #52606D;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .customers-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .customers-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .customers-name {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .customers-name strong {
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .customers-name span {
+            color: #98A2AD;
+            font-size: 11px;
+        }
+
+    .customers-muted {
+        color: #98A2AD;
+    }
+
+    /* ================================
+           STATUS
+        ================================= */
+
+    .customers-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .customers-status-active {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .customers-status-inactive {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    /* ================================
+           ACTIONS
+        ================================= */
+
+    .customers-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .customers-actions form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+    .customers-action-btn {
+        width: 31px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .customers-action-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+            border-color: #CBD3DC;
+        }
+
+    .customers-action-danger {
+        color: #BD4545;
+    }
+
+        .customers-action-danger:hover {
+            background: #FBEEEE;
+            color: #BD4545;
+            border-color: #EBCACA;
+        }
+
+    .customers-action-success {
+        color: #287A57;
+    }
+
+        .customers-action-success:hover {
+            background: #EDF6F1;
+            color: #287A57;
+            border-color: #CDE4D6;
+        }
+
+    /* ================================
+           EMPTY STATE
+        ================================= */
+
+    .customers-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .customers-empty-state i {
+            display: block;
+            margin-bottom: 13px;
+            color: #B5BEC7;
+            font-size: 34px;
+        }
+
+        .customers-empty-state h6 {
+            margin-bottom: 6px;
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .customers-empty-state p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* ================================
+           PAGINATION
+        ================================= */
+
+    .customers-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .customers-pagination-info {
+        color: #87929D;
+        font-size: 12px;
+    }
+
+        .customers-pagination-info strong {
+            color: #26313D;
+        }
+
+    .customers-pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .customers-page-btn,
+    .customers-page-number {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 11px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .customers-page-btn:hover,
+        .customers-page-number:hover {
+            background: #F5F6F8;
+            color: #263B50;
+        }
+
+        .customers-page-number.active {
+            background: #263B50;
+            border-color: #263B50;
+            color: #FFFFFF;
+        }
+
+        .customers-page-btn.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+    /* ================================
+           RESPONSIVE
+        ================================= */
+
+    @@media (max-width: 1200px) {
+        .customers-filter-row {
+            flex-wrap: wrap;
+        }
+
+        .customers-filter-group.search-group {
+            flex: 1 1 100%;
+        }
+
+        .customers-filter-group {
+            flex: 1 1 145px;
+        }
+
+        .customers-filter-actions {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .customers-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .customers-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .customers-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .customers-pagination-buttons {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .customers-filter-row {
+            gap: 12px;
+        }
+
+        .customers-filter-group {
+            flex: 1 1 100%;
+        }
+
+        .customers-filter-actions {
+            width: 100%;
+        }
+
+            .customers-filter-actions .customers-primary-btn,
+            .customers-filter-actions .customers-secondary-btn {
+                flex: 1;
+            }
+
+        .customers-filter-card {
+            padding: 14px;
+        }
+    }
+</style>

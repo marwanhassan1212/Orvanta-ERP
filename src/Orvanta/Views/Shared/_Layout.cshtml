@@ -3,10 +3,11 @@
     var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
     var pageSubtitle = ViewData["Subtitle"]?.ToString() ?? "Manage your business operations";
 
-    var currentUserName = User.Identity?.Name ?? "Marwan Hassan";
+    var currentUserName = User.Identity?.Name ?? "User";
+
     var userInitial = !string.IsNullOrWhiteSpace(currentUserName)
         ? currentUserName[..1].ToUpperInvariant()
-        : "M";
+        : "U";
 
     bool IsActive(string controllerName) =>
         string.Equals(currentController, controllerName, StringComparison.OrdinalIgnoreCase);
@@ -17,318 +18,405 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>@pageTitle | Orvanta ERP</title>
 
-    <!-- Bootstrap 5 -->
+    <!-- Bootstrap -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <!-- AdminLTE 4 -->
-    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.min.css" asp-append-version="true" />
-    <!-- Orvanta Theme Override -->
-    <link rel="stylesheet" href="~/css/orvanta-adminlte.css" asp-append-version="true" />
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Orvanta Design System -->
+    <link rel="stylesheet" href="~/css/orvanta.css" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
-    <div class="app-wrapper">
 
-        <!-- Sidebar (Left) -->
-        <aside class="app-sidebar orvanta-sidebar shadow" data-bs-theme="dark">
-            <div class="sidebar-brand orvanta-brand">
-                <a asp-controller="Home" asp-action="Index" class="brand-link text-decoration-none d-flex align-items-center gap-2">
-                    <span class="orvanta-brand-badge">O</span>
-                    <span class="brand-text d-flex flex-column">
-                        <strong class="fw-bold text-white">ORVANTA</strong>
-                        <small class="orvanta-brand-sub">ENTERPRISE MANAGEMENT</small>
+<body class="orvanta-body">
+
+    <div class="orvanta-shell">
+
+        <!-- Mobile Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="orvanta-sidebar" id="orvantaSidebar">
+
+            <div class="sidebar-brand">
+                <a asp-controller="Home" asp-action="Index" class="brand-link">
+                    <span class="brand-mark">O</span>
+
+                    <span class="brand-copy">
+                        <span class="brand-name">ORVANTA</span>
+                        <span class="brand-caption">BUSINESS MANAGEMENT</span>
                     </span>
                 </a>
+
+                <button type="button"
+                        class="sidebar-close d-lg-none"
+                        id="sidebarClose"
+                        aria-label="Close navigation">
+                    <i class="bi bi-x-lg"></i>
+                </button>
             </div>
 
-            <div class="sidebar-wrapper">
-                <nav class="mt-2">
-                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu" data-accordion="false">
+            <div class="sidebar-content">
 
-                        <li class="nav-header">WORKSPACE</li>
-                        <li class="nav-item">
-                            <a asp-controller="Home" asp-action="Index"
-                               class="nav-link @(IsActive("Home") ? "active" : "")">
-                                <span class="nav-icon">⌂</span>
-                                <p>Dashboard</p>
-                            </a>
-                        </li>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">WORKSPACE</div>
 
-                        <li class="nav-header">PRODUCT MANAGEMENT</li>
-                        <li class="nav-item">
-                            <a asp-controller="Product" asp-action="Index"
-                               class="nav-link @(IsActive("Products") ? "active" : "")">
-                                <span class="nav-icon">▦</span>
-                                <p>Products</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Category" asp-action="Index"
-                               class="nav-link @(IsActive("Categories") ? "active" : "")">
-                                <span class="nav-icon">◫</span>
-                                <p>Categories</p>
-                            </a>
-                        </li>
+                    <a asp-controller="Home" asp-action="Index"
+                       class="sidebar-link @(IsActive("Home") ? "active" : "")">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
 
-                        <li class="nav-header">BUSINESS PARTNERS</li>
-                        <li class="nav-item">
-                            <a asp-controller="Customer" asp-action="Index"
-                               class="nav-link @(IsActive("Customers") ? "active" : "")">
-                                <span class="nav-icon">♙</span>
-                                <p>Customers</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Supplier" asp-action="Index"
-                               class="nav-link @(IsActive("Suppliers") ? "active" : "")">
-                                <span class="nav-icon">♧</span>
-                                <p>Suppliers</p>
-                            </a>
-                        </li>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">MASTER DATA</div>
 
-                        <li class="nav-header">INVENTORY</li>
-                        <li class="nav-item">
-                            <a asp-controller="Warehouse" asp-action="Index"
-                               class="nav-link @(IsActive("Warehouses") ? "active" : "")">
-                                <span class="nav-icon">▤</span>
-                                <p>Warehouses</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Inventory" asp-action="Index"
-                               class="nav-link @(IsActive("Inventory") ? "active" : "")">
-                                <span class="nav-icon">▥</span>
-                                <p>Stock Overview</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="InventoryTransactions" asp-action="Index"
-                               class="nav-link @(IsActive("InventoryTransactions") ? "active" : "")">
-                                <span class="nav-icon">⇄</span>
-                                <p>Stock Transactions</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="StockTransfers" asp-action="Index"
-                               class="nav-link @(IsActive("StockTransfers") ? "active" : "")">
-                                <span class="nav-icon">⇆</span>
-                                <p>Stock Transfers</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="InventoryAdjustments" asp-action="Index"
-                               class="nav-link @(IsActive("InventoryAdjustments") ? "active" : "")">
-                                <span class="nav-icon">±</span>
-                                <p>Stock Adjustments</p>
-                            </a>
-                        </li>
+                    <a asp-controller="Category" asp-action="Index"
+                       class="sidebar-link @(IsActive("Category") ? "active" : "")">
+                        <i class="bi bi-collection"></i>
+                        <span>Categories</span>
+                    </a>
 
-                        <li class="nav-header">PURCHASING</li>
-                        <li class="nav-item">
-                            <a asp-controller="PurchaseOrders" asp-action="Index"
-                               class="nav-link @(IsActive("PurchaseOrders") ? "active" : "")">
-                                <span class="nav-icon">▧</span>
-                                <p>Purchase Orders</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="GoodsReceipts" asp-action="Index"
-                               class="nav-link @(IsActive("GoodsReceipts") ? "active" : "")">
-                                <span class="nav-icon">↓</span>
-                                <p>Goods Receipts</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="PurchaseInvoices" asp-action="Index"
-                               class="nav-link @(IsActive("PurchaseInvoices") ? "active" : "")">
-                                <span class="nav-icon">▤</span>
-                                <p>Purchase Invoices</p>
-                            </a>
-                        </li>
+                    <a asp-controller="Product" asp-action="Index"
+                       class="sidebar-link @(IsActive("Product") ? "active" : "")">
+                        <i class="bi bi-box-seam"></i>
+                        <span>Products</span>
+                    </a>
 
-                        <li class="nav-header">SALES</li>
-                        <li class="nav-item">
-                            <a asp-controller="SalesOrders" asp-action="Index"
-                               class="nav-link @(IsActive("SalesOrders") ? "active" : "")">
-                                <span class="nav-icon">▧</span>
-                                <p>Sales Orders</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="SalesInvoices" asp-action="Index"
-                               class="nav-link @(IsActive("SalesInvoices") ? "active" : "")">
-                                <span class="nav-icon">▤</span>
-                                <p>Sales Invoices</p>
-                            </a>
-                        </li>
-                        
-                        @if (User.IsInRole("Driver"))
-                        {
-                            <li class="nav-header">DELIVERY OPERATIONS</li>
+                    <a asp-controller="Customer" asp-action="Index"
+                       class="sidebar-link @(IsActive("Customer") ? "active" : "")">
+                        <i class="bi bi-people"></i>
+                        <span>Customers</span>
+                    </a>
 
-                            <li class="nav-item">
-                                <a asp-controller="DriverDeliveries" asp-action="MyDeliveries"
-                                   class="nav-link @(IsActive("DriverDeliveries") ? "active" : "")">
-                                    <span class="nav-icon">⇢</span>
-                                    <p>My Deliveries</p>
-                                </a>
-                            </li>
+                    <a asp-controller="Supplier" asp-action="Index"
+                       class="sidebar-link @(IsActive("Supplier") ? "active" : "")">
+                        <i class="bi bi-truck"></i>
+                        <span>Suppliers</span>
+                    </a>
 
-                            <li class="nav-item">
-                                <a asp-controller="DriverDeliveries" asp-action="History"
-                                   class="nav-link @(IsActive("DriverDeliveries") ? "active" : "")">
-                                    <span class="nav-icon">◷</span>
-                                    <p>Delivery History</p>
-                                </a>
-                            </li>
-                        }
+                    <a asp-controller="Warehouse" asp-action="Index"
+                       class="sidebar-link @(IsActive("Warehouse") ? "active" : "")">
+                        <i class="bi bi-building"></i>
+                        <span>Warehouses</span>
+                    </a>
+                </div>
 
-                        <li class="nav-item">
-                            <a asp-controller="Deliveries" asp-action="Index"
-                               class="nav-link @(IsActive("Deliveries") ? "active" : "")">
-                                <span class="nav-icon">⇢</span>
-                                <p>Deliveries</p>
-                            </a>
-                        </li>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">INVENTORY</div>
 
-                        <li class="nav-header">FINANCE</li>
-                        <li class="nav-item">
-                            <a asp-controller="SupplierPayments" asp-action="Index"
-                               class="nav-link @(IsActive("SupplierPayments") ? "active" : "")">
-                                <span class="nav-icon">↗</span>
-                                <p>Supplier Payments</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="CustomerCollections" asp-action="Index"
-                               class="nav-link @(IsActive("CustomerCollections") ? "active" : "")">
-                                <span class="nav-icon">↙</span>
-                                <p>Customer Collections</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="PaymentAllocations" asp-action="Index"
-                               class="nav-link @(IsActive("PaymentAllocations") ? "active" : "")">
-                                <span class="nav-icon">⇄</span>
-                                <p>Payment Allocations</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Expenses" asp-action="Index"
-                               class="nav-link @(IsActive("Expenses") ? "active" : "")">
-                                <span class="nav-icon">−</span>
-                                <p>Expenses</p>
-                            </a>
-                        </li>
+                    <a asp-controller="Inventory" asp-action="Index"
+                       class="sidebar-link @(IsActive("Inventory") ? "active" : "")">
+                        <i class="bi bi-boxes"></i>
+                        <span>Stock Overview</span>
+                    </a>
 
-                        <li class="nav-header">SYSTEM &amp; CONTROL</li>
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a asp-controller="Employee" asp-action="Index"
-                                   class="nav-link @(IsActive("Employees") ? "active" : "")">
-                                    <span class="nav-icon">♙</span>
-                                    <p>Employees</p>
-                                </a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a asp-controller="InvoiceApprovalHistory" asp-action="Index"
-                               class="nav-link @(IsActive("InvoiceApprovalHistory") ? "active" : "")">
-                                <span class="nav-icon">✓</span>
-                                <p>Approval History</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Notifications" asp-action="Index"
-                               class="nav-link @(IsActive("Notifications") ? "active" : "")">
-                                <span class="nav-icon">♧</span>
-                                <p>Notifications</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="AuditLogs" asp-action="Index"
-                               class="nav-link @(IsActive("AuditLogs") ? "active" : "")">
-                                <span class="nav-icon">≡</span>
-                                <p>Audit Logs</p>
-                            </a>
-                        </li>
+                    <a asp-controller="InventoryTransactions" asp-action="Index"
+                       class="sidebar-link @(IsActive("InventoryTransactions") ? "active" : "")">
+                        <i class="bi bi-arrow-left-right"></i>
+                        <span>Stock Transactions</span>
+                    </a>
 
-                    </ul>
-                </nav>
+                    <a asp-controller="StockTransfers" asp-action="Index"
+                       class="sidebar-link @(IsActive("StockTransfers") ? "active" : "")">
+                        <i class="bi bi-arrow-repeat"></i>
+                        <span>Stock Transfers</span>
+                    </a>
+
+                    <a asp-controller="InventoryAdjustments" asp-action="Index"
+                       class="sidebar-link @(IsActive("InventoryAdjustments") ? "active" : "")">
+                        <i class="bi bi-sliders"></i>
+                        <span>Stock Adjustments</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">PURCHASING</div>
+
+                    <a asp-controller="PurchaseOrders" asp-action="Index"
+                       class="sidebar-link @(IsActive("PurchaseOrders") ? "active" : "")">
+                        <i class="bi bi-cart-plus"></i>
+                        <span>Purchase Orders</span>
+                    </a>
+
+                    <a asp-controller="GoodsReceipts" asp-action="Index"
+                       class="sidebar-link @(IsActive("GoodsReceipts") ? "active" : "")">
+                        <i class="bi bi-box-arrow-in-down"></i>
+                        <span>Goods Receipts</span>
+                    </a>
+
+                    <a asp-controller="PurchaseInvoices" asp-action="Index"
+                       class="sidebar-link @(IsActive("PurchaseInvoices") ? "active" : "")">
+                        <i class="bi bi-receipt"></i>
+                        <span>Purchase Invoices</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">SALES & DELIVERY</div>
+
+                    <a asp-controller="SalesOrders" asp-action="Index"
+                       class="sidebar-link @(IsActive("SalesOrders") ? "active" : "")">
+                        <i class="bi bi-cart-check"></i>
+                        <span>Sales Orders</span>
+                    </a>
+
+                    <a asp-controller="SalesInvoices" asp-action="Index"
+                       class="sidebar-link @(IsActive("SalesInvoices") ? "active" : "")">
+                        <i class="bi bi-receipt-cutoff"></i>
+                        <span>Sales Invoices</span>
+                    </a>
+
+                    <a asp-controller="Deliveries" asp-action="Index"
+                       class="sidebar-link @(IsActive("Deliveries") ? "active" : "")">
+                        <i class="bi bi-truck"></i>
+                        <span>Deliveries</span>
+                    </a>
+
+                    @if (User.IsInRole("Driver"))
+                    {
+                        <div class="sidebar-subsection-label">DRIVER WORKSPACE</div>
+
+                        <a asp-controller="DriverDeliveries" asp-action="MyDeliveries"
+                           class="sidebar-link @(IsActive("DriverDeliveries") ? "active" : "")">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>My Deliveries</span>
+                        </a>
+
+                        <a asp-controller="DriverDeliveries" asp-action="History"
+                           class="sidebar-link @(IsActive("DriverDeliveries") ? "active" : "")">
+                            <i class="bi bi-clock-history"></i>
+                            <span>Delivery History</span>
+                        </a>
+                    }
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">FINANCE</div>
+
+                    <a asp-controller="SupplierPayments" asp-action="Index"
+                       class="sidebar-link @(IsActive("SupplierPayments") ? "active" : "")">
+                        <i class="bi bi-cash-stack"></i>
+                        <span>Supplier Payments</span>
+                    </a>
+
+                    <a asp-controller="CustomerCollections" asp-action="Index"
+                       class="sidebar-link @(IsActive("CustomerCollections") ? "active" : "")">
+                        <i class="bi bi-wallet2"></i>
+                        <span>Customer Collections</span>
+                    </a>
+
+                    <a asp-controller="PaymentAllocations" asp-action="Index"
+                       class="sidebar-link @(IsActive("PaymentAllocations") ? "active" : "")">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>Payment Allocations</span>
+                    </a>
+
+                    <a asp-controller="Expenses" asp-action="Index"
+                       class="sidebar-link @(IsActive("Expenses") ? "active" : "")">
+                        <i class="bi bi-receipt"></i>
+                        <span>Expenses</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-label">SYSTEM</div>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Employee" asp-action="Index"
+                           class="sidebar-link @(IsActive("Employee") ? "active" : "")">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Employees</span>
+                        </a>
+                    }
+
+                    <a asp-controller="InvoiceApprovalHistory" asp-action="Index"
+                       class="sidebar-link @(IsActive("InvoiceApprovalHistory") ? "active" : "")">
+                        <i class="bi bi-check2-square"></i>
+                        <span>Approval History</span>
+                    </a>
+
+                    <a asp-controller="Notifications" asp-action="Index"
+                       class="sidebar-link @(IsActive("Notifications") ? "active" : "")">
+                        <i class="bi bi-bell"></i>
+                        <span>Notifications</span>
+                    </a>
+
+                    <a asp-controller="AuditLogs" asp-action="Index"
+                       class="sidebar-link @(IsActive("AuditLogs") ? "active" : "")">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Audit Logs</span>
+                    </a>
+                </div>
+
             </div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-mark">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+
+                <div>
+                    <span class="sidebar-footer-title">ORVANTA ERP</span>
+                    <span class="sidebar-footer-caption">Business operations platform</span>
+                </div>
+            </div>
+
         </aside>
 
-        <!-- Main Content (Right) -->
-        <main class="app-main">
-            <nav class="app-header navbar navbar-expand bg-white border-bottom px-3 px-lg-4">
-                <div class="container-fluid px-0">
-                    <ul class="navbar-nav align-items-center gap-2">
-                        <li class="nav-item d-lg-none">
-                            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle navigation">
-                                ☰
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <div class="orvanta-header-titles">
-                                <span class="orvanta-eyebrow">ORVANTA / WORKSPACE</span>
-                                <h1 class="h5 fw-bold mb-0">@pageTitle</h1>
-                                <small class="text-secondary">@pageSubtitle</small>
-                            </div>
-                        </li>
-                    </ul>
+        <!-- Main Area -->
+        <div class="orvanta-main">
 
-                    <ul class="navbar-nav ms-auto align-items-center gap-3">
-                        <li class="nav-item">
-                            <a asp-controller="Notifications" asp-action="Index"
-                               class="btn btn-outline-secondary btn-sm rounded-circle orvanta-notif-btn"
-                               title="Notifications">
-                                ♧
-                            </a>
-                        </li>
+            <!-- Topbar -->
+            <header class="orvanta-topbar">
 
-                        <li class="nav-item dropdown">
-                            <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2 py-1"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="orvanta-avatar">@userInitial</span>
-                                <span class="d-none d-sm-inline text-start lh-sm">
-                                    <strong class="d-block small">@currentUserName</strong>
-                                    <small class="text-secondary">Signed in</small>
-                                </span>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-                                <li><span class="dropdown-item-text small fw-bold text-secondary">ACCOUNT</span></li>
-                                <li><hr class="dropdown-divider" /></li>
-                                <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="dropdown-item text-danger small">Sign out</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
+                <div class="topbar-left">
+
+                    <button type="button"
+                            class="sidebar-toggle d-lg-none"
+                            id="sidebarToggle"
+                            aria-label="Open navigation">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="page-heading">
+                        <div class="page-breadcrumb">
+                            ORVANTA <span>/</span> WORKSPACE
+                        </div>
+
+                        <h1>@pageTitle</h1>
+
+                        <p>@pageSubtitle</p>
+                    </div>
+
                 </div>
-            </nav>
 
-            <div class="app-content pt-4 pb-5">
-                <div class="container-fluid px-3 px-lg-4">
+                <div class="topbar-right">
+
+                    <a asp-controller="Notifications" asp-action="Index"
+                       class="topbar-icon-button"
+                       aria-label="Notifications"
+                       title="Notifications">
+                        <i class="bi bi-bell"></i>
+                    </a>
+
+                    <div class="topbar-divider"></div>
+
+                    <div class="dropdown">
+
+                        <button type="button"
+                                class="user-menu-button dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+
+                            <span class="user-avatar">@userInitial</span>
+
+                            <span class="user-details d-none d-sm-flex">
+                                <strong>@currentUserName</strong>
+                                <small>Signed in</small>
+                            </span>
+
+                            <i class="bi bi-chevron-down user-menu-chevron"></i>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+
+                            <li>
+                                <div class="dropdown-user-heading">
+                                    <strong>@currentUserName</strong>
+                                    <span>Account</span>
+                                </div>
+                            </li>
+
+                            <li><hr class="dropdown-divider" /></li>
+
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="dropdown-item logout-item">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        Sign out
+                                    </button>
+                                </form>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- Page Content -->
+            <main class="orvanta-content">
+                <div class="content-container">
                     @RenderBody()
                 </div>
-            </div>
+            </main>
 
-            <footer class="app-footer bg-white border-top px-3 px-lg-4 py-2 small text-secondary d-flex justify-content-between">
+            <!-- Footer -->
+            <footer class="orvanta-footer">
                 <span>&copy; @DateTime.Now.Year Orvanta ERP</span>
                 <span>Precision in every operation.</span>
             </footer>
-        </main>
+
+        </div>
 
     </div>
 
+    <!-- Bootstrap JS -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/lib/adminlte/js/adminlte.min.js" asp-append-version="true"></script>
+
+    <!-- Sidebar behavior -->
+    <script>
+        (() => {
+            const sidebar = document.getElementById("orvantaSidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+            const openButton = document.getElementById("sidebarToggle");
+            const closeButton = document.getElementById("sidebarClose");
+
+            if (!sidebar || !overlay) {
+                return;
+            }
+
+            function openSidebar() {
+                sidebar.classList.add("is-open");
+                overlay.classList.add("is-visible");
+                document.body.classList.add("sidebar-open");
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove("is-open");
+                overlay.classList.remove("is-visible");
+                document.body.classList.remove("sidebar-open");
+            }
+
+            openButton?.addEventListener("click", openSidebar);
+            closeButton?.addEventListener("click", closeSidebar);
+            overlay.addEventListener("click", closeSidebar);
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closeSidebar();
+                }
+            });
+
+            window.addEventListener("resize", () => {
+                if (window.innerWidth >= 992) {
+                    closeSidebar();
+                }
+            });
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

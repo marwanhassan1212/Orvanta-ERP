@@ -1,146 +1,807 @@
-﻿@using Orvanta.Models.ViewModels.Products
-@model ProductDetailsViewModel
+﻿@model Orvanta.Models.ViewModels.Products.ProductDetailsViewModel
 
 @{
     ViewData["Title"] = "Product Details";
-    ViewData["Subtitle"] = "Inspect product specifications, pricing, and stock rules";
-    Layout = "_Layout";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-        <div class="d-flex align-items-center gap-2">
-            <h2 class="h5 fw-bold mb-0">@Model.Name</h2>
-            @if (Model.IsActive)
-            {
-                <span class="badge text-bg-success">Active</span>
-            }
-            else
-            {
-                <span class="badge text-bg-secondary">Inactive</span>
-            }
+<div class="product-details-page">
+
+    @* Page Header *@
+    <div class="product-details-header">
+        <div>
+            <h2>Product Details</h2>
+            <p>View complete information about this product.</p>
         </div>
-        <div class="text-secondary small">SKU: <strong class="text-dark">@Model.SKU</strong> &bull; Product #@Model.Id</div>
+
+        <div class="product-header-actions">
+
+            <a asp-controller="Product"
+               asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="product-edit-btn">
+                <i class="bi bi-pencil"></i>
+                Edit Product
+            </a>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               class="product-back-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to Products
+            </a>
+
+        </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <a asp-controller="Product" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-sm px-3">
-            ✎ Edit
-        </a>
+    @* Product Overview *@
+    <div class="product-overview-card">
 
-            @if (Model.IsActive)
-            {
-                <form asp-controller="Product"
-                      asp-action="Deactivate"
-                      asp-route-id="@Model.Id"
-                      method="post"
-                      class="d-inline">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">
-                        ⏻ Deactivate
-                    </button>
-                </form>
-            }
-            else
-            {
-                <form asp-controller="Product"
-                      asp-action="Activate"
-                      asp-route-id="@Model.Id"
-                      method="post"
-                      class="d-inline">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-outline-success btn-sm px-3">
-                        ✓ Activate
-                    </button>
-                </form>
-            }
+        <div class="product-overview-main">
 
-        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
-            Back to List
-        </a>
-    </div>
-</div>
-
-<!-- Pricing & Stock Summary Cards -->
-<div class="row g-3 mb-3">
-    <div class="col-12 col-sm-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">COST PRICE</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.CostPrice.ToString("N2")</div>
-                <small class="text-secondary">Per @Model.Unit</small>
+            <div class="product-overview-icon">
+                <i class="bi bi-box-seam"></i>
             </div>
-        </div>
-    </div>
 
-    <div class="col-12 col-sm-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">SELLING PRICE</span>
-                <div class="h4 fw-bold mb-0 mt-1" style="color: var(--orvanta-navy);">@Model.SellingPrice.ToString("N2")</div>
-                <small class="text-secondary">Per @Model.Unit</small>
-            </div>
-        </div>
-    </div>
+            <div class="product-overview-info">
+                <div class="product-overview-title">
+                    <h3>@Model.Name</h3>
 
-    <div class="col-12 col-sm-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-                <span class="orvanta-eyebrow">MINIMUM STOCK LEVEL</span>
-                <div class="h4 fw-bold mb-0 mt-1">@Model.MinimumStockLevel.ToString("0.##")</div>
-                <small class="text-secondary">Reorder alert threshold (@Model.Unit)</small>
-            </div>
-        </div>
-    </div>
-</div>
+                    @if (Model.IsActive)
+                    {
+                        <span class="product-status product-status-active">
+                            Active
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="product-status product-status-inactive">
+                            Inactive
+                        </span>
+                    }
+                </div>
 
-<!-- Product Information Card -->
-<div class="card shadow-sm">
-    <div class="card-header bg-transparent py-3">
-        <h3 class="h6 fw-bold mb-0">Product Information</h3>
-    </div>
-    <div class="card-body">
-        <dl class="row mb-0 g-3">
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Product ID</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">#@Model.Id</dd>
+                <p class="product-overview-sku">
+                    SKU: <strong>@Model.SKU</strong>
+                </p>
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">SKU</dt>
-            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.SKU</dd>
-
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Product Name</dt>
-            <dd class="col-sm-9 col-lg-10 fw-semibold mb-0">@Model.Name</dd>
-
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Category</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
-                <span class="badge text-bg-light border text-dark">
-                    @(string.IsNullOrWhiteSpace(Model.CategoryName) ? "—" : Model.CategoryName)
+                <span class="product-overview-category">
+                    <i class="bi bi-tag"></i>
+                    @Model.CategoryName
                 </span>
-            </dd>
+            </div>
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Unit</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">@Model.Unit</dd>
+        </div>
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Status</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
+        <div class="product-overview-id">
+            <span>PRODUCT ID</span>
+            <strong>#@Model.Id</strong>
+        </div>
+
+    </div>
+
+    @* Pricing Summary *@
+    <div class="product-details-section">
+
+        <div class="product-details-section-header">
+            <div>
+                <h5>Pricing Overview</h5>
+                <p>Current product pricing information in EGP.</p>
+            </div>
+        </div>
+
+        <div class="product-pricing-grid">
+
+            <div class="product-pricing-card">
+                <div class="product-pricing-icon cost-icon">
+                    <i class="bi bi-cart-dash"></i>
+                </div>
+
+                <div class="product-pricing-label">
+                    Cost Price
+                </div>
+
+                <div class="product-pricing-value">
+                    @Model.CostPrice.ToString("N2")
+                    <span>EGP</span>
+                </div>
+
+                <div class="product-pricing-caption">
+                    Purchase cost per unit
+                </div>
+            </div>
+
+            <div class="product-pricing-card">
+                <div class="product-pricing-icon selling-icon">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+
+                <div class="product-pricing-label">
+                    Selling Price
+                </div>
+
+                <div class="product-pricing-value">
+                    @Model.SellingPrice.ToString("N2")
+                    <span>EGP</span>
+                </div>
+
+                <div class="product-pricing-caption">
+                    Selling price per unit
+                </div>
+            </div>
+
+            <div class="product-pricing-card">
+                <div class="product-pricing-icon margin-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <div class="product-pricing-label">
+                    Price Difference
+                </div>
+
+                <div class="product-pricing-value">
+                    @((Model.SellingPrice - Model.CostPrice).ToString("N2"))
+                    <span>EGP</span>
+                </div>
+
+                <div class="product-pricing-caption">
+                    Selling price minus cost price
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @* Product Information *@
+    <div class="product-details-card">
+
+        <div class="product-details-card-header">
+            <div class="product-details-card-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+
+            <div>
+                <h5>Product Information</h5>
+                <p>General information and product identification.</p>
+            </div>
+        </div>
+
+        <div class="product-information-grid">
+
+            <div class="product-information-item">
+                <span>Product Name</span>
+                <strong>@Model.Name</strong>
+            </div>
+
+            <div class="product-information-item">
+                <span>SKU</span>
+                <strong>@Model.SKU</strong>
+            </div>
+
+            <div class="product-information-item">
+                <span>Category</span>
+                <strong>@Model.CategoryName</strong>
+            </div>
+
+            <div class="product-information-item">
+                <span>Unit</span>
+                <strong>@Model.Unit</strong>
+            </div>
+
+            <div class="product-information-item">
+                <span>Created At</span>
+                <strong>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</strong>
+            </div>
+
+            <div class="product-information-item">
+                <span>Product Status</span>
+
                 @if (Model.IsActive)
                 {
-                    <span class="badge text-bg-success">Active</span>
+                    <strong class="product-text-active">Active</strong>
                 }
                 else
                 {
-                    <span class="badge text-bg-secondary">Inactive</span>
+                    <strong class="product-text-inactive">Inactive</strong>
                 }
-            </dd>
+            </div>
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Created At</dt>
-            <dd class="col-sm-9 col-lg-10 mb-0">
-                @(Model.CreatedAt == default ? "—" : Model.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
-            </dd>
+        </div>
 
-            <dt class="col-sm-3 col-lg-2 text-secondary small fw-semibold">Description</dt>
-            <dd class="col-sm-9 col-lg-10 text-secondary mb-0">
-                @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
-            </dd>
-        </dl>
     </div>
+
+    @* Inventory Information *@
+    <div class="product-details-card">
+
+        <div class="product-details-card-header">
+            <div class="product-details-card-icon">
+                <i class="bi bi-clipboard-data"></i>
+            </div>
+
+            <div>
+                <h5>Inventory Information</h5>
+                <p>Stock control configuration for this product.</p>
+            </div>
+        </div>
+
+        <div class="product-information-grid">
+
+            <div class="product-information-item">
+                <span>Unit of Measurement</span>
+                <strong>@Model.Unit</strong>
+            </div>
+
+            <div class="product-information-item">
+                <span>Minimum Stock Level</span>
+                <strong>@Model.MinimumStockLevel.ToString("N2")</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    @* Description *@
+    <div class="product-details-card">
+
+        <div class="product-details-card-header">
+            <div class="product-details-card-icon">
+                <i class="bi bi-card-text"></i>
+            </div>
+
+            <div>
+                <h5>Product Description</h5>
+                <p>Additional details and notes about the product.</p>
+            </div>
+        </div>
+
+        <div class="product-description-content">
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p>@Model.Description.Trim()</p>
+            }
+            else
+            {
+                <span class="product-no-description">
+                    No description has been provided for this product.
+                </span>
+            }
+        </div>
+
+    </div>
+
+    @* Footer Actions *@
+    <div class="product-details-footer">
+
+        <a asp-controller="Product"
+           asp-action="Index"
+           class="product-footer-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Products
+        </a>
+
+        <a asp-controller="Product"
+           asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="product-footer-edit-btn">
+            <i class="bi bi-pencil"></i>
+            Edit Product
+        </a>
+
+    </div>
+
 </div>
+
+<style>
+    /* ================================
+           PAGE HEADER
+        ================================= */
+
+    .product-details-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .product-details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 23px;
+    }
+
+        .product-details-header h2 {
+            margin: 0 0 6px;
+            color: #26313D;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .product-details-header p {
+            margin: 0;
+            color: #7B8794;
+            font-size: 13px;
+        }
+
+    .product-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .product-edit-btn,
+    .product-back-btn {
+        min-height: 39px;
+        padding: 0 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .product-edit-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .product-edit-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .product-back-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .product-back-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    /* ================================
+           PRODUCT OVERVIEW
+        ================================= */
+
+    .product-overview-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+        margin-bottom: 22px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+    .product-overview-main {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        min-width: 0;
+    }
+
+    .product-overview-icon {
+        width: 62px;
+        height: 62px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        background: #F0F3F6;
+        color: #263B50;
+        font-size: 27px;
+    }
+
+    .product-overview-info {
+        min-width: 0;
+    }
+
+    .product-overview-title {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 7px;
+    }
+
+        .product-overview-title h3 {
+            margin: 0;
+            color: #26313D;
+            font-size: 20px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+    .product-overview-sku {
+        margin: 0 0 8px;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+        .product-overview-sku strong {
+            color: #52606D;
+            font-weight: 600;
+        }
+
+    .product-overview-category {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #52606D;
+        font-size: 11px;
+    }
+
+    .product-overview-id {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+        flex-shrink: 0;
+    }
+
+        .product-overview-id span {
+            color: #98A2AD;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+        }
+
+        .product-overview-id strong {
+            color: #263B50;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+    /* ================================
+           STATUS
+        ================================= */
+
+    .product-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .product-status-active {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .product-status-inactive {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    /* ================================
+           SECTION
+        ================================= */
+
+    .product-details-section {
+        margin-bottom: 22px;
+    }
+
+    .product-details-section-header {
+        margin-bottom: 13px;
+    }
+
+        .product-details-section-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .product-details-section-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 11px;
+        }
+
+    /* ================================
+           PRICING CARDS
+        ================================= */
+
+    .product-pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .product-pricing-card {
+        min-width: 0;
+        padding: 19px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+    .product-pricing-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+
+    .cost-icon {
+        background: #F0F3F6;
+        color: #52606D;
+    }
+
+    .selling-icon {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .margin-icon {
+        background: #F5F1EA;
+        color: #B18B55;
+    }
+
+    .product-pricing-label {
+        margin-bottom: 7px;
+        color: #7B8794;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .product-pricing-value {
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+        .product-pricing-value span {
+            color: #87929D;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+    .product-pricing-caption {
+        margin-top: 7px;
+        color: #98A2AD;
+        font-size: 10px;
+    }
+
+    /* ================================
+           DETAILS CARDS
+        ================================= */
+
+    .product-details-card {
+        padding: 21px;
+        margin-bottom: 17px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+    .product-details-card-header {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding-bottom: 17px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #EEF0F2;
+    }
+
+    .product-details-card-icon {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        background: #F0F3F6;
+        color: #263B50;
+        font-size: 15px;
+    }
+
+    .product-details-card-header h5 {
+        margin: 0 0 4px;
+        color: #26313D;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .product-details-card-header p {
+        margin: 0;
+        color: #87929D;
+        font-size: 10px;
+    }
+
+    /* ================================
+           INFORMATION GRID
+        ================================= */
+
+    .product-information-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 23px 20px;
+    }
+
+    .product-information-item {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+        .product-information-item span {
+            color: #87929D;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .product-information-item strong {
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .product-information-item .product-text-active {
+            color: #287A57;
+        }
+
+        .product-information-item .product-text-inactive {
+            color: #BD4545;
+        }
+
+    /* ================================
+           DESCRIPTION
+        ================================= */
+
+    .product-description-content {
+        padding: 15px;
+        border: 1px solid #EEF0F2;
+        border-radius: 5px;
+        background: #FAFBFC;
+    }
+
+        .product-description-content p {
+            margin: 0;
+            color: #52606D;
+            font-size: 12px;
+            line-height: 1.8;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+
+    .product-no-description {
+        color: #98A2AD;
+        font-size: 12px;
+        font-style: italic;
+    }
+
+    /* ================================
+           FOOTER ACTIONS
+        ================================= */
+
+    .product-details-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .product-footer-back-btn,
+    .product-footer-edit-btn {
+        min-height: 40px;
+        padding: 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .product-footer-back-btn {
+        border: 1px solid #E5E9EE;
+        background: #FFFFFF;
+        color: #52606D;
+    }
+
+        .product-footer-back-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .product-footer-edit-btn {
+        border: 1px solid #263B50;
+        background: #263B50;
+        color: #FFFFFF;
+    }
+
+        .product-footer-edit-btn:hover {
+            border-color: #182433;
+            background: #182433;
+            color: #FFFFFF;
+        }
+
+    /* ================================
+           RESPONSIVE
+        ================================= */
+
+    @@media (max-width: 992px) {
+        .product-information-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .product-details-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .product-header-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .product-pricing-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .product-overview-card {
+            align-items: flex-start;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .product-overview-card {
+            flex-direction: column;
+            padding: 18px;
+        }
+
+        .product-overview-id {
+            align-items: flex-start;
+            padding-top: 12px;
+            border-top: 1px solid #EEF0F2;
+            width: 100%;
+        }
+
+        .product-information-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .product-details-card {
+            padding: 16px;
+        }
+
+        .product-details-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .product-footer-back-btn,
+        .product-footer-edit-btn {
+            width: 100%;
+        }
+    }
+</style>
