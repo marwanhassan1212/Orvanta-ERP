@@ -227,7 +227,7 @@ namespace Orvanta.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.AuditLog", b =>
+            modelBuilder.Entity("Orvanta.Models.AuditLog", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -276,7 +276,7 @@ namespace Orvanta.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Category", b =>
+            modelBuilder.Entity("Orvanta.Models.Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -309,7 +309,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Customer", b =>
+            modelBuilder.Entity("Orvanta.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -357,7 +357,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Customers", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.CustomerCollection", b =>
+            modelBuilder.Entity("Orvanta.Models.CustomerCollection", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -414,7 +414,7 @@ namespace Orvanta.Migrations
                     b.ToTable("CustomerCollections", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.CustomerPaymentAllocation", b =>
+            modelBuilder.Entity("Orvanta.Models.CustomerPaymentAllocation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -445,7 +445,7 @@ namespace Orvanta.Migrations
                     b.ToTable("CustomerPaymentAllocations", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Delivery", b =>
+            modelBuilder.Entity("Orvanta.Models.Delivery", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -506,7 +506,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Deliveries", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.DeliveryItem", b =>
+            modelBuilder.Entity("Orvanta.Models.DeliveryItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -539,7 +539,7 @@ namespace Orvanta.Migrations
                     b.ToTable("DeliveryItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Driver", b =>
+            modelBuilder.Entity("Orvanta.Models.Driver", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -570,7 +570,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Drivers", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Expense", b =>
+            modelBuilder.Entity("Orvanta.Models.Expense", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -636,7 +636,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Expenses", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.GoodsReceipt", b =>
+            modelBuilder.Entity("Orvanta.Models.GoodsReceipt", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -685,7 +685,7 @@ namespace Orvanta.Migrations
                     b.ToTable("GoodsReceipts", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.GoodsReceiptItem", b =>
+            modelBuilder.Entity("Orvanta.Models.GoodsReceiptItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -721,7 +721,7 @@ namespace Orvanta.Migrations
                     b.ToTable("GoodsReceiptItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryAdjustment", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -781,7 +781,43 @@ namespace Orvanta.Migrations
                     b.ToTable("InventoryAdjustments", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryAdjustmentItem", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustmentApprovalHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("InventoryAdjustmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PerformedByUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PerformedByUserId");
+
+                    b.HasIndex("InventoryAdjustmentId", "PerformedAt");
+
+                    b.ToTable("InventoryAdjustmentApprovalHistories", (string)null);
+                });
+
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustmentItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -821,7 +857,7 @@ namespace Orvanta.Migrations
                     b.ToTable("InventoryAdjustmentItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryStock", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryStock", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -862,7 +898,7 @@ namespace Orvanta.Migrations
                     b.ToTable("InventoryStocks", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryTransaction", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryTransaction", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -924,7 +960,7 @@ namespace Orvanta.Migrations
                     b.ToTable("InventoryTransactions", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InvoiceApprovalHistory", b =>
+            modelBuilder.Entity("Orvanta.Models.InvoiceApprovalHistory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -967,7 +1003,7 @@ namespace Orvanta.Migrations
                     b.ToTable("InvoiceApprovalHistories", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Notification", b =>
+            modelBuilder.Entity("Orvanta.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1023,7 +1059,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Product", b =>
+            modelBuilder.Entity("Orvanta.Models.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1085,7 +1121,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Products", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseInvoice", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseInvoice", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1164,7 +1200,7 @@ namespace Orvanta.Migrations
                     b.ToTable("PurchaseInvoices", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseInvoiceItem", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseInvoiceItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1212,7 +1248,7 @@ namespace Orvanta.Migrations
                     b.ToTable("PurchaseInvoiceItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseOrder", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseOrder", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1266,7 +1302,7 @@ namespace Orvanta.Migrations
                     b.ToTable("PurchaseOrders", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseOrderItem", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseOrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1305,7 +1341,7 @@ namespace Orvanta.Migrations
                     b.ToTable("PurchaseOrderItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesInvoice", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesInvoice", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1385,7 +1421,7 @@ namespace Orvanta.Migrations
                     b.ToTable("SalesInvoices", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesInvoiceItem", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesInvoiceItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1433,7 +1469,7 @@ namespace Orvanta.Migrations
                     b.ToTable("SalesInvoiceItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesOrder", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesOrder", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1511,7 +1547,7 @@ namespace Orvanta.Migrations
                     b.ToTable("SalesOrders", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesOrderItem", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesOrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1550,7 +1586,7 @@ namespace Orvanta.Migrations
                     b.ToTable("SalesOrderItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.StockTransfer", b =>
+            modelBuilder.Entity("Orvanta.Models.StockTransfer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1614,7 +1650,7 @@ namespace Orvanta.Migrations
                     b.ToTable("StockTransfers", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.StockTransferItem", b =>
+            modelBuilder.Entity("Orvanta.Models.StockTransferItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1642,7 +1678,7 @@ namespace Orvanta.Migrations
                     b.ToTable("StockTransferItems", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Supplier", b =>
+            modelBuilder.Entity("Orvanta.Models.Supplier", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1690,7 +1726,7 @@ namespace Orvanta.Migrations
                     b.ToTable("Suppliers", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SupplierPayment", b =>
+            modelBuilder.Entity("Orvanta.Models.SupplierPayment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1752,7 +1788,7 @@ namespace Orvanta.Migrations
                     b.ToTable("SupplierPayments", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SupplierPaymentAllocation", b =>
+            modelBuilder.Entity("Orvanta.Models.SupplierPaymentAllocation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1783,7 +1819,7 @@ namespace Orvanta.Migrations
                     b.ToTable("SupplierPaymentAllocations", (string)null);
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Warehouse", b =>
+            modelBuilder.Entity("Orvanta.Models.Warehouse", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1874,7 +1910,7 @@ namespace Orvanta.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.AuditLog", b =>
+            modelBuilder.Entity("Orvanta.Models.AuditLog", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "User")
                         .WithMany("AuditLogs")
@@ -1885,7 +1921,7 @@ namespace Orvanta.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.CustomerCollection", b =>
+            modelBuilder.Entity("Orvanta.Models.CustomerCollection", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "CreatedByUser")
                         .WithMany("CustomerCollections")
@@ -1893,7 +1929,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Customer", "Customer")
+                    b.HasOne("Orvanta.Models.Customer", "Customer")
                         .WithMany("CustomerCollections")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1904,15 +1940,15 @@ namespace Orvanta.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.CustomerPaymentAllocation", b =>
+            modelBuilder.Entity("Orvanta.Models.CustomerPaymentAllocation", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.CustomerCollection", "CustomerCollection")
+                    b.HasOne("Orvanta.Models.CustomerCollection", "CustomerCollection")
                         .WithMany("PaymentAllocations")
                         .HasForeignKey("CustomerCollectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesInvoice", "SalesInvoice")
+                    b.HasOne("Orvanta.Models.SalesInvoice", "SalesInvoice")
                         .WithMany("PaymentAllocations")
                         .HasForeignKey("SalesInvoiceId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1923,7 +1959,7 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesInvoice");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Delivery", b =>
+            modelBuilder.Entity("Orvanta.Models.Delivery", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "DeliveredByUser")
                         .WithMany("Deliveries")
@@ -1931,19 +1967,19 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Driver", "Driver")
+                    b.HasOne("Orvanta.Models.Driver", "Driver")
                         .WithMany("Deliveries")
                         .HasForeignKey("DriverId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesOrder", "SalesOrder")
+                    b.HasOne("Orvanta.Models.SalesOrder", "SalesOrder")
                         .WithMany("Deliveries")
                         .HasForeignKey("SalesOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "Warehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "Warehouse")
                         .WithMany("Deliveries")
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1958,21 +1994,21 @@ namespace Orvanta.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.DeliveryItem", b =>
+            modelBuilder.Entity("Orvanta.Models.DeliveryItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Delivery", "Delivery")
+                    b.HasOne("Orvanta.Models.Delivery", "Delivery")
                         .WithMany("Items")
                         .HasForeignKey("DeliveryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("DeliveryItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesOrderItem", "SalesOrderItem")
+                    b.HasOne("Orvanta.Models.SalesOrderItem", "SalesOrderItem")
                         .WithMany("DeliveryItems")
                         .HasForeignKey("SalesOrderItemId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1985,18 +2021,18 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesOrderItem");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Driver", b =>
+            modelBuilder.Entity("Orvanta.Models.Driver", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "User")
                         .WithOne()
-                        .HasForeignKey("Orvanta.Models.Entities.Driver", "UserId")
+                        .HasForeignKey("Orvanta.Models.Driver", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Expense", b =>
+            modelBuilder.Entity("Orvanta.Models.Expense", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "ApprovedByUser")
                         .WithMany("ExpenseApprovals")
@@ -2014,9 +2050,9 @@ namespace Orvanta.Migrations
                     b.Navigation("CreatedByUser");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.GoodsReceipt", b =>
+            modelBuilder.Entity("Orvanta.Models.GoodsReceipt", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.PurchaseOrder", "PurchaseOrder")
+                    b.HasOne("Orvanta.Models.PurchaseOrder", "PurchaseOrder")
                         .WithMany("GoodsReceipts")
                         .HasForeignKey("PurchaseOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2028,7 +2064,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "Warehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "Warehouse")
                         .WithMany("GoodsReceipts")
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2041,21 +2077,21 @@ namespace Orvanta.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.GoodsReceiptItem", b =>
+            modelBuilder.Entity("Orvanta.Models.GoodsReceiptItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.GoodsReceipt", "GoodsReceipt")
+                    b.HasOne("Orvanta.Models.GoodsReceipt", "GoodsReceipt")
                         .WithMany("Items")
                         .HasForeignKey("GoodsReceiptId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("GoodsReceiptItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.PurchaseOrderItem", "PurchaseOrderItem")
+                    b.HasOne("Orvanta.Models.PurchaseOrderItem", "PurchaseOrderItem")
                         .WithMany("GoodsReceiptItems")
                         .HasForeignKey("PurchaseOrderItemId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2068,7 +2104,7 @@ namespace Orvanta.Migrations
                     b.Navigation("PurchaseOrderItem");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryAdjustment", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustment", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "ApprovedByUser")
                         .WithMany("ApprovedInventoryAdjustments")
@@ -2081,7 +2117,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "Warehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "Warehouse")
                         .WithMany("InventoryAdjustments")
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2094,15 +2130,34 @@ namespace Orvanta.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryAdjustmentItem", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustmentApprovalHistory", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.InventoryAdjustment", "InventoryAdjustment")
+                    b.HasOne("Orvanta.Models.InventoryAdjustment", "InventoryAdjustment")
+                        .WithMany("ApprovalHistories")
+                        .HasForeignKey("InventoryAdjustmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Orvanta.Models.ApplicationUser", "PerformedByUser")
+                        .WithMany()
+                        .HasForeignKey("PerformedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("InventoryAdjustment");
+
+                    b.Navigation("PerformedByUser");
+                });
+
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustmentItem", b =>
+                {
+                    b.HasOne("Orvanta.Models.InventoryAdjustment", "InventoryAdjustment")
                         .WithMany("Items")
                         .HasForeignKey("InventoryAdjustmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("InventoryAdjustmentItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2113,15 +2168,15 @@ namespace Orvanta.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryStock", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryStock", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("InventoryStocks")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "Warehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "Warehouse")
                         .WithMany("InventoryStocks")
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2132,7 +2187,7 @@ namespace Orvanta.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryTransaction", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryTransaction", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "CreatedByUser")
                         .WithMany("InventoryTransactions")
@@ -2140,13 +2195,13 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("InventoryTransactions")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "Warehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "Warehouse")
                         .WithMany("InventoryTransactions")
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2159,7 +2214,7 @@ namespace Orvanta.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InvoiceApprovalHistory", b =>
+            modelBuilder.Entity("Orvanta.Models.InvoiceApprovalHistory", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "PerformedByUser")
                         .WithMany("InvoiceApprovalHistories")
@@ -2170,7 +2225,7 @@ namespace Orvanta.Migrations
                     b.Navigation("PerformedByUser");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Notification", b =>
+            modelBuilder.Entity("Orvanta.Models.Notification", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "RecipientUser")
                         .WithMany("SentNotifications")
@@ -2181,9 +2236,9 @@ namespace Orvanta.Migrations
                     b.Navigation("RecipientUser");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Product", b =>
+            modelBuilder.Entity("Orvanta.Models.Product", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Category", "Category")
+                    b.HasOne("Orvanta.Models.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2192,7 +2247,7 @@ namespace Orvanta.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseInvoice", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseInvoice", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "ApprovedByUser")
                         .WithMany("ApprovedPurchaseInvoices")
@@ -2205,7 +2260,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Supplier", "Supplier")
+                    b.HasOne("Orvanta.Models.Supplier", "Supplier")
                         .WithMany("PurchaseInvoices")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2218,21 +2273,21 @@ namespace Orvanta.Migrations
                     b.Navigation("Supplier");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseInvoiceItem", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseInvoiceItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.GoodsReceiptItem", "GoodsReceiptItem")
+                    b.HasOne("Orvanta.Models.GoodsReceiptItem", "GoodsReceiptItem")
                         .WithMany("PurchaseInvoiceItems")
                         .HasForeignKey("GoodsReceiptItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("PurchaseInvoiceItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.PurchaseInvoice", "PurchaseInvoice")
+                    b.HasOne("Orvanta.Models.PurchaseInvoice", "PurchaseInvoice")
                         .WithMany("Items")
                         .HasForeignKey("PurchaseInvoiceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2245,7 +2300,7 @@ namespace Orvanta.Migrations
                     b.Navigation("PurchaseInvoice");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseOrder", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseOrder", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "CreatedByUser")
                         .WithMany("PurchaseOrders")
@@ -2253,7 +2308,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Supplier", "Supplier")
+                    b.HasOne("Orvanta.Models.Supplier", "Supplier")
                         .WithMany("PurchaseOrders")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2264,15 +2319,15 @@ namespace Orvanta.Migrations
                     b.Navigation("Supplier");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseOrderItem", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseOrderItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("PurchaseOrderItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.PurchaseOrder", "PurchaseOrder")
+                    b.HasOne("Orvanta.Models.PurchaseOrder", "PurchaseOrder")
                         .WithMany("Items")
                         .HasForeignKey("PurchaseOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2283,7 +2338,7 @@ namespace Orvanta.Migrations
                     b.Navigation("PurchaseOrder");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesInvoice", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesInvoice", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "ApprovedByUser")
                         .WithMany("ApprovedSalesInvoices")
@@ -2296,15 +2351,15 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Customer", "Customer")
+                    b.HasOne("Orvanta.Models.Customer", "Customer")
                         .WithMany("SalesInvoices")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesOrder", "SalesOrder")
+                    b.HasOne("Orvanta.Models.SalesOrder", "SalesOrder")
                         .WithOne("SalesInvoice")
-                        .HasForeignKey("Orvanta.Models.Entities.SalesInvoice", "SalesOrderId")
+                        .HasForeignKey("Orvanta.Models.SalesInvoice", "SalesOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -2317,21 +2372,21 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesOrder");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesInvoiceItem", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesInvoiceItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("SalesInvoiceItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesInvoice", "SalesInvoice")
+                    b.HasOne("Orvanta.Models.SalesInvoice", "SalesInvoice")
                         .WithMany("Items")
                         .HasForeignKey("SalesInvoiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesOrderItem", "SalesOrderItem")
+                    b.HasOne("Orvanta.Models.SalesOrderItem", "SalesOrderItem")
                         .WithMany("SalesInvoiceItems")
                         .HasForeignKey("SalesOrderItemId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2344,7 +2399,7 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesOrderItem");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesOrder", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesOrder", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "ApprovedByUser")
                         .WithMany("ApprovedSalesOrders")
@@ -2357,7 +2412,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Customer", "Customer")
+                    b.HasOne("Orvanta.Models.Customer", "Customer")
                         .WithMany("SalesOrders")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2370,15 +2425,15 @@ namespace Orvanta.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesOrderItem", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesOrderItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("SalesOrderItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SalesOrder", "SalesOrder")
+                    b.HasOne("Orvanta.Models.SalesOrder", "SalesOrder")
                         .WithMany("Items")
                         .HasForeignKey("SalesOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2389,7 +2444,7 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesOrder");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.StockTransfer", b =>
+            modelBuilder.Entity("Orvanta.Models.StockTransfer", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", "ApprovedByUser")
                         .WithMany("ApprovedStockTransfers")
@@ -2402,13 +2457,13 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "DestinationWarehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "DestinationWarehouse")
                         .WithMany("DestinationTransfers")
                         .HasForeignKey("DestinationWarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Warehouse", "SourceWarehouse")
+                    b.HasOne("Orvanta.Models.Warehouse", "SourceWarehouse")
                         .WithMany("SourceTransfers")
                         .HasForeignKey("SourceWarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2423,15 +2478,15 @@ namespace Orvanta.Migrations
                     b.Navigation("SourceWarehouse");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.StockTransferItem", b =>
+            modelBuilder.Entity("Orvanta.Models.StockTransferItem", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.Product", "Product")
+                    b.HasOne("Orvanta.Models.Product", "Product")
                         .WithMany("StockTransferItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.StockTransfer", "StockTransfer")
+                    b.HasOne("Orvanta.Models.StockTransfer", "StockTransfer")
                         .WithMany("Items")
                         .HasForeignKey("StockTransferId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2442,7 +2497,7 @@ namespace Orvanta.Migrations
                     b.Navigation("StockTransfer");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SupplierPayment", b =>
+            modelBuilder.Entity("Orvanta.Models.SupplierPayment", b =>
                 {
                     b.HasOne("Orvanta.Models.ApplicationUser", null)
                         .WithMany("SupplierPayments")
@@ -2454,7 +2509,7 @@ namespace Orvanta.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.Supplier", "Supplier")
+                    b.HasOne("Orvanta.Models.Supplier", "Supplier")
                         .WithMany("SupplierPayments")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -2465,15 +2520,15 @@ namespace Orvanta.Migrations
                     b.Navigation("Supplier");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SupplierPaymentAllocation", b =>
+            modelBuilder.Entity("Orvanta.Models.SupplierPaymentAllocation", b =>
                 {
-                    b.HasOne("Orvanta.Models.Entities.PurchaseInvoice", "PurchaseInvoice")
+                    b.HasOne("Orvanta.Models.PurchaseInvoice", "PurchaseInvoice")
                         .WithMany("PaymentAllocations")
                         .HasForeignKey("PurchaseInvoiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Orvanta.Models.Entities.SupplierPayment", "SupplierPayment")
+                    b.HasOne("Orvanta.Models.SupplierPayment", "SupplierPayment")
                         .WithMany("PaymentAllocations")
                         .HasForeignKey("SupplierPaymentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2529,12 +2584,12 @@ namespace Orvanta.Migrations
                     b.Navigation("SupplierPayments");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Category", b =>
+            modelBuilder.Entity("Orvanta.Models.Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Customer", b =>
+            modelBuilder.Entity("Orvanta.Models.Customer", b =>
                 {
                     b.Navigation("CustomerCollections");
 
@@ -2543,37 +2598,39 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesOrders");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.CustomerCollection", b =>
+            modelBuilder.Entity("Orvanta.Models.CustomerCollection", b =>
                 {
                     b.Navigation("PaymentAllocations");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Delivery", b =>
+            modelBuilder.Entity("Orvanta.Models.Delivery", b =>
                 {
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Driver", b =>
+            modelBuilder.Entity("Orvanta.Models.Driver", b =>
                 {
                     b.Navigation("Deliveries");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.GoodsReceipt", b =>
+            modelBuilder.Entity("Orvanta.Models.GoodsReceipt", b =>
                 {
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.GoodsReceiptItem", b =>
+            modelBuilder.Entity("Orvanta.Models.GoodsReceiptItem", b =>
                 {
                     b.Navigation("PurchaseInvoiceItems");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.InventoryAdjustment", b =>
+            modelBuilder.Entity("Orvanta.Models.InventoryAdjustment", b =>
                 {
+                    b.Navigation("ApprovalHistories");
+
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Product", b =>
+            modelBuilder.Entity("Orvanta.Models.Product", b =>
                 {
                     b.Navigation("DeliveryItems");
 
@@ -2596,33 +2653,33 @@ namespace Orvanta.Migrations
                     b.Navigation("StockTransferItems");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseInvoice", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseInvoice", b =>
                 {
                     b.Navigation("Items");
 
                     b.Navigation("PaymentAllocations");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseOrder", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseOrder", b =>
                 {
                     b.Navigation("GoodsReceipts");
 
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.PurchaseOrderItem", b =>
+            modelBuilder.Entity("Orvanta.Models.PurchaseOrderItem", b =>
                 {
                     b.Navigation("GoodsReceiptItems");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesInvoice", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesInvoice", b =>
                 {
                     b.Navigation("Items");
 
                     b.Navigation("PaymentAllocations");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesOrder", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesOrder", b =>
                 {
                     b.Navigation("Deliveries");
 
@@ -2631,19 +2688,19 @@ namespace Orvanta.Migrations
                     b.Navigation("SalesInvoice");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SalesOrderItem", b =>
+            modelBuilder.Entity("Orvanta.Models.SalesOrderItem", b =>
                 {
                     b.Navigation("DeliveryItems");
 
                     b.Navigation("SalesInvoiceItems");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.StockTransfer", b =>
+            modelBuilder.Entity("Orvanta.Models.StockTransfer", b =>
                 {
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Supplier", b =>
+            modelBuilder.Entity("Orvanta.Models.Supplier", b =>
                 {
                     b.Navigation("PurchaseInvoices");
 
@@ -2652,12 +2709,12 @@ namespace Orvanta.Migrations
                     b.Navigation("SupplierPayments");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.SupplierPayment", b =>
+            modelBuilder.Entity("Orvanta.Models.SupplierPayment", b =>
                 {
                     b.Navigation("PaymentAllocations");
                 });
 
-            modelBuilder.Entity("Orvanta.Models.Entities.Warehouse", b =>
+            modelBuilder.Entity("Orvanta.Models.Warehouse", b =>
                 {
                     b.Navigation("Deliveries");
 

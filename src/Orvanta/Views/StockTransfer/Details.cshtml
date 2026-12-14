@@ -1,0 +1,677 @@
+﻿@model Orvanta.ViewModels.Inventory.StockTransferDetailsViewModel
+
+@using Orvanta.Models.Enums
+
+@{
+    ViewData["Title"] = "Transfer Details";
+
+    var canManage = User.IsInRole("Admin") || User.IsInRole("Manager");
+    var canOperate = canManage || User.IsInRole("WarehouseEmployee");
+
+    var statusClass = Model.Status switch
+    {
+        StockTransferStatus.Draft => "products-status-draft",
+        StockTransferStatus.Pending => "products-status-pending",
+        StockTransferStatus.Approved => "products-status-approved",
+        StockTransferStatus.InTransit => "products-status-transit",
+        StockTransferStatus.Completed => "products-status-completed",
+        StockTransferStatus.Cancelled => "products-status-cancelled",
+        _ => ""
+    };
+
+    var statusText = Model.Status switch
+    {
+        StockTransferStatus.InTransit => "In Transit",
+        _ => Model.Status.ToString()
+    };
+
+    var totalQuantity = Model.Items.Sum(x => x.Quantity);
+}
+
+<div class="products-page">
+
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Transfer Details</h2>
+            <p class="products-page-subtitle">
+                View stock transfer information, products and transfer progress.
+            </p>
+        </div>
+
+        <div class="products-header-actions">
+            <a asp-action="Index" class="products-secondary-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to Transfers
+            </a>
+        </div>
+    </div>
+
+    <!-- Transfer Information -->
+    <div class="products-filter-card">
+
+        <div class="products-section-heading">
+            <div>
+                <h5>Transfer Information</h5>
+                <p>General information about this stock transfer.</p>
+            </div>
+
+            <span class="products-status @statusClass">
+                @statusText
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="details-item">
+                <span class="details-label">Transfer Number</span>
+                <span class="details-value">@Model.TransferNumber</span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Transfer Date</span>
+                <span class="details-value">
+                    @Model.TransferDate.ToString("dd MMM yyyy")
+                </span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Source Warehouse</span>
+                <span class="details-value">@Model.SourceWarehouseName</span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Destination Warehouse</span>
+                <span class="details-value">@Model.DestinationWarehouseName</span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Created By</span>
+                <span class="details-value">@Model.CreatedByName</span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Created At</span>
+                <span class="details-value">
+                    @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                </span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Approved By</span>
+                <span class="details-value">
+                    @(string.IsNullOrWhiteSpace(Model.ApprovedByName)
+                        ? "Not approved yet"
+                        : Model.ApprovedByName)
+                </span>
+            </div>
+
+            <div class="details-item">
+                <span class="details-label">Approved At</span>
+                <span class="details-value">
+                    @(Model.ApprovedAt.HasValue
+                        ? Model.ApprovedAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                        : "—")
+                </span>
+            </div>
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <div class="details-notes">
+                <span class="details-label">Notes</span>
+                <p>@Model.Notes</p>
+            </div>
+        }
+    </div>
+
+    <!-- Transfer Items -->
+    <div class="products-table-card">
+
+        <div class="products-table-header">
+            <div>
+                <h5>Transfer Items</h5>
+                <p>Products and quantities included in this transfer.</p>
+            </div>
+
+            <span class="products-total-count">
+                Total Items: @Model.Items.Count()
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">#</th>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th class="text-end">Quantity</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        var index = 1;
+
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@index</td>
+
+                                <td>
+                                    <span class="products-name">
+                                        @item.ProductName
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="products-date-time">
+                                        @item.SKU
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <strong>@item.Quantity.ToString("N3")</strong>
+                                </td>
+                            </tr>
+
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4">
+                                <div class="products-empty-state">
+                                    <i class="bi bi-box-seam"></i>
+                                    <h6>No Items Found</h6>
+                                    <p>This transfer does not contain any products.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+                @if (Model.Items.Any())
+                {
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end">
+                                <strong>Total Quantity</strong>
+                            </td>
+                            <td class="text-end">
+                                <strong>@totalQuantity.ToString("N3")</strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+
+    <!-- Transfer Actions -->
+    <div class="products-filter-card">
+
+        <div class="products-section-heading">
+            <div>
+                <h5>Transfer Actions</h5>
+                <p>Available operations based on the current transfer status.</p>
+            </div>
+        </div>
+
+        <div class="transfer-actions">
+
+            @if (Model.Status == StockTransferStatus.Draft && canOperate)
+            {
+                <form asp-action="Submit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="products-primary-btn">
+                        <i class="bi bi-send"></i>
+                        Submit for Approval
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == StockTransferStatus.Pending && canManage)
+            {
+                <form asp-action="Approve" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="products-primary-btn"
+                            onclick="return confirm('Are you sure you want to approve this transfer?');">
+                        <i class="bi bi-check-circle"></i>
+                        Approve Transfer
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == StockTransferStatus.Approved && canOperate)
+            {
+                <form asp-action="StartTransfer" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="products-primary-btn"
+                            onclick="return confirm('Start this transfer? Source warehouse stock will be deducted.');">
+                        <i class="bi bi-truck"></i>
+                        Start Transfer
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == StockTransferStatus.InTransit && canOperate)
+            {
+                <form asp-action="CompleteTransfer" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="products-primary-btn"
+                            onclick="return confirm('Complete this transfer? Destination warehouse stock will be increased.');">
+                        <i class="bi bi-check2-all"></i>
+                        Complete Transfer
+                    </button>
+                </form>
+            }
+
+            @if ((Model.Status == StockTransferStatus.Draft ||
+                  Model.Status == StockTransferStatus.Pending ||
+                  Model.Status == StockTransferStatus.Approved) && canManage)
+            {
+                <form asp-action="Cancel" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit"
+                            class="products-danger-btn"
+                            onclick="return confirm('Are you sure you want to cancel this transfer?');">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel Transfer
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == StockTransferStatus.Completed ||
+                 Model.Status == StockTransferStatus.Cancelled)
+            {
+                <div class="transfer-final-state">
+                    <i class="bi bi-info-circle"></i>
+                    This transfer is @statusText.ToLower() and no further actions are available.
+                </div>
+            }
+
+            @if (Model.Status != StockTransferStatus.Completed &&
+                 Model.Status != StockTransferStatus.Cancelled &&
+                 !(Model.Status == StockTransferStatus.Draft && canOperate) &&
+                 !(Model.Status == StockTransferStatus.Pending && canManage) &&
+                 !(Model.Status == StockTransferStatus.Approved && canOperate) &&
+                 !(Model.Status == StockTransferStatus.InTransit && canOperate) &&
+                 !(canManage &&
+                   (Model.Status == StockTransferStatus.Draft ||
+                    Model.Status == StockTransferStatus.Pending ||
+                    Model.Status == StockTransferStatus.Approved)))
+            {
+                <div class="transfer-final-state">
+                    <i class="bi bi-lock"></i>
+                    No actions are currently available for your role.
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        gap: 15px;
+    }
+
+    .products-page-title {
+        font-size: 23px;
+        font-weight: 700;
+        color: #26313D;
+        margin-bottom: 5px;
+    }
+
+    .products-page-subtitle {
+        font-size: 13px;
+        color: #7B8794;
+        margin: 0;
+    }
+
+    .products-header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .products-primary-btn,
+    .products-secondary-btn,
+    .products-danger-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        color: #fff;
+        border-color: #263B50;
+    }
+
+        .products-primary-btn:hover {
+            background: #182433;
+            color: #fff;
+        }
+
+    .products-secondary-btn {
+        background: #fff;
+        color: #526171;
+        border-color: #E5E9EE;
+    }
+
+        .products-secondary-btn:hover {
+            background: #F5F7F9;
+            color: #26313D;
+        }
+
+    .products-danger-btn {
+        background: #fff;
+        color: #B54747;
+        border-color: #E8CACA;
+    }
+
+        .products-danger-btn:hover {
+            background: #FFF5F5;
+            color: #963838;
+        }
+
+    .products-filter-card,
+    .products-table-card {
+        background: #fff;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .products-filter-card {
+        padding: 19px;
+    }
+
+    .products-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+        .products-section-heading h5,
+        .products-table-header h5 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #26313D;
+            margin: 0 0 4px;
+        }
+
+        .products-section-heading p,
+        .products-table-header p {
+            font-size: 12px;
+            color: #87919D;
+            margin: 0;
+        }
+
+    .products-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .products-status-draft {
+        background: #F0F2F4;
+        color: #65717D;
+    }
+
+    .products-status-pending {
+        background: #FFF4DF;
+        color: #A66B13;
+    }
+
+    .products-status-approved {
+        background: #E8F3FF;
+        color: #28649A;
+    }
+
+    .products-status-transit {
+        background: #F0EAFE;
+        color: #7050A8;
+    }
+
+    .products-status-completed {
+        background: #E7F5ED;
+        color: #31845A;
+    }
+
+    .products-status-cancelled {
+        background: #FCEBEC;
+        color: #B54747;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px 20px;
+    }
+
+    .details-item {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .details-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #87919D;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+    .details-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: #344252;
+        overflow-wrap: anywhere;
+    }
+
+    .details-notes {
+        border-top: 1px solid #E5E9EE;
+        margin-top: 22px;
+        padding-top: 17px;
+    }
+
+        .details-notes p {
+            font-size: 13px;
+            color: #526171;
+            margin: 8px 0 0;
+            white-space: pre-wrap;
+        }
+
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 19px;
+        border-bottom: 1px solid #E5E9EE;
+        gap: 12px;
+    }
+
+    .products-total-count {
+        font-size: 12px;
+        color: #7B8794;
+        font-weight: 600;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .products-table thead th {
+            background: #F8F9FA;
+            color: #7B8794;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            padding: 13px 17px;
+            border-bottom: 1px solid #E5E9EE;
+            white-space: nowrap;
+        }
+
+        .products-table tbody td,
+        .products-table tfoot td {
+            padding: 14px 17px;
+            border-bottom: 1px solid #F0F2F4;
+            font-size: 13px;
+            color: #526171;
+            vertical-align: middle;
+        }
+
+        .products-table tfoot td {
+            background: #F8F9FA;
+            border-top: 1px solid #E5E9EE;
+            border-bottom: none;
+        }
+
+    .products-name {
+        font-weight: 600;
+        color: #344252;
+    }
+
+    .products-date-time {
+        font-size: 12px;
+        color: #87919D;
+    }
+
+    .products-empty-state {
+        text-align: center;
+        padding: 35px 15px;
+    }
+
+        .products-empty-state i {
+            font-size: 27px;
+            color: #AAB3BD;
+        }
+
+        .products-empty-state h6 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #526171;
+            margin: 10px 0 5px;
+        }
+
+        .products-empty-state p {
+            font-size: 12px;
+            color: #87919D;
+            margin: 0;
+        }
+
+    .transfer-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .transfer-actions form {
+            margin: 0;
+        }
+
+    .transfer-final-state {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 1200px) {
+        .details-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-header-actions {
+            width: 100%;
+        }
+
+            .products-header-actions a {
+                width: 100%;
+            }
+
+        .products-filter-card {
+            padding: 15px;
+        }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .products-page-title {
+            font-size: 20px;
+        }
+
+        .transfer-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+            .transfer-actions form,
+            .transfer-actions button {
+                width: 100%;
+            }
+    }
+</style>

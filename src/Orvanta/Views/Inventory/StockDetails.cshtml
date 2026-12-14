@@ -1,0 +1,197 @@
+﻿@model Orvanta.ViewModels.Inventory.InventoryStockDetailsViewModel
+
+@{
+    ViewData["Title"] = "Stock Details";
+}
+
+<style>
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .detail-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #7b8493;
+    }
+
+    .detail-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #273142;
+    }
+
+    .stock-summary-card {
+        height: 100%;
+        padding: 22px;
+        border: 1px solid #e8ebef;
+        border-radius: 10px;
+        background: #fafbfc;
+    }
+
+    .stock-summary-label {
+        display: block;
+        color: #7b8493;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .stock-summary-value {
+        margin: 14px 0 6px;
+        color: #273142;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .stock-summary-description {
+        color: #8a93a1;
+        font-size: 0.8rem;
+    }
+
+    .stock-available-card {
+        background: #f5f8f6;
+        border-color: #dce9df;
+    }
+</style>
+
+<div class="products-page">
+
+    @* Page Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Stock Details</h2>
+            <p class="products-page-subtitle">
+                View product stock levels, reserved quantities and warehouse availability.
+            </p>
+        </div>
+
+        <div class="products-page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    @* Product & Warehouse Information *@
+    <div class="card products-card mb-4">
+        <div class="card-header products-card-header">
+            <h5 class="mb-0">Product & Warehouse Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Product Name</span>
+                        <span class="detail-value">@Model.ProductName</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Product ID</span>
+                        <span class="detail-value">#@Model.ProductId</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Warehouse</span>
+                        <span class="detail-value">@Model.WarehouseName</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Warehouse ID</span>
+                        <span class="detail-value">#@Model.WarehouseId</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* Stock Summary *@
+    <div class="card products-card mb-4">
+        <div class="card-header products-card-header">
+            <h5 class="mb-0">Stock Summary</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="stock-summary-card">
+                        <span class="stock-summary-label">Quantity On Hand</span>
+                        <h3 class="stock-summary-value">
+                            @Model.QuantityOnHand.ToString("N2")
+                        </h3>
+                        <span class="stock-summary-description">
+                            Total physical stock
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stock-summary-card">
+                        <span class="stock-summary-label">Quantity Reserved</span>
+                        <h3 class="stock-summary-value">
+                            @Model.QuantityReserved.ToString("N2")
+                        </h3>
+                        <span class="stock-summary-description">
+                            Stock allocated to pending operations
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stock-summary-card stock-available-card">
+                        <span class="stock-summary-label">Available Quantity</span>
+                        <h3 class="stock-summary-value">
+                            @Model.AvailableQuantity.ToString("N2")
+                        </h3>
+                        <span class="stock-summary-description">
+                            Stock available for operations
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* Record Information *@
+    <div class="card products-card">
+        <div class="card-header products-card-header">
+            <h5 class="mb-0">Record Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Stock Record ID</span>
+                        <span class="detail-value">#@Model.Id</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Last Updated</span>
+                        <span class="detail-value">
+                            @Model.LastUpdatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

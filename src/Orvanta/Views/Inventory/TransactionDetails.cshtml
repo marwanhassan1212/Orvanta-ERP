@@ -1,0 +1,406 @@
+﻿@model Orvanta.ViewModels.Inventory.InventoryTransactionDetailsViewModel
+
+@{
+    ViewData["Title"] = "Transaction Details";
+}
+
+<style>
+    .transaction-details-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+        .transaction-details-page .products-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .transaction-details-page .products-page-title {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: #273142;
+            margin-bottom: 6px;
+        }
+
+        .transaction-details-page .products-page-subtitle {
+            color: #87909e;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .transaction-details-page .products-card {
+            border: 1px solid #e8ebef;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+        }
+
+        .transaction-details-page .products-card-header {
+            padding: 18px 22px;
+            background: #fff;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+            .transaction-details-page .products-card-header h5 {
+                font-size: 0.98rem;
+                font-weight: 700;
+                color: #273142;
+                margin: 0;
+            }
+
+        .transaction-details-page .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .transaction-details-page .detail-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #7b8493;
+        }
+
+        .transaction-details-page .detail-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #273142;
+            overflow-wrap: anywhere;
+        }
+
+        .transaction-details-page .transaction-type {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: #f0f2f5;
+            color: #596579;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .transaction-details-page .transaction-quantity-card {
+            height: 100%;
+            padding: 22px;
+            border: 1px solid #e8ebef;
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+
+        .transaction-details-page .quantity-label {
+            display: block;
+            color: #7b8493;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .transaction-details-page .quantity-value {
+            margin: 14px 0 6px;
+            color: #273142;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .transaction-details-page .quantity-description {
+            color: #8a93a1;
+            font-size: 0.8rem;
+        }
+
+        .transaction-details-page .cost-card {
+            background: #f5f8f6;
+            border-color: #dce9df;
+        }
+
+        .transaction-details-page .notes-content {
+            padding: 16px;
+            background: #fafbfc;
+            border: 1px solid #edf0f2;
+            border-radius: 8px;
+            color: #465163;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            min-height: 65px;
+        }
+
+        .transaction-details-page .reference-value {
+            color: #465163;
+            font-weight: 600;
+        }
+
+        .transaction-details-page .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border: 1px solid #dfe3e8;
+            border-radius: 7px;
+            color: #596579;
+            background: #fff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+            .transaction-details-page .btn-back:hover {
+                background: #f5f6f8;
+                color: #273142;
+            }
+
+    @@media (max-width: 768px) {
+        .transaction-details-page .products-page-title {
+            font-size: 1.4rem;
+        }
+
+        .transaction-details-page .products-card-header {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="transaction-details-page">
+
+    @* Page Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Transaction Details</h2>
+            <p class="products-page-subtitle">
+                Review inventory movement information, quantities and transaction records.
+            </p>
+        </div>
+
+        <div>
+            <a asp-action="Transactions" class="btn-back">
+                <i class="bi bi-arrow-left"></i>
+                Back to Transactions
+            </a>
+        </div>
+    </div>
+
+    @* Transaction Information *@
+    <div class="card products-card">
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-info-circle me-2"></i>
+                Transaction Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="detail-item">
+                        <span class="detail-label">Transaction ID</span>
+                        <span class="detail-value">#@Model.Id</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="detail-item">
+                        <span class="detail-label">Transaction Type</span>
+                        <span class="transaction-type">
+                            @Model.TransactionType
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="detail-item">
+                        <span class="detail-label">Transaction Date</span>
+                        <span class="detail-value">
+                            @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* Product & Warehouse Information *@
+    <div class="card products-card">
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-box-seam me-2"></i>
+                Product & Warehouse Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Product Name</span>
+                        <span class="detail-value">@Model.ProductName</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Product ID</span>
+                        <span class="detail-value">#@Model.ProductId</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Warehouse Name</span>
+                        <span class="detail-value">@Model.WarehouseName</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Warehouse ID</span>
+                        <span class="detail-value">#@Model.WarehouseId</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* Quantity & Cost *@
+    <div class="card products-card">
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-calculator me-2"></i>
+                Quantity & Cost
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="transaction-quantity-card">
+                        <span class="quantity-label">Transaction Quantity</span>
+
+                        <h3 class="quantity-value">
+                            @Model.Quantity.ToString("N2")
+                        </h3>
+
+                        <span class="quantity-description">
+                            Quantity recorded in this stock movement
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="transaction-quantity-card cost-card">
+                        <span class="quantity-label">Unit Cost</span>
+
+                        <h3 class="quantity-value">
+                            @Model.UnitCost.ToString("N2")
+                        </h3>
+
+                        <span class="quantity-description">
+                            Cost per unit at transaction time
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* Reference Information *@
+    <div class="card products-card">
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-link-45deg me-2"></i>
+                Reference Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Reference Type</span>
+                        <span class="detail-value">
+                            @(string.IsNullOrWhiteSpace(Model.ReferenceType)
+                                ? "—"
+                                : Model.ReferenceType)
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Reference ID</span>
+                        <span class="detail-value">
+                            @(Model.ReferenceId.HasValue
+                                ? $"#{Model.ReferenceId}"
+                                : "—")
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* Notes *@
+    <div class="card products-card">
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-card-text me-2"></i>
+                Transaction Notes
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="notes-content">
+                @(string.IsNullOrWhiteSpace(Model.Notes)
+                    ? "No additional notes were provided for this transaction."
+                    : Model.Notes)
+            </div>
+        </div>
+    </div>
+
+    @* Created By Information *@
+    <div class="card products-card">
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-person-badge me-2"></i>
+                Audit Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">Created By</span>
+                        <span class="detail-value">
+                            @Model.CreatedByUserName
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-item">
+                        <span class="detail-label">User ID</span>
+                        <span class="detail-value">
+                            @Model.CreatedByUserId
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

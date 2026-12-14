@@ -1,0 +1,631 @@
+﻿
+@model Orvanta.ViewModels.Inventory.InventoryAdjustmentCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Adjustment";
+}
+
+<div class="products-page">
+
+    <!-- Page Header -->
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Create Stock Adjustment</h2>
+            <p class="products-page-subtitle">
+                Record physical stock counts and prepare an inventory adjustment.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="products-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to List
+        </a>
+    </div>
+
+    <!-- Validation Summary -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="ModelOnly"
+             class="products-validation-summary">
+        </div>
+    }
+
+    <!-- Adjustment Form -->
+    <form asp-action="Create"
+          method="post"
+          id="adjustmentForm">
+
+        @Html.AntiForgeryToken()
+
+        <!-- Adjustment Information -->
+        <div class="products-table-card">
+
+            <div class="details-card-header">
+                <div>
+                    <h5>Adjustment Information</h5>
+                    <p>Enter the general information for this stock count.</p>
+                </div>
+            </div>
+
+            <div class="adjustment-form-grid">
+
+                <div class="adjustment-form-group">
+                    <label asp-for="WarehouseId">
+                        Warehouse <span>*</span>
+                    </label>
+
+                    <select asp-for="WarehouseId"
+                            asp-items="Model.Warehouses"
+                            class="adjustment-form-control">
+                        <option value="">Select Warehouse</option>
+                    </select>
+
+                    <span asp-validation-for="WarehouseId"
+                          class="field-validation-error"></span>
+                </div>
+
+                <div class="adjustment-form-group">
+                    <label asp-for="AdjustmentDate">
+                        Adjustment Date <span>*</span>
+                    </label>
+
+                    <input asp-for="AdjustmentDate"
+                           type="date"
+                           class="adjustment-form-control"
+                           value="@Model.AdjustmentDate.ToString("yyyy-MM-dd")" />
+
+                    <span asp-validation-for="AdjustmentDate"
+                          class="field-validation-error"></span>
+                </div>
+
+                <div class="adjustment-form-group adjustment-form-full">
+                    <label asp-for="Reason">
+                        Adjustment Reason <span>*</span>
+                    </label>
+
+                    <textarea asp-for="Reason"
+                              class="adjustment-form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Explain why this stock adjustment is required..."></textarea>
+
+                    <span asp-validation-for="Reason"
+                          class="field-validation-error"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Adjustment Items -->
+        <div class="products-table-card">
+
+            <div class="products-table-header">
+                <div>
+                    <h5>Adjustment Items</h5>
+                    <p>Add the products included in the physical stock count.</p>
+                </div>
+
+                <button type="button"
+                        class="products-primary-btn"
+                        id="addItemBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="products-table">
+
+                    <thead>
+                        <tr>
+                            <th style="min-width: 230px;">Product</th>
+                            <th style="min-width: 170px;">Actual Quantity</th>
+                            <th style="min-width: 220px;">Notes</th>
+                            <th style="width: 80px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="itemsContainer">
+
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr class="adjustment-item-row">
+
+                                <td>
+                                    <div class="product-picker">
+
+                                        <input type="search"
+                                               class="adjustment-form-control product-search"
+                                               placeholder="Search product..."
+                                               autocomplete="off"
+                                               value="@Model.Products.FirstOrDefault(p => p.Value == Model.Items[i].ProductId.ToString())?.Text" />
+
+                                        <select asp-for="Items[i].ProductId"
+                                                asp-items="Model.Products"
+                                                class="product-select d-none">
+                                            <option value="">Select Product</option>
+                                        </select>
+
+                                    </div>
+
+                                    <span asp-validation-for="Items[i].ProductId"
+                                          class="field-validation-error"></span>
+                                </td>
+
+                                <td>
+                                    <input asp-for="Items[i].ActualQuantity"
+                                           type="number"
+                                           min="0"
+                                           step="0.001"
+                                           class="adjustment-form-control adjustment-quantity"
+                                           placeholder="0.000" />
+
+                                    <span asp-validation-for="Items[i].ActualQuantity"
+                                          class="field-validation-error"></span>
+                                </td>
+
+                                <td>
+                                    <input asp-for="Items[i].Notes"
+                                           class="adjustment-form-control adjustment-notes"
+                                           maxlength="1000"
+                                           placeholder="Optional notes" />
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="adjustment-remove-btn"
+                                            title="Remove Item">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="adjustment-items-footer">
+                <span id="itemsCount">0 products added</span>
+                <span>Quantity precision: 3 decimal places</span>
+            </div>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="adjustment-form-actions">
+
+            <a asp-action="Index" class="products-secondary-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="products-primary-btn">
+                <i class="bi bi-check-lg"></i>
+                Create Adjustment
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- External Product Search Results (Outside Form) -->
+    <div class="products-table-card adjustment-search-card"
+         id="productSearchResults">
+
+        <div class="details-card-header">
+            <div>
+                <h5>Product Search Results</h5>
+
+                <p id="productSearchStatus">
+                    Search for a product to display available results here.
+                </p>
+            </div>
+        </div>
+
+        <div id="productSearchResultsList"
+             class="product-search-results-list">
+
+            <div class="product-search-empty">
+                <i class="bi bi-search"></i>
+                <span>Product search results will appear here.</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Product Options Template -->
+<select id="productOptionsTemplate" class="d-none">
+
+    <option value="">Select Product</option>
+
+    @foreach (var product in Model.Products)
+    {
+        <option value="@product.Value">@product.Text</option>
+    }
+
+</select>
+
+<style>
+
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .products-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+    .products-primary-btn:hover {
+        background: #182433;
+        color: #FFFFFF;
+    }
+
+    .products-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+    .products-secondary-btn:hover {
+        background: #F5F6F8;
+        color: #26313D;
+    }
+
+    .products-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .details-card-header,
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .details-card-header h5,
+    .products-table-header h5 {
+        margin: 0 0 5px;
+        color: #26313D;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .details-card-header p,
+    .products-table-header p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .adjustment-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        padding: 22px;
+    }
+
+    .adjustment-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .adjustment-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .adjustment-form-group label {
+        color: #52606D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .adjustment-form-group label span {
+        color: #BD4545;
+    }
+
+    .adjustment-form-control {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .adjustment-form-control:focus {
+        border-color: #263B50;
+        box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+    }
+
+    textarea.adjustment-form-control {
+        resize: vertical;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .products-table thead th {
+        padding: 13px 16px;
+        background: #F8F9FA;
+        border-bottom: 1px solid #E5E9EE;
+        color: #687684;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .products-table tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #EEF0F2;
+        vertical-align: top;
+    }
+
+    .products-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Product Picker */
+
+    .product-picker {
+        width: 100%;
+    }
+
+    .product-search {
+        width: 100%;
+    }
+
+    /* Remove Item */
+
+    .adjustment-remove-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #BD4545;
+        cursor: pointer;
+    }
+
+    .adjustment-remove-btn:hover {
+        background: #FBEEEE;
+    }
+
+    /* Items Footer */
+
+    .adjustment-items-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 19px;
+        border-top: 1px solid #E5E9EE;
+        color: #87929D;
+        font-size: 11px;
+    }
+
+    .adjustment-items-footer span:first-child {
+        color: #52606D;
+        font-weight: 600;
+    }
+
+    /* Form Actions */
+
+    .adjustment-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    /* Validation */
+
+    .field-validation-error {
+        display: block;
+        margin-top: 4px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .products-validation-summary {
+        margin-bottom: 18px;
+        padding: 12px 15px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FBEEEE;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+    .products-validation-summary:empty {
+        display: none;
+    }
+
+    /* External Search Results */
+
+    .adjustment-search-card {
+        margin-top: 20px;
+    }
+
+    .product-search-results-list {
+        padding: 12px 19px;
+        min-height: 75px;
+        max-height: 280px;
+        overflow-y: auto;
+    }
+
+    .product-search-empty {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .product-search-empty i {
+        font-size: 18px;
+    }
+
+    .product-search-result {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 14px;
+        border: 1px solid #EEF0F2;
+        border-radius: 5px;
+        margin-bottom: 8px;
+        background: #FFFFFF;
+    }
+
+    .product-search-result:last-child {
+        margin-bottom: 0;
+    }
+
+    .product-search-result:hover {
+        background: #F8F9FA;
+    }
+
+    .product-search-result-name {
+        color: #26313D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .product-search-result-btn {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid #263B50;
+        border-radius: 5px;
+        background: #263B50;
+        color: #FFFFFF;
+        font-size: 11px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .product-search-result-btn:hover {
+        background: #182433;
+    }
+
+    .product-search-no-results {
+        padding: 18px;
+        color: #87929D;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    /* Responsive */
+
+    @@media (max-width: 768px) {
+
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .adjustment-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .adjustment-form-full {
+            grid-column: auto;
+        }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .adjustment-items-footer {
+            flex-direction: column;
+        }
+
+        .adjustment-form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .adjustment-form-actions > * {
+            width: 100%;
+        }
+
+        .product-search-result {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+</style>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/inventory-adjustment.js"
+            asp-append-version="true"></script>
+}

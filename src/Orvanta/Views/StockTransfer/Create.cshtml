@@ -1,0 +1,707 @@
+﻿@model Orvanta.ViewModels.Inventory.StockTransferCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Stock Transfer";
+}
+
+<div class="products-page">
+
+    <!-- Page Header -->
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Create Stock Transfer</h2>
+            <p class="products-page-subtitle">
+                Transfer products between warehouses and manage stock movement.
+            </p>
+        </div>
+
+        <div class="products-header-actions">
+            <a asp-action="Index" class="products-secondary-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to Transfers
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" id="stockTransferForm">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <!-- Transfer Information -->
+        <div class="products-filter-card">
+
+            <div class="products-section-heading">
+                <div>
+                    <h5>Transfer Information</h5>
+                    <p>Specify the source, destination and transfer date.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="products-filter-group">
+                    <label asp-for="SourceWarehouseId" class="products-filter-label">
+                        Source Warehouse <span class="required">*</span>
+                    </label>
+
+                    <select asp-for="SourceWarehouseId"
+                            asp-items="Model.Warehouses"
+                            class="products-filter-control">
+                        <option value="">Select source warehouse</option>
+                    </select>
+
+                    <span asp-validation-for="SourceWarehouseId" class="field-error"></span>
+                </div>
+
+                <div class="products-filter-group">
+                    <label asp-for="DestinationWarehouseId" class="products-filter-label">
+                        Destination Warehouse <span class="required">*</span>
+                    </label>
+
+                    <select asp-for="DestinationWarehouseId"
+                            asp-items="Model.Warehouses"
+                            class="products-filter-control">
+                        <option value="">Select destination warehouse</option>
+                    </select>
+
+                    <span asp-validation-for="DestinationWarehouseId" class="field-error"></span>
+                </div>
+
+                <div class="products-filter-group">
+                    <label asp-for="TransferDate" class="products-filter-label">
+                        Transfer Date <span class="required">*</span>
+                    </label>
+
+                    <input asp-for="TransferDate"
+                           type="date"
+                           class="products-filter-control"
+                           value="@Model.TransferDate.ToString("yyyy-MM-dd")" />
+
+                    <span asp-validation-for="TransferDate" class="field-error"></span>
+                </div>
+
+            </div>
+
+            <div class="products-filter-group notes-group">
+                <label asp-for="Notes" class="products-filter-label">Notes</label>
+
+                <textarea asp-for="Notes"
+                          class="products-filter-control products-textarea"
+                          rows="3"
+                          placeholder="Enter any additional notes about this transfer..."></textarea>
+
+                <span asp-validation-for="Notes" class="field-error"></span>
+            </div>
+
+        </div>
+
+        <!-- Transfer Items -->
+        <div class="products-table-card">
+
+            <div class="products-table-header">
+                <div>
+                    <h5>Transfer Items</h5>
+                    <p>Add the products and quantities to be transferred.</p>
+                </div>
+
+                <button type="button" class="products-primary-btn" id="addItemBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="products-table" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 65px;">#</th>
+                            <th>Product <span class="required">*</span></th>
+                            <th style="width: 220px;">Quantity <span class="required">*</span></th>
+                            <th style="width: 90px;" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="itemsContainer">
+                        @if (Model.Items != null && Model.Items.Any())
+                        {
+                            for (var i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr class="transfer-item-row">
+                                    <td class="row-number">@(i + 1)</td>
+
+                                    <td>
+                                        <select name="Items[@i].ProductId"
+                                                class="products-filter-control product-select"
+                                                required>
+                                            <option value="">Select product</option>
+
+                                            @foreach (var product in Model.Products)
+                                            {
+                                                <option value="@product.Value"
+                                                        selected="@(product.Value == Model.Items[i].ProductId.ToString())">
+                                                    @product.Text
+                                                </option>
+                                            }
+                                        </select>
+
+                                        <span class="field-error"></span>
+                                    </td>
+
+                                    <td>
+                                        <input name="Items[@i].Quantity"
+                                               type="number"
+                                               class="products-filter-control quantity-input"
+                                               min="0.001"
+                                               step="0.001"
+                                               value="@Model.Items[i].Quantity"
+                                               placeholder="0.000"
+                                               required />
+
+                                        <span class="field-error"></span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <button type="button"
+                                                class="remove-item-btn"
+                                                title="Remove product">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="transfer-item-row">
+                                <td class="row-number">1</td>
+
+                                <td>
+                                    <select name="Items[0].ProductId"
+                                            class="products-filter-control product-select"
+                                            required>
+                                        <option value="">Select product</option>
+
+                                        @foreach (var product in Model.Products)
+                                        {
+                                            <option value="@product.Value">@product.Text</option>
+                                        }
+                                    </select>
+
+                                    <span class="field-error"></span>
+                                </td>
+
+                                <td>
+                                    <input name="Items[0].Quantity"
+                                           type="number"
+                                           class="products-filter-control quantity-input"
+                                           min="0.001"
+                                           step="0.001"
+                                           placeholder="0.000"
+                                           required />
+
+                                    <span class="field-error"></span>
+                                </td>
+
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="remove-item-btn"
+                                            title="Remove product">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="items-footer">
+                <span id="itemsCount">0 products added</span>
+            </div>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a asp-action="Index" class="products-secondary-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="products-primary-btn">
+                <i class="bi bi-check-lg"></i>
+                Create Transfer
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<style>
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        gap: 15px;
+    }
+
+    .products-page-title {
+        font-size: 23px;
+        font-weight: 700;
+        color: #26313D;
+        margin-bottom: 5px;
+    }
+
+    .products-page-subtitle {
+        font-size: 13px;
+        color: #7B8794;
+        margin: 0;
+    }
+
+    .products-header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        color: #fff;
+        border-color: #263B50;
+    }
+
+        .products-primary-btn:hover {
+            background: #182433;
+            color: #fff;
+        }
+
+    .products-secondary-btn {
+        background: #fff;
+        color: #526171;
+        border-color: #E5E9EE;
+    }
+
+        .products-secondary-btn:hover {
+            background: #F5F7F9;
+            color: #26313D;
+        }
+
+    .products-filter-card,
+    .products-table-card {
+        background: #fff;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .products-filter-card {
+        padding: 19px;
+    }
+
+    .products-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+        .products-section-heading h5,
+        .products-table-header h5 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #26313D;
+            margin: 0 0 4px;
+        }
+
+        .products-section-heading p,
+        .products-table-header p {
+            font-size: 12px;
+            color: #87919D;
+            margin: 0;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .products-filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .products-filter-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #526171;
+    }
+
+    .products-filter-control {
+        width: 100%;
+        min-height: 39px;
+        padding: 8px 11px;
+        border: 1px solid #E1E6EB;
+        border-radius: 5px;
+        background: #fff;
+        color: #344252;
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+        .products-filter-control:focus {
+            border-color: #8296AA;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, .07);
+        }
+
+    .products-textarea {
+        resize: vertical;
+        min-height: 85px;
+    }
+
+    .notes-group {
+        margin-top: 18px;
+    }
+
+    .required {
+        color: #C45B5B;
+    }
+
+    .field-error {
+        display: block;
+        color: #B54747;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .validation-summary {
+        color: #B54747;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+        .validation-summary:empty {
+            display: none;
+        }
+
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 19px;
+        border-bottom: 1px solid #E5E9EE;
+        gap: 12px;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .products-table thead th {
+            background: #F8F9FA;
+            color: #7B8794;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            padding: 13px 17px;
+            border-bottom: 1px solid #E5E9EE;
+            white-space: nowrap;
+        }
+
+        .products-table tbody td {
+            padding: 13px 17px;
+            border-bottom: 1px solid #F0F2F4;
+            font-size: 13px;
+            color: #526171;
+            vertical-align: middle;
+        }
+
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .row-number {
+        color: #87919D;
+        font-weight: 600;
+    }
+
+    .remove-item-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        color: #B54747;
+        border: 1px solid #E8CACA;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .remove-item-btn:hover {
+            background: #FFF5F5;
+        }
+
+    .items-footer {
+        padding: 12px 19px;
+        border-top: 1px solid #E5E9EE;
+        color: #87919D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    @@media (max-width: 992px) {
+        .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-header-actions {
+            width: 100%;
+        }
+
+            .products-header-actions a {
+                width: 100%;
+            }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+            .products-table-header button {
+                width: 100%;
+            }
+    }
+
+    @@media (max-width: 576px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .products-filter-card {
+            padding: 15px;
+        }
+
+        .products-page-title {
+            font-size: 20px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+            .form-actions a,
+            .form-actions button {
+                width: 100%;
+            }
+    }
+</style>
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const itemsContainerElement = document.getElementById("itemsContainer");
+        const addItemElement = document.getElementById("addItemBtn");
+        const itemsCountElement = document.getElementById("itemsCount");
+
+        if (
+            itemsContainerElement instanceof HTMLTableSectionElement &&
+            addItemElement instanceof HTMLButtonElement &&
+            itemsCountElement instanceof HTMLElement
+        ) {
+            const container = itemsContainerElement;
+            const addButton = addItemElement;
+            const counter = itemsCountElement;
+
+            const productsOptions = `
+                        @foreach (var product in Model.Products)
+                        {
+                                <option value="@product.Value">@Html.Raw(System.Text.Encodings.Web.HtmlEncoder.Default.Encode(product.Text ?? ""))</option>
+                        }
+                    `;
+
+            function updateItems() {
+                const rows = container.querySelectorAll(".transfer-item-row");
+
+                rows.forEach((row, index) => {
+                    const rowNumber = row.querySelector(".row-number");
+                    const productSelect = row.querySelector(".product-select");
+                    const quantityInput = row.querySelector(".quantity-input");
+
+                    if (rowNumber instanceof HTMLElement)
+                        rowNumber.textContent = String(index + 1);
+
+                    if (productSelect instanceof HTMLSelectElement)
+                        productSelect.name = `Items[${index}].ProductId`;
+
+                    if (quantityInput instanceof HTMLInputElement)
+                        quantityInput.name = `Items[${index}].Quantity`;
+                });
+
+                counter.textContent = `${rows.length} products added`;
+            }
+
+            function addItem() {
+                const index = container.querySelectorAll(".transfer-item-row").length;
+
+                const row = document.createElement("tr");
+                row.className = "transfer-item-row";
+
+                row.innerHTML = `
+                            <td class="row-number">${index + 1}</td>
+
+                            <td>
+                                <select name="Items[${index}].ProductId"
+                                        class="products-filter-control product-select"
+                                        required>
+                                    <option value="">Select product</option>
+                                    ${productsOptions}
+                                </select>
+                            </td>
+
+                            <td>
+                                <input name="Items[${index}].Quantity"
+                                       type="number"
+                                       class="products-filter-control quantity-input"
+                                       min="0.001"
+                                       step="0.001"
+                                       placeholder="0.000"
+                                       required />
+                            </td>
+
+                            <td class="text-center">
+                                <button type="button"
+                                        class="remove-item-btn"
+                                        title="Remove product">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        `;
+
+                container.appendChild(row);
+                updateItems();
+            }
+
+            addButton.addEventListener("click", addItem);
+
+            container.addEventListener("click", function (event) {
+                if (!(event.target instanceof Element))
+                    return;
+
+                const removeButton = event.target.closest(".remove-item-btn");
+
+                if (!removeButton)
+                    return;
+
+                if (container.querySelectorAll(".transfer-item-row").length <= 1) {
+                    alert("At least one product is required.");
+                    return;
+                }
+
+                removeButton.closest(".transfer-item-row")?.remove();
+                updateItems();
+            });
+
+            const formElement = document.getElementById("stockTransferForm");
+
+            if (formElement instanceof HTMLFormElement) {
+                formElement.addEventListener("submit", function (event) {
+
+                    const sourceElement = document.getElementById("SourceWarehouseId");
+                    const destinationElement = document.getElementById("DestinationWarehouseId");
+
+                    if (
+                        sourceElement instanceof HTMLSelectElement &&
+                        destinationElement instanceof HTMLSelectElement &&
+                        sourceElement.value &&
+                        sourceElement.value === destinationElement.value
+                    ) {
+                        event.preventDefault();
+                        alert("Source and destination warehouses must be different.");
+                        return;
+                    }
+
+                    const rows = container.querySelectorAll(".transfer-item-row");
+                    const selectedProducts = new Set<string>();
+
+                    for (const row of rows) {
+                        const product = row.querySelector(".product-select");
+                        const quantity = row.querySelector(".quantity-input");
+
+                        if (
+                            !(product instanceof HTMLSelectElement) ||
+                            !(quantity instanceof HTMLInputElement) ||
+                            !product.value ||
+                            !quantity.value ||
+                            Number(quantity.value) <= 0
+                        ) {
+                            event.preventDefault();
+                            alert("Please select a product and enter a valid quantity for every row.");
+                            return;
+                        }
+
+                        if (selectedProducts.has(product.value)) {
+                            event.preventDefault();
+                            alert("You cannot add the same product more than once.");
+                            return;
+                        }
+
+                        selectedProducts.add(product.value);
+                    }
+                });
+            }
+
+            updateItems();
+        }
+    </script>
+}
+
+
+

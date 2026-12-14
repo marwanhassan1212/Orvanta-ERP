@@ -9,7 +9,13 @@ namespace Orvanta.Repositories.Interfaces
         ISupplierRepository Suppliers { get; }
         IWarehouseRepository Warehouses { get; }
         IEmployeeRepository Employees { get; }
-       
+        IInventoryStockRepository InventoryStocks { get; }
+        IInventoryTransactionRepository InventoryTransactions { get; }
+        IStockTransferRepository StockTransfers { get; }
+        IStockTransferItemRepository StockTransferItems { get; }
+        IInventoryAdjustmentRepository InventoryAdjustments { get; }
+        IInventoryAdjustmentItemRepository InventoryAdjustmentItems { get; }
+
         Task<int> SaveChangesAsync();
 
         int SaveChanges();

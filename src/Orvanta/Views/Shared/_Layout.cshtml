@@ -109,31 +109,49 @@
                 </div>
 
                 <div class="sidebar-section">
+
                     <div class="sidebar-section-label">INVENTORY</div>
 
-                    <a asp-controller="Inventory" asp-action="Index"
+                    <a asp-controller="Inventory"
+                       asp-action="Index"
                        class="sidebar-link @(IsActive("Inventory") ? "active" : "")">
                         <i class="bi bi-boxes"></i>
                         <span>Stock Overview</span>
                     </a>
 
-                    <a asp-controller="InventoryTransactions" asp-action="Index"
-                       class="sidebar-link @(IsActive("InventoryTransactions") ? "active" : "")">
+                    <a asp-controller="Inventory"
+                       asp-action="Transactions"
+                       class="sidebar-link @(IsActive("Inventory") ? "active" : "")">
                         <i class="bi bi-arrow-left-right"></i>
                         <span>Stock Transactions</span>
                     </a>
 
-                    <a asp-controller="StockTransfers" asp-action="Index"
-                       class="sidebar-link @(IsActive("StockTransfers") ? "active" : "")">
+                    <a asp-controller="StockTransfer"
+                       asp-action="Index"
+                       class="sidebar-link @(IsActive("StockTransfer") ? "active" : "")">
                         <i class="bi bi-arrow-repeat"></i>
                         <span>Stock Transfers</span>
                     </a>
 
-                    <a asp-controller="InventoryAdjustments" asp-action="Index"
-                       class="sidebar-link @(IsActive("InventoryAdjustments") ? "active" : "")">
+                    <a asp-controller="InventoryAdjustment"
+                       asp-action="Index"
+                       class="sidebar-link @(IsActive("InventoryAdjustment") ? "active" : "")">
                         <i class="bi bi-sliders"></i>
                         <span>Stock Adjustments</span>
                     </a>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <a asp-controller="InventoryAdjustment"
+                           asp-action="Approvals"
+                           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "InventoryAdjustment"
+                                                && ViewContext.RouteData.Values["action"]?.ToString() == "Approvals"
+                                                ? "active" : "")">
+                            <i class="bi bi-clipboard-check"></i>
+                            <span>Adjustment Approvals</span>
+                        </a>
+                    }
+
                 </div>
 
                 <div class="sidebar-section">
@@ -373,6 +391,15 @@
 
     </div>
 
+    <!-- jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <!-- jQuery Validation -->
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+    <!-- jQuery Validation Unobtrusive -->
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
     <!-- Bootstrap JS -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -417,6 +444,7 @@
             });
         })();
     </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -14,6 +14,12 @@ namespace Orvanta.Repositories.Implementations
         public ISupplierRepository Suppliers { get; }
         public IWarehouseRepository Warehouses { get; }
         public IEmployeeRepository Employees { get; }
+        public IInventoryStockRepository InventoryStocks { get; }
+        public IInventoryTransactionRepository InventoryTransactions { get; }
+        public IStockTransferRepository StockTransfers { get; }
+        public IStockTransferItemRepository StockTransferItems { get; }
+        public IInventoryAdjustmentRepository InventoryAdjustments { get; }
+        public IInventoryAdjustmentItemRepository InventoryAdjustmentItems { get; }
 
         public UnitOfWork(AppDbContext db,
             ICategoryRepository categoryRepository,
@@ -21,7 +27,13 @@ namespace Orvanta.Repositories.Implementations
             ICustomerRepository customerRepository,
             ISupplierRepository supplierRepository,
             IWarehouseRepository warehouseRepository,
-            IEmployeeRepository employeeRepository)
+            IEmployeeRepository employeeRepository,
+            IInventoryStockRepository inventoryStockRepository,
+            IInventoryTransactionRepository inventoryTransactionRepository,
+            IStockTransferRepository stockTransferRepository,
+            IStockTransferItemRepository stockTransferItemRepository,
+            IInventoryAdjustmentRepository inventoryAdjustmentRepository,
+            IInventoryAdjustmentItemRepository inventoryAdjustmentItemRepository)
         {
             _db = db;
             Categories = categoryRepository;
@@ -30,6 +42,12 @@ namespace Orvanta.Repositories.Implementations
             Suppliers = supplierRepository;
             Warehouses = warehouseRepository;
             Employees = employeeRepository;
+            InventoryStocks = inventoryStockRepository;
+            InventoryTransactions = inventoryTransactionRepository;
+            StockTransfers = stockTransferRepository;
+            StockTransferItems = stockTransferItemRepository;
+            InventoryAdjustments = inventoryAdjustmentRepository;
+            InventoryAdjustmentItems = inventoryAdjustmentItemRepository;
         }
 
         public async Task<int> SaveChangesAsync()

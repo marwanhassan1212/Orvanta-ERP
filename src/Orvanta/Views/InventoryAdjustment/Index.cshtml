@@ -1,0 +1,974 @@
+﻿
+@model Orvanta.ViewModels.Inventory.InventoryAdjustmentIndexViewModel
+
+@using Orvanta.Models.Enums
+
+@{
+    ViewData["Title"] = "Inventory Adjustments";
+
+    var adjustments = Model.Adjustments.Items;
+}
+
+<div class="products-page">
+
+    @* Page Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Inventory Adjustments</h2>
+            <p class="products-page-subtitle">
+                Manage physical stock counts and inventory quantity adjustments.
+            </p>
+        </div>
+
+        <a asp-controller="InventoryAdjustment"
+           asp-action="Create"
+           class="products-primary-btn">
+            <i class="bi bi-plus-lg"></i>
+            Create Adjustment
+        </a>
+    </div>
+
+    @* Notifications *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="products-alert products-alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="products-alert products-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    @* Search and Filters *@
+    <div class="products-filter-card">
+
+        <div class="products-section-heading">
+            <div>
+                <h5>Search & Filters</h5>
+                <p>Filter inventory adjustments using the available criteria.</p>
+            </div>
+        </div>
+
+        <form asp-controller="InventoryAdjustment"
+              asp-action="Index"
+              method="get">
+
+            <div class="products-filter-row">
+
+                <div class="products-filter-group search-group">
+                    <label class="products-filter-label" for="Search">
+                        Search
+                    </label>
+
+                    <input type="text"
+                           id="Search"
+                           name="Search"
+                           value="@Model.Filters.Search"
+                           class="products-filter-control"
+                           placeholder="Adjustment number or reason..." />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="WarehouseId">
+                        Warehouse
+                    </label>
+
+                    <select id="WarehouseId"
+                            name="WarehouseId"
+                            class="products-filter-control">
+
+                        <option value="">All Warehouses</option>
+
+                        @foreach (var warehouse in Model.Filters.Warehouses)
+                        {
+                            if (Model.Filters.WarehouseId?.ToString() == warehouse.Value)
+                            {
+                                <option value="@warehouse.Value" selected>
+                                    @warehouse.Text
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@warehouse.Value">
+                                    @warehouse.Text
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="Status">
+                        Status
+                    </label>
+
+                    <select id="Status"
+                            name="Status"
+                            class="products-filter-control">
+
+                        <option value="">All Statuses</option>
+
+                        @foreach (var status in Model.Filters.Statuses)
+                        {
+                            if (Model.Filters.Status?.ToString() == status.Value)
+                            {
+                                <option value="@status.Value" selected>
+                                    @status.Text
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@status.Value">
+                                    @status.Text
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="FromDate">
+                        From Date
+                    </label>
+
+                    <input type="date"
+                           id="FromDate"
+                           name="FromDate"
+                           value="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           class="products-filter-control" />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="ToDate">
+                        To Date
+                    </label>
+
+                    <input type="date"
+                           id="ToDate"
+                           name="ToDate"
+                           value="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           class="products-filter-control" />
+                </div>
+
+                <div class="products-filter-actions">
+
+                    <button type="submit" class="products-primary-btn">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a asp-controller="InventoryAdjustment"
+                       asp-action="Index"
+                       class="products-secondary-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    @* Adjustments Table *@
+    <div class="products-table-card">
+
+        <div class="products-table-header">
+            <div>
+                <h5>Adjustments List</h5>
+                <p>
+                    Showing
+                    <strong>@adjustments.Count()</strong>
+                    adjustments
+                </p>
+            </div>
+
+            <div class="products-total-count">
+                Total Records:
+                <strong>@Model.Adjustments.TotalCount</strong>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>Adjustment</th>
+                        <th>Warehouse</th>
+                        <th>Adjustment Date</th>
+                        <th>Reason</th>
+                        <th>Items</th>
+                        <th>Created By</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (adjustments.Any())
+                    {
+                        @foreach (var adjustment in adjustments)
+                        {
+                            <tr>
+
+                                <td>
+                                    <div class="products-name">
+                                        <strong>@adjustment.AdjustmentNumber</strong>
+                                        <span>
+                                            Created:
+                                            @adjustment.CreatedAt.ToString("dd MMM yyyy")
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @adjustment.WarehouseName
+                                </td>
+
+                                <td>
+                                    @adjustment.AdjustmentDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="adjustment-reason"
+                                          title="@adjustment.Reason">
+                                        @adjustment.Reason
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="adjustment-items-count">
+                                        <i class="bi bi-box-seam"></i>
+                                        @adjustment.ItemsCount
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @adjustment.CreatedByName
+                                </td>
+
+                                <td>
+                                    @switch (adjustment.Status)
+                                    {
+                                        case AdjustmentStatus.Draft:
+                                            <span class="adjustment-status adjustment-status-draft">
+                                                Draft
+                                            </span>
+                                            break;
+
+                                        case AdjustmentStatus.Pending:
+                                            <span class="adjustment-status adjustment-status-pending">
+                                                Pending
+                                            </span>
+                                            break;
+
+                                        case AdjustmentStatus.Approved:
+                                            <span class="adjustment-status adjustment-status-approved">
+                                                Approved
+                                            </span>
+                                            break;
+
+                                        case AdjustmentStatus.Posted:
+                                            <span class="adjustment-status adjustment-status-posted">
+                                                Posted
+                                            </span>
+                                            break;
+
+                                        case AdjustmentStatus.Rejected:
+                                            <span class="adjustment-status adjustment-status-rejected">
+                                                Rejected
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="products-actions">
+
+                                        <a asp-controller="InventoryAdjustment"
+                                           asp-action="Details"
+                                           asp-route-id="@adjustment.Id"
+                                           class="products-action-btn"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        @if (adjustment.Status == AdjustmentStatus.Draft &&
+                                             (User.IsInRole("Admin") ||
+                                              User.IsInRole("Manager") ||
+                                              User.IsInRole("WarehouseEmployee")))
+                                        {
+                                            <a asp-controller="InventoryAdjustment"
+                                               asp-action="Edit"
+                                               asp-route-id="@adjustment.Id"
+                                               class="products-action-btn"
+                                               title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="products-empty-state">
+                                    <i class="bi bi-clipboard2-data"></i>
+
+                                    <h6>No Inventory Adjustments Found</h6>
+
+                                    <p>
+                                        No adjustments match your current search criteria.
+                                    </p>
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        @* Pagination *@
+        @if (Model.Adjustments.TotalPages > 1)
+        {
+            <div class="products-pagination">
+
+                <div class="products-pagination-info">
+                    Page
+                    <strong>@Model.Adjustments.PageNumber</strong>
+                    of
+                    <strong>@Model.Adjustments.TotalPages</strong>
+                </div>
+
+                <div class="products-pagination-buttons">
+
+                    @if (Model.Adjustments.PageNumber > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-Search="@Model.Filters.Search"
+                           asp-route-WarehouseId="@Model.Filters.WarehouseId"
+                           asp-route-Status="@Model.Filters.Status"
+                           asp-route-FromDate="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-Page="@(Model.Adjustments.PageNumber - 1)"
+                           asp-route-PageSize="@Model.Filters.PageSize"
+                           class="products-page-btn">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="products-page-btn disabled">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+                    }
+
+                    @for (int pageNumber = 1; pageNumber <= Model.Adjustments.TotalPages; pageNumber++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-Search="@Model.Filters.Search"
+                           asp-route-WarehouseId="@Model.Filters.WarehouseId"
+                           asp-route-Status="@Model.Filters.Status"
+                           asp-route-FromDate="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-Page="@pageNumber"
+                           asp-route-PageSize="@Model.Filters.PageSize"
+                           class="products-page-number @(pageNumber == Model.Adjustments.PageNumber ? "active" : "")">
+                            @pageNumber
+
+                        </a>
+                    }
+
+                    @if (Model.Adjustments.PageNumber < Model.Adjustments.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-Search="@Model.Filters.Search"
+                           asp-route-WarehouseId="@Model.Filters.WarehouseId"
+                           asp-route-Status="@Model.Filters.Status"
+                           asp-route-FromDate="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-Page="@(Model.Adjustments.PageNumber + 1)"
+                           asp-route-PageSize="@Model.Filters.PageSize"
+                           class="products-page-btn">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="products-page-btn disabled">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    }
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<style>
+
+    /* ================================
+       PAGE LAYOUT
+    ================================= */
+
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .products-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    /* ================================
+       BUTTONS
+    ================================= */
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+    .products-primary-btn:hover {
+        background: #182433;
+        border-color: #182433;
+        color: #FFFFFF;
+    }
+
+    .products-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+    .products-secondary-btn:hover {
+        background: #F5F6F8;
+        color: #26313D;
+    }
+
+    /* ================================
+       ALERTS
+    ================================= */
+
+    .products-alert {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+
+    .products-alert-success {
+        background: #EDF6F1;
+        border: 1px solid #D4E9DC;
+        color: #287A57;
+    }
+
+    .products-alert-error {
+        background: #FBEEEE;
+        border: 1px solid #F0D5D5;
+        color: #BD4545;
+    }
+
+    /* ================================
+       FILTER CARD
+    ================================= */
+
+    .products-filter-card,
+    .products-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .products-filter-card {
+        padding: 19px;
+    }
+
+    .products-section-heading {
+        margin-bottom: 18px;
+    }
+
+    .products-section-heading h5,
+    .products-table-header h5 {
+        margin: 0 0 5px;
+        color: #26313D;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .products-section-heading p,
+    .products-table-header p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    /* ================================
+       FILTER ROW
+    ================================= */
+
+    .products-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .products-filter-group {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .products-filter-group.search-group {
+        flex: 1.7 1 0;
+    }
+
+    .products-filter-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .products-filter-control {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 10px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .products-filter-control:focus {
+        border-color: #263B50;
+        box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+    }
+
+    .products-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .products-filter-actions .products-primary-btn,
+    .products-filter-actions .products-secondary-btn {
+        height: 40px;
+        min-height: 40px;
+        padding: 0 12px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    /* ================================
+       TABLE HEADER
+    ================================= */
+
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .products-total-count {
+        color: #7B8794;
+        font-size: 12px;
+    }
+
+    .products-total-count strong {
+        color: #26313D;
+        font-weight: 700;
+    }
+
+    /* ================================
+       TABLE
+    ================================= */
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    .products-table thead th {
+        padding: 13px 16px;
+        background: #F8F9FA;
+        border-bottom: 1px solid #E5E9EE;
+        color: #687684;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .products-table tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #EEF0F2;
+        color: #52606D;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .products-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .products-table tbody tr:hover {
+        background: #FAFBFC;
+    }
+
+    .products-name {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .products-name strong {
+        color: #26313D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .products-name span {
+        color: #98A2AD;
+        font-size: 11px;
+    }
+
+    /* ================================
+       REASON & ITEMS
+    ================================= */
+
+    .adjustment-reason {
+        display: inline-block;
+        max-width: 190px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .adjustment-items-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #52606D;
+        font-weight: 600;
+    }
+
+    .adjustment-items-count i {
+        color: #87929D;
+    }
+
+    /* ================================
+       STATUS
+    ================================= */
+
+    .adjustment-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .adjustment-status-draft {
+        background: #F0F2F4;
+        color: #687684;
+    }
+
+    .adjustment-status-pending {
+        background: #FFF5E6;
+        color: #A66A14;
+    }
+
+    .adjustment-status-approved {
+        background: #EDF3FA;
+        color: #3C6895;
+    }
+
+    .adjustment-status-posted {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .adjustment-status-rejected {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    /* ================================
+       ACTIONS
+    ================================= */
+
+    .products-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .products-action-btn {
+        width: 31px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-action-btn:hover {
+        background: #F5F6F8;
+        color: #263B50;
+        border-color: #CBD3DC;
+    }
+
+    /* ================================
+       EMPTY STATE
+    ================================= */
+
+    .products-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .products-empty-state i {
+        display: block;
+        margin-bottom: 13px;
+        color: #B5BEC7;
+        font-size: 34px;
+    }
+
+    .products-empty-state h6 {
+        margin-bottom: 6px;
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .products-empty-state p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    /* ================================
+       PAGINATION
+    ================================= */
+
+    .products-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .products-pagination-info {
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .products-pagination-info strong {
+        color: #26313D;
+    }
+
+    .products-pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .products-page-btn,
+    .products-page-number {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 11px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .products-page-btn:hover,
+    .products-page-number:hover {
+        background: #F5F6F8;
+        color: #263B50;
+    }
+
+    .products-page-number.active {
+        background: #263B50;
+        border-color: #263B50;
+        color: #FFFFFF;
+    }
+
+    .products-page-btn.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* ================================
+       RESPONSIVE
+    ================================= */
+
+    @@media (max-width: 1200px) {
+        .products-filter-row {
+            flex-wrap: wrap;
+        }
+
+        .products-filter-group.search-group {
+            flex: 1 1 100%;
+        }
+
+        .products-filter-group {
+            flex: 1 1 145px;
+        }
+
+        .products-filter-actions {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-pagination-buttons {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .products-filter-row {
+            gap: 12px;
+        }
+
+        .products-filter-group {
+            flex: 1 1 100%;
+        }
+
+        .products-filter-actions {
+            width: 100%;
+        }
+
+        .products-filter-actions .products-primary-btn,
+        .products-filter-actions .products-secondary-btn {
+            flex: 1;
+        }
+
+        .products-filter-card {
+            padding: 14px;
+        }
+    }
+
+</style>

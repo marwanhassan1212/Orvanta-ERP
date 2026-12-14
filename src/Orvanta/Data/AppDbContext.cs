@@ -36,6 +36,7 @@ namespace Orvanta.Data
         public DbSet<StockTransferItem> StockTransferItems { get; set; }
         public DbSet<InventoryAdjustment> InventoryAdjustments { get; set; }
         public DbSet<InventoryAdjustmentItem> InventoryAdjustmentItems { get; set; }
+        public DbSet<InventoryAdjustmentApprovalHistory> InventoryAdjustmentApprovalHistories { get; set; }
 
         // Sales
         public DbSet<SalesOrder> SalesOrders { get; set; }

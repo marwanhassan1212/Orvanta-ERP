@@ -91,5 +91,11 @@ namespace Orvanta.Repositories.Implementations
         {
             return await _db.Products.AnyAsync(p => p.Id == id);
         }
+
+        // Get All Products For Dropdown
+        public async Task<List<Product>> GetAllForDropdownAsync()
+        {
+            return await _db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+        }
     }
 }

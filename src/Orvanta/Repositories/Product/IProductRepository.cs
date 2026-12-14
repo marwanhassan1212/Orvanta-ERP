@@ -11,6 +11,7 @@ namespace Orvanta.Repositories.Interfaces
         Task<Models.Product?> GetByIdAsync(int id);
         Task<Models.Product?> GetBySKUAsync(string sku);
         Task<bool> ExistsBySKUAsync(string sku, int? excludeProductId = null);
+        Task<List<Product>> GetAllForDropdownAsync();
         Task AddAsync(Models.Product product);
         void Update(Models.Product product);
         Task<bool> ExistsByIdAsync(int id);

@@ -1,0 +1,696 @@
+﻿@model Orvanta.ViewModels.Inventory.InventoryTransactionIndexViewModel
+
+@using Orvanta.Models.Enums
+
+@{
+    ViewData["Title"] = "Inventory Transactions";
+
+    var transactions = Model.Transactions.Items;
+}
+
+<style>
+    .transactions-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .products-page-title {
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #273142;
+        margin-bottom: 6px;
+    }
+
+    .products-page-subtitle {
+        color: #87909e;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .products-card {
+        border: 1px solid #e8ebef;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+    }
+
+    .products-card-header {
+        padding: 18px 22px;
+        background: #fff;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+        .products-card-header h5 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #273142;
+            margin: 0;
+        }
+
+    /* Filters */
+
+    .transaction-filters {
+        display: grid;
+        grid-template-columns: 1.25fr 1.25fr 1.5fr 1fr 1fr 0.85fr auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .filter-group {
+        min-width: 0;
+    }
+
+    .filter-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #626d7c;
+        margin-bottom: 7px;
+        white-space: nowrap;
+    }
+
+    .filter-control {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        border: 1px solid #dfe3e8;
+        border-radius: 7px;
+        padding: 8px 9px;
+        color: #273142;
+        font-size: 0.84rem;
+        background-color: #fff;
+    }
+
+        .filter-control:focus {
+            border-color: #8996a8;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.1);
+        }
+
+    .filter-actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+        .filter-actions .btn-filter,
+        .filter-actions .btn-reset {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+    /* Table */
+
+    .transactions-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        white-space: nowrap;
+    }
+
+        .transactions-table thead th {
+            padding: 14px 16px;
+            background: #f8f9fb;
+            color: #687384;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            border-bottom: 1px solid #e8ebef;
+        }
+
+        .transactions-table tbody td {
+            padding: 15px 16px;
+            color: #465163;
+            font-size: 0.86rem;
+            border-bottom: 1px solid #f0f1f3;
+            vertical-align: middle;
+        }
+
+        .transactions-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .transactions-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+    .transaction-id {
+        font-weight: 700;
+        color: #273142;
+    }
+
+    .transaction-type {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: #f0f2f5;
+        color: #596579;
+    }
+
+    .transaction-quantity {
+        font-weight: 700;
+        color: #273142;
+    }
+
+    .transaction-reference {
+        font-size: 0.82rem;
+        color: #687384;
+    }
+
+    .transaction-notes {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #7b8493;
+    }
+
+    .transaction-date {
+        font-size: 0.82rem;
+        color: #687384;
+    }
+
+    /* Buttons */
+
+    .btn-filter {
+        background: #273142;
+        color: #fff;
+        border: 1px solid #273142;
+        border-radius: 7px;
+        padding: 9px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+        .btn-filter:hover {
+            background: #3a4659;
+            color: #fff;
+        }
+
+    .btn-reset {
+        background: #fff;
+        color: #626d7c;
+        border: 1px solid #dfe3e8;
+        border-radius: 7px;
+        padding: 9px 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-reset:hover {
+            background: #f8f9fb;
+            color: #273142;
+        }
+
+    .btn-details {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border: 1px solid #dfe3e8;
+        border-radius: 6px;
+        color: #596579;
+        background: #fff;
+        text-decoration: none;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+        .btn-details:hover {
+            background: #f5f6f8;
+            color: #273142;
+        }
+
+    /* Empty State */
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .empty-state i {
+            font-size: 2.4rem;
+            color: #b8c0cb;
+            display: block;
+            margin-bottom: 14px;
+        }
+
+        .empty-state h6 {
+            font-weight: 700;
+            color: #465163;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            color: #87909e;
+            font-size: 0.86rem;
+            margin: 0;
+        }
+
+    /* Pagination */
+
+    .pagination-info {
+        color: #87909e;
+        font-size: 0.82rem;
+    }
+
+    .pagination .page-link {
+        color: #596579;
+        border-color: #e5e8ec;
+        font-size: 0.84rem;
+        padding: 7px 12px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #273142;
+        border-color: #273142;
+        color: #fff;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #b8c0cb;
+        background: #fafbfc;
+    }
+
+    /* Responsive */
+
+    @@media (max-width: 1399px) {
+        .transaction-filters {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .filter-actions {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-title {
+            font-size: 1.4rem;
+        }
+
+        .transaction-filters {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-actions {
+            grid-column: 1 / -1;
+        }
+
+        .transactions-table {
+            min-width: 1150px;
+        }
+
+        .products-card-header {
+            padding: 15px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .transaction-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            grid-column: auto;
+        }
+
+            .filter-actions > * {
+                flex: 1;
+            }
+    }
+</style>
+
+<div class="transactions-page">
+
+    @* Page Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Inventory Transactions</h2>
+            <p class="products-page-subtitle">
+                Track all stock movements, quantities and inventory activities.
+            </p>
+        </div>
+
+        <div>
+            <a asp-action="Index" class="btn-reset">
+                <i class="bi bi-arrow-left"></i>
+                Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    @* Filters *@
+    <div class="card products-card">
+
+        <div class="products-card-header">
+            <h5>
+                <i class="bi bi-funnel me-2"></i>
+                Filter Transactions
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Transactions" method="get">
+
+                <div class="transaction-filters">
+
+                    @* Product Search *@
+                    <div class="filter-group">
+                        <label class="filter-label" asp-for="Filter.ProductSearch">
+                            Product
+                        </label>
+
+                        <input asp-for="Filter.ProductSearch"
+                               class="filter-control"
+                               type="text"
+                               placeholder="Search by product name or SKU" />
+                    </div>
+
+                    @* Warehouse Search *@
+                    <div class="filter-group">
+                        <label class="filter-label" asp-for="Filter.WarehouseSearch">
+                            Warehouse
+                        </label>
+
+                        <input asp-for="Filter.WarehouseSearch"
+                               class="filter-control"
+                               type="text"
+                               placeholder="Search by name or code" />
+                    </div>
+
+                    @* Transaction Type *@
+                    <div class="filter-group">
+                        <label class="filter-label" asp-for="Filter.TransactionType">
+                            Transaction Type
+                        </label>
+
+                        <select asp-for="Filter.TransactionType"
+                                asp-items="Html.GetEnumSelectList<InventoryTransactionType>()"
+                                class="filter-control">
+                            <option value="">All Transaction Types</option>
+                        </select>
+                    </div>
+
+                    @* Date From *@
+                    <div class="filter-group">
+                        <label class="filter-label" asp-for="Filter.DateFrom">
+                            Date From
+                        </label>
+
+                        <input asp-for="Filter.DateFrom"
+                               type="date"
+                               class="filter-control"
+                               asp-format="{0:yyyy-MM-dd}" />
+                    </div>
+
+                    @* Date To *@
+                    <div class="filter-group">
+                        <label class="filter-label" asp-for="Filter.DateTo">
+                            Date To
+                        </label>
+
+                        <input asp-for="Filter.DateTo"
+                               type="date"
+                               class="filter-control"
+                               asp-format="{0:yyyy-MM-dd}" />
+                    </div>
+
+                    @* Rows Per Page *@
+                    <div class="filter-group">
+                        <label class="filter-label" asp-for="Filter.PageSize">
+                            Rows Per Page
+                        </label>
+
+                        <select asp-for="Filter.PageSize"
+                                class="filter-control">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    @* Actions *@
+                    <div class="filter-actions">
+
+                        <button type="submit" class="btn btn-filter">
+                            <i class="bi bi-search me-1"></i>
+                            Apply
+                        </button>
+
+                        <a asp-action="Transactions" class="btn-reset">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Reset
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <input type="hidden" name="PageNumber" value="1" />
+
+            </form>
+
+        </div>
+    </div>
+
+    @* Transactions Table *@
+    <div class="card products-card">
+
+        <div class="products-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <h5>
+                <i class="bi bi-arrow-left-right me-2"></i>
+                Transaction History
+            </h5>
+
+            <span class="text-muted small">
+                @Model.Transactions.TotalCount Records
+            </span>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (transactions != null && transactions.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="transactions-table">
+
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Date</th>
+                                <th>Product</th>
+                                <th>Warehouse</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Unit Cost</th>
+                                <th>Reference</th>
+                                <th>Created By</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var transaction in transactions)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="transaction-id">
+                                            #@transaction.Id
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="transaction-date">
+                                            @transaction.CreatedAt.ToString("dd MMM yyyy")
+                                            <br />
+                                            @transaction.CreatedAt.ToString("hh:mm tt")
+                                        </span>
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @transaction.ProductName
+                                    </td>
+
+                                    <td>
+                                        @transaction.WarehouseName
+                                    </td>
+
+                                    <td>
+                                        <span class="transaction-type">
+                                            @transaction.TransactionType
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="transaction-quantity">
+                                            @transaction.Quantity.ToString("N2")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @transaction.UnitCost.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @if (transaction.ReferenceId.HasValue)
+                                        {
+                                            <span class="transaction-reference">
+                                                @transaction.ReferenceType
+                                                #@transaction.ReferenceId
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @transaction.CreatedByUserName
+                                    </td>
+
+                                    <td>
+                                        <div class="transaction-notes"
+                                             title="@transaction.Notes">
+                                            @(string.IsNullOrWhiteSpace(transaction.Notes)
+                                                ? "—"
+                                                : transaction.Notes)
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="TransactionDetails"
+                                           asp-route-id="@transaction.Id"
+                                           class="btn-details">
+                                            <i class="bi bi-eye"></i>
+                                            Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="bi bi-arrow-left-right"></i>
+
+                    <h6>No Transactions Found</h6>
+
+                    <p>
+                        No inventory transactions match your current filters.
+                    </p>
+                </div>
+            }
+
+        </div>
+
+        @* Pagination *@
+        @if (Model.Transactions.TotalPages > 1)
+        {
+            <div class="card-body border-top d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <span class="pagination-info">
+                    Page @Model.Transactions.PageNumber
+                    of @Model.Transactions.TotalPages
+                    (@Model.Transactions.TotalCount records)
+                </span>
+
+                <nav aria-label="Transactions pagination">
+
+                    <ul class="pagination mb-0">
+
+                        @* Previous *@
+                        <li class="page-item @(Model.Transactions.PageNumber <= 1 ? "disabled" : "")">
+
+                            <a class="page-link"
+                               asp-action="Transactions"
+                               asp-route-WarehouseSearch="@Model.Filter.WarehouseSearch"
+                               asp-route-ProductSearch="@Model.Filter.ProductSearch"
+                               asp-route-TransactionType="@Model.Filter.TransactionType"
+                               asp-route-DateFrom="@Model.Filter.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-DateTo="@Model.Filter.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-PageSize="@Model.Filter.PageSize"
+                               asp-route-PageNumber="@(Model.Transactions.PageNumber - 1)">
+                                Previous
+                            </a>
+
+                        </li>
+
+                        @* Page Numbers *@
+                        @for (int pageNumber = 1; pageNumber <= Model.Transactions.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Transactions.PageNumber ? "active" : "")">
+
+                                <a class="page-link"
+                                   asp-action="Transactions"
+                                   asp-route-WarehouseSearch="@Model.Filter.WarehouseSearch"
+                                   asp-route-ProductSearch="@Model.Filter.ProductSearch"
+                                   asp-route-TransactionType="@Model.Filter.TransactionType"
+                                   asp-route-DateFrom="@Model.Filter.DateFrom?.ToString("yyyy-MM-dd")"
+                                   asp-route-DateTo="@Model.Filter.DateTo?.ToString("yyyy-MM-dd")"
+                                   asp-route-PageSize="@Model.Filter.PageSize"
+                                   asp-route-PageNumber="@pageNumber">
+                                    @pageNumber
+                                </a>
+
+                            </li>
+                        }
+
+                        @* Next *@
+                        <li class="page-item @(Model.Transactions.PageNumber >= Model.Transactions.TotalPages ? "disabled" : "")">
+
+                            <a class="page-link"
+                               asp-action="Transactions"
+                               asp-route-WarehouseSearch="@Model.Filter.WarehouseSearch"
+                               asp-route-ProductSearch="@Model.Filter.ProductSearch"
+                               asp-route-TransactionType="@Model.Filter.TransactionType"
+                               asp-route-DateFrom="@Model.Filter.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-DateTo="@Model.Filter.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-PageSize="@Model.Filter.PageSize"
+                               asp-route-PageNumber="@(Model.Transactions.PageNumber + 1)">
+                                Next
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </nav>
+
+            </div>
+        }
+
+    </div>
+
+</div>

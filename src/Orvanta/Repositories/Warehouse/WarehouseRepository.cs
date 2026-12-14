@@ -113,5 +113,11 @@ namespace Orvanta.Repositories.Implementations
                 .FirstOrDefaultAsync();
         }
 
+        // Get All Warehouses For Dropdown
+        public async Task<List<Warehouse>> GetAllForDropdownAsync()
+        {
+            return await _context.Warehouses.AsNoTracking().OrderBy(w => w.Name).ToListAsync();
+        }
+
     }
 }

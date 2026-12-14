@@ -1,0 +1,677 @@
+﻿@model Orvanta.ViewModels.Inventory.InventoryAdjustmentUpdateViewModel
+
+@{
+    ViewData["Title"] = "Edit Adjustment";
+}
+
+<div class="products-page">
+
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Edit Stock Adjustment</h2>
+            <p class="products-page-subtitle">
+                Update physical stock count details before submitting for approval.
+            </p>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="products-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Details
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="ModelOnly"
+             class="products-validation-summary">
+        </div>
+    }
+
+    <form asp-action="Edit"
+          asp-route-id="@Model.Id"
+          method="post"
+          id="adjustmentForm">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="products-table-card">
+
+            <div class="details-card-header">
+                <div>
+                    <h5>Adjustment Information</h5>
+                    <p>Update the general information for this stock adjustment.</p>
+                </div>
+            </div>
+
+            <div class="adjustment-form-grid">
+
+                <div class="adjustment-form-group">
+                    <label asp-for="AdjustmentNumber">Adjustment Number</label>
+
+                    <input asp-for="AdjustmentNumber"
+                           class="adjustment-form-control"
+                           readonly />
+                </div>
+
+                <div class="adjustment-form-group">
+                    <label asp-for="WarehouseId">Warehouse <span>*</span></label>
+
+                    <select asp-for="WarehouseId"
+                            asp-items="Model.Warehouses"
+                            class="adjustment-form-control">
+                        <option value="">Select Warehouse</option>
+                    </select>
+
+                    <span asp-validation-for="WarehouseId"
+                          class="field-validation-error"></span>
+                </div>
+
+                <div class="adjustment-form-group">
+                    <label asp-for="AdjustmentDate">Adjustment Date <span>*</span></label>
+
+                    <input asp-for="AdjustmentDate"
+                           type="date"
+                           class="adjustment-form-control"
+                           value="@Model.AdjustmentDate.ToString("yyyy-MM-dd")" />
+
+                    <span asp-validation-for="AdjustmentDate"
+                          class="field-validation-error"></span>
+                </div>
+
+                <div class="adjustment-form-group adjustment-form-full">
+                    <label asp-for="Reason">Adjustment Reason <span>*</span></label>
+
+                    <textarea asp-for="Reason"
+                              class="adjustment-form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Explain why this stock adjustment is required..."></textarea>
+
+                    <span asp-validation-for="Reason"
+                          class="field-validation-error"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="products-table-card">
+
+            <div class="products-table-header">
+                <div>
+                    <h5>Adjustment Items</h5>
+                    <p>Update products included in the physical stock count.</p>
+                </div>
+
+                <button type="button"
+                        class="products-primary-btn"
+                        id="addItemBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="products-table">
+
+                    <thead>
+                        <tr>
+                            <th style="min-width: 230px;">Product</th>
+                            <th style="min-width: 170px;">Actual Quantity</th>
+                            <th style="min-width: 220px;">Notes</th>
+                            <th style="width: 80px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="itemsContainer">
+
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr class="adjustment-item-row">
+
+                                <input type="hidden"
+                                       name="Items[@i].Id"
+                                       value="@Model.Items[i].Id" />
+
+                                <td>
+                                    <select name="Items[@i].ProductId"
+                                            class="adjustment-form-control product-select"
+                                            required>
+                                        <option value="">Select Product</option>
+
+                                        @foreach (var product in Model.Products)
+                                        {
+                                            <option value="@product.Value"
+                                                    selected="@(product.Value == Model.Items[i].ProductId.ToString())">
+                                                @product.Text
+                                            </option>
+                                        }
+                                    </select>
+
+                                    <span class="field-validation-error"></span>
+                                </td>
+
+                                <td>
+                                    <input name="Items[@i].ActualQuantity"
+                                           type="number"
+                                           min="0"
+                                           step="0.001"
+                                           value="@Model.Items[i].ActualQuantity"
+                                           class="adjustment-form-control"
+                                           required />
+
+                                    <span class="field-validation-error"></span>
+                                </td>
+
+                                <td>
+                                    <input name="Items[@i].Notes"
+                                           value="@Model.Items[i].Notes"
+                                           class="adjustment-form-control"
+                                           maxlength="1000"
+                                           placeholder="Optional notes" />
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="adjustment-remove-btn"
+                                            title="Remove Item">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="adjustment-items-footer">
+                <span id="itemsCount">0 products added</span>
+                <span>Quantity precision: 3 decimal places</span>
+            </div>
+
+        </div>
+
+        <div class="adjustment-form-actions">
+
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="products-secondary-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="products-primary-btn">
+                <i class="bi bi-check-lg"></i>
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@* Product Options Template *@
+<select id="productOptionsTemplate" class="d-none">
+    <option value="">Select Product</option>
+
+    @foreach (var product in Model.Products)
+    {
+        <option value="@product.Value">@product.Text</option>
+    }
+</select>
+
+<style>
+
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .products-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .products-primary-btn:hover {
+            background: #182433;
+            color: #FFFFFF;
+        }
+
+    .products-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .products-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .products-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .details-card-header,
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .details-card-header h5,
+        .products-table-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .details-card-header p,
+        .products-table-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    .adjustment-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        padding: 22px;
+    }
+
+    .adjustment-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .adjustment-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .adjustment-form-group label {
+        color: #52606D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .adjustment-form-group label span {
+            color: #BD4545;
+        }
+
+    .adjustment-form-control {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+    }
+
+        .adjustment-form-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+        .adjustment-form-control:read-only {
+            background: #F8F9FA;
+            color: #87929D;
+        }
+
+    textarea.adjustment-form-control {
+        resize: vertical;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .products-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .products-table tbody td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            vertical-align: top;
+        }
+
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .adjustment-remove-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #BD4545;
+        cursor: pointer;
+    }
+
+        .adjustment-remove-btn:hover {
+            background: #FBEEEE;
+        }
+
+    .adjustment-items-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 19px;
+        border-top: 1px solid #E5E9EE;
+        color: #87929D;
+        font-size: 11px;
+    }
+
+        .adjustment-items-footer span:first-child {
+            color: #52606D;
+            font-weight: 600;
+        }
+
+    .adjustment-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 4px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .products-validation-summary {
+        margin-bottom: 18px;
+        padding: 12px 15px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FBEEEE;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+        .products-validation-summary:empty {
+            display: none;
+        }
+
+    @@media (max-width: 768px) {
+
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .adjustment-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .adjustment-form-full {
+            grid-column: auto;
+        }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .adjustment-items-footer {
+            flex-direction: column;
+        }
+
+        .adjustment-form-actions {
+            flex-direction: column-reverse;
+        }
+
+            .adjustment-form-actions > * {
+                width: 100%;
+            }
+    }
+
+</style>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+
+            const itemsContainer = document.getElementById("itemsContainer");
+            const addItemBtn = document.getElementById("addItemBtn");
+            const itemsCount = document.getElementById("itemsCount");
+            const productOptionsTemplate = document.getElementById("productOptionsTemplate");
+            const form = document.getElementById("adjustmentForm");
+
+            if (
+                !(itemsContainer instanceof HTMLTableSectionElement) ||
+                !(addItemBtn instanceof HTMLButtonElement) ||
+                !(itemsCount instanceof HTMLElement) ||
+                !(productOptionsTemplate instanceof HTMLSelectElement) ||
+                !(form instanceof HTMLFormElement)
+            ) {
+                return;
+            }
+
+            const container = itemsContainer;
+            const addButton = addItemBtn;
+            const countElement = itemsCount;
+            const optionsTemplate = productOptionsTemplate;
+            const adjustmentForm = form;
+
+            function updateItemsCount() {
+
+                const count = container.querySelectorAll(".adjustment-item-row").length;
+
+                countElement.textContent = `${count} products added`;
+            }
+
+            function updateItemIndexes() {
+
+                const rows = container.querySelectorAll(".adjustment-item-row");
+
+                rows.forEach((row, index) => {
+
+                    row.querySelectorAll("input, select, textarea").forEach(element => {
+
+                        const name = element.getAttribute("name");
+
+                        if (name) {
+                            element.setAttribute(
+                                "name",
+                                name.replace(/Items\[\d+\]/, `Items[${index}]`)
+                            );
+                        }
+
+                        const id = element.getAttribute("id");
+
+                        if (id) {
+                            element.setAttribute(
+                                "id",
+                                id.replace(/Items_\d+__/, `Items_${index}__`)
+                            );
+                        }
+
+                    });
+
+                });
+
+                updateItemsCount();
+            }
+
+            function addItem() {
+
+                const index = container.querySelectorAll(".adjustment-item-row").length;
+
+                const row = document.createElement("tr");
+
+                row.className = "adjustment-item-row";
+
+                row.innerHTML = `
+                            <input type="hidden"
+                                   name="Items[${index}].Id"
+                                   value="0" />
+
+                            <td>
+                                <select name="Items[${index}].ProductId"
+                                        class="adjustment-form-control product-select"
+                                        required>
+                                    ${optionsTemplate.innerHTML}
+                                </select>
+                                <span class="field-validation-error"></span>
+                            </td>
+
+                            <td>
+                                <input name="Items[${index}].ActualQuantity"
+                                       type="number"
+                                       min="0"
+                                       step="0.001"
+                                       value="0"
+                                       class="adjustment-form-control"
+                                       required />
+                                <span class="field-validation-error"></span>
+                            </td>
+
+                            <td>
+                                <input name="Items[${index}].Notes"
+                                       maxlength="1000"
+                                       class="adjustment-form-control"
+                                       placeholder="Optional notes" />
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="adjustment-remove-btn"
+                                        title="Remove Item">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        `;
+
+                container.appendChild(row);
+
+                updateItemIndexes();
+            }
+
+            function removeItem(button: HTMLButtonElement) {
+                {
+
+                const rows = container.querySelectorAll(".adjustment-item-row");
+
+                if (rows.length <= 1) {
+                    alert("At least one product row is required.");
+                    return;
+                }
+
+                button.closest(".adjustment-item-row")?.remove();
+
+                updateItemIndexes();
+            }
+
+            addButton.addEventListener("click", addItem);
+
+            container.addEventListener("click", (event) => {
+
+                if (!(event.target instanceof Element)) {
+                    return;
+                }
+
+                const removeButton = event.target.closest(".adjustment-remove-btn");
+
+                if (removeButton instanceof HTMLButtonElement) {
+                    removeItem(removeButton);
+                }
+
+            });
+
+            adjustmentForm.addEventListener("submit", (event) => {
+
+                updateItemIndexes();
+
+                const rows = container.querySelectorAll(".adjustment-item-row");
+
+                if (rows.length === 0) {
+                    event.preventDefault();
+                    alert("Please add at least one adjustment item.");
+                }
+
+            });
+
+            updateItemsCount();
+
+        };
+    </script>
+}

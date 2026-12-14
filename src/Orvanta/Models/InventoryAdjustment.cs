@@ -18,6 +18,6 @@ namespace Orvanta.Models
         public ApplicationUser? ApprovedByUser { get; set; }
         public DateTime? ApprovedAt { get; set; }
         public ICollection<InventoryAdjustmentItem> Items { get; set; } = new List<InventoryAdjustmentItem>();
-
+        public ICollection<InventoryAdjustmentApprovalHistory> ApprovalHistories { get; set; } = new List<InventoryAdjustmentApprovalHistory>();
     }
 }

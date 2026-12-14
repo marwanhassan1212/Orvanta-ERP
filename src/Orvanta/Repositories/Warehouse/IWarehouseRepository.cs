@@ -11,6 +11,7 @@ namespace Orvanta.Repositories.Interfaces
         Task<Models.Warehouse?> GetByIdAsync(int id);
         Task<bool> ExistsByCodeAsync(string code, int? excludedWarehouseId = null);
         Task<WarehouseDetailsViewModel?> GetDetailsAsync(int id);
+        Task<List<Warehouse>> GetAllForDropdownAsync();
         Task AddAsync(Models.Warehouse warehouse);
         void Update(Models.Warehouse warehouse);
     }

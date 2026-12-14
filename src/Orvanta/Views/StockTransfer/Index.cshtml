@@ -1,0 +1,890 @@
+﻿@model Orvanta.ViewModels.Inventory.StockTransferIndexViewModel
+
+@using Orvanta.Models.Enums
+
+@{
+    ViewData["Title"] = "Stock Transfers";
+}
+
+<div class="products-page">
+
+    @* Page Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Stock Transfers</h2>
+            <p class="products-page-subtitle">
+                Manage and track stock movements between warehouses.
+            </p>
+        </div>
+
+        @if (User.IsInRole("Admin") ||
+             User.IsInRole("Manager") ||
+             User.IsInRole("WarehouseEmployee"))
+        {
+            <a asp-controller="StockTransfer"
+               asp-action="Create"
+               class="products-primary-btn">
+                <i class="bi bi-plus-lg"></i>
+                New Transfer
+            </a>
+        }
+    </div>
+
+    @* Search and Filters *@
+    <div class="products-filter-card">
+
+        <div class="products-section-heading">
+            <div>
+                <h5>Search Stock Transfers</h5>
+                <p>Search by transfer number or warehouse name and filter by status or date.</p>
+            </div>
+        </div>
+
+        <form asp-controller="StockTransfer"
+              asp-action="Index"
+              method="get">
+
+            <input type="hidden" name="PageNumber" value="1" />
+
+            <div class="products-filter-row">
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="Search">
+                        Transfer Number
+                    </label>
+
+                    <div class="products-search-input-wrapper">
+                        <i class="bi bi-search"></i>
+
+                        <input type="text"
+                               id="Search"
+                               name="Search"
+                               value="@Model.Filters.Search"
+                               class="products-filter-control products-search-control"
+                               placeholder="Search transfer number..."
+                               autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="SourceWarehouseName">
+                        Source Warehouse
+                    </label>
+
+                    <input type="text"
+                           id="SourceWarehouseName"
+                           name="SourceWarehouseName"
+                           value="@Model.Filters.SourceWarehouseName"
+                           class="products-filter-control"
+                           placeholder="Source warehouse..." />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="DestinationWarehouseName">
+                        Destination Warehouse
+                    </label>
+
+                    <input type="text"
+                           id="DestinationWarehouseName"
+                           name="DestinationWarehouseName"
+                           value="@Model.Filters.DestinationWarehouseName"
+                           class="products-filter-control"
+                           placeholder="Destination warehouse..." />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="Status">
+                        Status
+                    </label>
+
+                    <select id="Status"
+                            name="Status"
+                            class="products-filter-control">
+
+                        <option value="">All Statuses</option>
+
+                        @foreach (var status in Enum.GetValues<StockTransferStatus>())
+                        {
+                            if (Model.Filters.Status == status)
+                            {
+                                <option value="@status" selected>
+                                    @status
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@status">
+                                    @status
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="FromDate">
+                        From Date
+                    </label>
+
+                    <input type="date"
+                           id="FromDate"
+                           name="FromDate"
+                           value="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           class="products-filter-control" />
+                </div>
+
+                <div class="products-filter-group">
+                    <label class="products-filter-label" for="ToDate">
+                        To Date
+                    </label>
+
+                    <input type="date"
+                           id="ToDate"
+                           name="ToDate"
+                           value="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           class="products-filter-control" />
+                </div>
+
+                <div class="products-filter-actions">
+
+                    <button type="submit" class="products-primary-btn">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a asp-controller="StockTransfer"
+                       asp-action="Index"
+                       class="products-secondary-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    @* Stock Transfers Table *@
+    <div class="products-table-card">
+
+        <div class="products-table-header">
+            <div>
+                <h5>Stock Transfers</h5>
+                <p>
+                    Showing
+                    <strong>@Model.Transfers.Items.Count</strong>
+                    of
+                    <strong>@Model.Transfers.TotalCount</strong>
+                    transfer records
+                </p>
+            </div>
+
+            <div class="products-total-count">
+                Total Records:
+                <strong>@Model.Transfers.TotalCount</strong>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>Transfer Number</th>
+                        <th>Source Warehouse</th>
+                        <th>Destination Warehouse</th>
+                        <th>Transfer Date</th>
+                        <th>Status</th>
+                        <th>Created By</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Transfers.Items.Any())
+                    {
+                        @foreach (var transfer in Model.Transfers.Items)
+                        {
+                            <tr>
+
+                                <td>
+                                    <div class="products-name">
+                                        <strong>@transfer.TransferNumber</strong>
+                                        <span>Transfer ID: @transfer.Id</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="products-name">
+                                        <strong>@transfer.SourceWarehouseName</strong>
+                                        <span>Source Warehouse</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="products-name">
+                                        <strong>@transfer.DestinationWarehouseName</strong>
+                                        <span>Destination Warehouse</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @transfer.TransferDate.ToString("dd MMM yyyy")
+                                    <div class="products-date-time">
+                                        @transfer.TransferDate.ToString("hh:mm tt")
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @switch (transfer.Status)
+                                    {
+                                        case StockTransferStatus.Draft:
+                                            <span class="products-status products-status-inactive">
+                                                Draft
+                                            </span>
+                                            break;
+
+                                        case StockTransferStatus.Pending:
+                                            <span class="products-status products-status-pending">
+                                                Pending
+                                            </span>
+                                            break;
+
+                                        case StockTransferStatus.Approved:
+                                            <span class="products-status products-status-approved">
+                                                Approved
+                                            </span>
+                                            break;
+
+                                        case StockTransferStatus.InTransit:
+                                            <span class="products-status products-status-transit">
+                                                In Transit
+                                            </span>
+                                            break;
+
+                                        case StockTransferStatus.Completed:
+                                            <span class="products-status products-status-active">
+                                                Completed
+                                            </span>
+                                            break;
+
+                                        case StockTransferStatus.Cancelled:
+                                            <span class="products-status products-status-inactive">
+                                                Cancelled
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="products-name">
+                                        <strong>@transfer.CreatedByName</strong>
+                                        <span>
+                                            @transfer.CreatedAt.ToString("dd MMM yyyy")
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="products-actions">
+
+                                        <a asp-controller="StockTransfer"
+                                           asp-action="Details"
+                                           asp-route-id="@transfer.Id"
+                                           class="products-action-btn"
+                                           title="Transfer Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7">
+
+                                <div class="products-empty-state">
+                                    <i class="bi bi-arrow-left-right"></i>
+
+                                    <h6>No Stock Transfers Found</h6>
+
+                                    <p>
+                                        @if (!string.IsNullOrWhiteSpace(Model.Filters.Search) ||
+                                             !string.IsNullOrWhiteSpace(Model.Filters.SourceWarehouseName) ||
+                                             !string.IsNullOrWhiteSpace(Model.Filters.DestinationWarehouseName) ||
+                                             Model.Filters.Status.HasValue ||
+                                             Model.Filters.FromDate.HasValue ||
+                                             Model.Filters.ToDate.HasValue)
+                                        {
+                                            <span>
+                                                No stock transfers match your search criteria.
+                                                Try adjusting your filters.
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                No stock transfers are currently available.
+                                            </span>
+                                        }
+                                    </p>
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+
+        @* Pagination *@
+        @if (Model.Transfers.TotalCount > Model.Filters.PageSize)
+        {
+            var totalPages = (int)Math.Ceiling(
+                (double)Model.Transfers.TotalCount / Model.Filters.PageSize);
+
+            <div class="products-pagination">
+
+                <div class="products-pagination-info">
+                    Page <strong>@Model.Filters.PageNumber</strong>
+                    of <strong>@totalPages</strong>
+                </div>
+
+                <div class="products-pagination-buttons">
+
+                    @if (Model.Filters.PageNumber > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-Search="@Model.Filters.Search"
+                           asp-route-SourceWarehouseName="@Model.Filters.SourceWarehouseName"
+                           asp-route-DestinationWarehouseName="@Model.Filters.DestinationWarehouseName"
+                           asp-route-Status="@Model.Filters.Status"
+                           asp-route-FromDate="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-PageNumber="@(Model.Filters.PageNumber - 1)"
+                           asp-route-PageSize="@Model.Filters.PageSize"
+                           class="products-page-btn">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    }
+
+                    @for (int pageNumber = 1;
+                          pageNumber <= totalPages;
+                          pageNumber++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-Search="@Model.Filters.Search"
+                           asp-route-SourceWarehouseName="@Model.Filters.SourceWarehouseName"
+                           asp-route-DestinationWarehouseName="@Model.Filters.DestinationWarehouseName"
+                           asp-route-Status="@Model.Filters.Status"
+                           asp-route-FromDate="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-PageNumber="@pageNumber"
+                           asp-route-PageSize="@Model.Filters.PageSize"
+                           class="products-page-number @(pageNumber == Model.Filters.PageNumber ? "active" : "")">
+                            @pageNumber
+                        </a>
+                    }
+
+                    @if (Model.Filters.PageNumber < totalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-Search="@Model.Filters.Search"
+                           asp-route-SourceWarehouseName="@Model.Filters.SourceWarehouseName"
+                           asp-route-DestinationWarehouseName="@Model.Filters.DestinationWarehouseName"
+                           asp-route-Status="@Model.Filters.Status"
+                           asp-route-FromDate="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-PageNumber="@(Model.Filters.PageNumber + 1)"
+                           asp-route-PageSize="@Model.Filters.PageSize"
+                           class="products-page-btn">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+<style>
+
+    /* PAGE LAYOUT */
+
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .products-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    /* BUTTONS */
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .products-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .products-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .products-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    /* FILTER CARD */
+
+    .products-filter-card,
+    .products-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .products-filter-card {
+        padding: 19px;
+    }
+
+    .products-section-heading {
+        margin-bottom: 18px;
+    }
+
+        .products-section-heading h5,
+        .products-table-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .products-section-heading p,
+        .products-table-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* FILTER ROW */
+
+    .products-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .products-filter-group {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .products-filter-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .products-filter-control {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 10px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .products-filter-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+        .products-filter-control::placeholder {
+            color: #9AA5B1;
+            font-size: 11px;
+        }
+
+    .products-search-input-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+        .products-search-input-wrapper > i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #87929D;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+    .products-search-control {
+        padding-left: 36px;
+    }
+
+    .products-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+        .products-filter-actions .products-primary-btn,
+        .products-filter-actions .products-secondary-btn {
+            height: 40px;
+            min-height: 40px;
+            padding: 0 12px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+    /* TABLE HEADER */
+
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .products-total-count {
+        color: #7B8794;
+        font-size: 12px;
+    }
+
+        .products-total-count strong {
+            color: #26313D;
+            font-weight: 700;
+        }
+
+    /* TABLE */
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .products-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .products-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            color: #52606D;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .products-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .products-name {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .products-name strong {
+            color: #26313D;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .products-name span {
+            color: #98A2AD;
+            font-size: 11px;
+        }
+
+    .products-date-time {
+        margin-top: 4px;
+        color: #98A2AD;
+        font-size: 11px;
+    }
+
+    /* STATUS */
+
+    .products-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .products-status-active {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .products-status-inactive {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    .products-status-pending {
+        background: #FFF6E5;
+        color: #A36B13;
+    }
+
+    .products-status-approved {
+        background: #EAF1F8;
+        color: #315D83;
+    }
+
+    .products-status-transit {
+        background: #F0EDFA;
+        color: #6651A3;
+    }
+
+    /* ACTIONS */
+
+    .products-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .products-action-btn {
+        width: 31px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .products-action-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+            border-color: #CBD3DC;
+        }
+
+    /* EMPTY STATE */
+
+    .products-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .products-empty-state i {
+            display: block;
+            margin-bottom: 13px;
+            color: #B5BEC7;
+            font-size: 34px;
+        }
+
+        .products-empty-state h6 {
+            margin-bottom: 6px;
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .products-empty-state p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* PAGINATION */
+
+    .products-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .products-pagination-info {
+        color: #87929D;
+        font-size: 12px;
+    }
+
+        .products-pagination-info strong {
+            color: #26313D;
+        }
+
+    .products-pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .products-page-btn,
+    .products-page-number {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        background: #FFFFFF;
+        color: #52606D;
+        font-size: 11px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .products-page-btn:hover,
+        .products-page-number:hover {
+            background: #F5F6F8;
+            color: #263B50;
+        }
+
+        .products-page-number.active {
+            background: #263B50;
+            border-color: #263B50;
+            color: #FFFFFF;
+        }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 1200px) {
+        .products-filter-row {
+            flex-wrap: wrap;
+        }
+
+        .products-filter-group {
+            flex: 1 1 200px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-header,
+        .products-table-header,
+        .products-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-pagination-buttons {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .products-filter-row {
+            gap: 12px;
+        }
+
+        .products-filter-group {
+            flex: 1 1 100%;
+        }
+
+        .products-filter-actions {
+            width: 100%;
+        }
+
+            .products-filter-actions .products-primary-btn,
+            .products-filter-actions .products-secondary-btn {
+                flex: 1;
+            }
+
+        .products-filter-card {
+            padding: 14px;
+        }
+    }
+
+</style>

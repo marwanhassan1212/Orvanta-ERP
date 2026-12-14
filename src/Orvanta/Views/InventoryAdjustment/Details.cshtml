@@ -1,0 +1,1108 @@
+﻿@model Orvanta.ViewModels.Inventory.InventoryAdjustmentDetailsViewModel
+@using System.Security.Claims
+@using Orvanta.Models.Enums
+
+
+@{
+    ViewData["Title"] = "Adjustment Details";
+
+    var canManage = User.IsInRole("Admin") || User.IsInRole("Manager");
+
+    var isAdmin = User.IsInRole("Admin");
+
+    var canEdit = canManage || User.IsInRole("WarehouseEmployee");
+
+    var canSubmit = canEdit && Model.Status == AdjustmentStatus.Draft;
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    var isCreator = currentUserId == Model.CreatedById;
+
+    var canApprove = canManage
+        && Model.Status == AdjustmentStatus.Pending
+        && (!isCreator || isAdmin);
+
+    var canReject = canApprove && !isCreator;
+
+    var canPost = canManage && Model.Status == AdjustmentStatus.Approved;
+
+    var differenceClass = (decimal difference) =>
+        difference > 0 ? "positive" :
+        difference < 0 ? "negative" : "neutral";
+}
+
+
+<div class="products-page">
+
+    @* Header *@
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Adjustment Details</h2>
+            <p class="products-page-subtitle">
+                Review physical count information and inventory adjustments.
+            </p>
+        </div>
+
+        <div class="details-header-actions">
+
+            @if (canManage)
+            {
+                <a asp-action="Approvals"
+                   class="products-secondary-btn">
+                    <i class="bi bi-clipboard-check"></i>
+                    Approval Queue
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="products-secondary-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to List
+            </a>
+
+            @if (Model.Status == AdjustmentStatus.Draft && canEdit)
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="products-primary-btn">
+                    <i class="bi bi-pencil"></i>
+                    Edit Adjustment
+                </a>
+            }
+
+        </div>
+    </div>
+
+    @* Notifications *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="products-alert products-alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="products-alert products-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    @* Adjustment Overview *@
+    <div class="products-table-card">
+
+        <div class="details-card-header">
+            <div>
+                <h5>Adjustment Overview</h5>
+                <p>General information about this inventory adjustment.</p>
+            </div>
+
+            <div>
+                @switch (Model.Status)
+                {
+                    case AdjustmentStatus.Draft:
+                        <span class="adjustment-status adjustment-status-draft">Draft</span>
+                        break;
+
+                    case AdjustmentStatus.Pending:
+                        <span class="adjustment-status adjustment-status-pending">Pending Approval</span>
+                        break;
+
+                    case AdjustmentStatus.Approved:
+                        <span class="adjustment-status adjustment-status-approved">Approved</span>
+                        break;
+
+                    case AdjustmentStatus.Posted:
+                        <span class="adjustment-status adjustment-status-posted">Posted</span>
+                        break;
+
+                    case AdjustmentStatus.Rejected:
+                        <span class="adjustment-status adjustment-status-rejected">Rejected</span>
+                        break;
+                }
+            </div>
+        </div>
+
+        <div class="details-info-grid">
+
+            <div class="details-info-item">
+                <span>Adjustment Number</span>
+                <strong>@Model.AdjustmentNumber</strong>
+            </div>
+
+            <div class="details-info-item">
+                <span>Warehouse</span>
+                <strong>@Model.WarehouseName</strong>
+            </div>
+
+            <div class="details-info-item">
+                <span>Adjustment Date</span>
+                <strong>@Model.AdjustmentDate.ToString("dd MMM yyyy")</strong>
+            </div>
+
+            <div class="details-info-item">
+                <span>Created By</span>
+                <strong>@Model.CreatedByName</strong>
+            </div>
+
+            <div class="details-info-item">
+                <span>Created At</span>
+                <strong>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</strong>
+            </div>
+
+            <div class="details-info-item">
+                <span>Approved By</span>
+                <strong>@(Model.ApprovedByName ?? "—")</strong>
+            </div>
+
+            <div class="details-info-item">
+                <span>Approved At</span>
+                <strong>
+                    @(Model.ApprovedAt?.ToString("dd MMM yyyy, hh:mm tt") ?? "—")
+                </strong>
+            </div>
+
+            <div class="details-info-item details-info-full">
+                <span>Reason</span>
+                <strong>@Model.Reason</strong>
+            </div>
+
+        </div>
+    </div>
+
+    @* Quantity Summary *@
+    <div class="details-summary-grid">
+
+        <div class="details-summary-card">
+            <span>Total System Quantity</span>
+            <strong>@Model.TotalSystemQuantity.ToString("N3")</strong>
+            <small>Recorded stock before adjustment</small>
+        </div>
+
+        <div class="details-summary-card">
+            <span>Total Actual Quantity</span>
+            <strong>@Model.TotalActualQuantity.ToString("N3")</strong>
+            <small>Physical counted stock</small>
+        </div>
+
+        <div class="details-summary-card">
+            <span>Net Difference</span>
+            <strong class="@differenceClass(Model.TotalDifference)">
+                @(Model.TotalDifference > 0 ? "+" : "")@Model.TotalDifference.ToString("N3")
+            </strong>
+            <small>Actual quantity minus system quantity</small>
+        </div>
+
+        <div class="details-summary-card">
+            <span>Total Items</span>
+            <strong>@Model.Items.Count()</strong>
+            <small>Products included in this count</small>
+        </div>
+
+    </div>
+
+    @* Adjustment Items *@
+    <div class="products-table-card">
+
+        <div class="products-table-header">
+            <div>
+                <h5>Adjustment Items</h5>
+                <p>System quantities compared with physical count.</p>
+            </div>
+
+            <div class="products-total-count">
+                Total Items:
+                <strong>@Model.Items.Count()</strong>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>System Quantity</th>
+                        <th>Actual Quantity</th>
+                        <th>Difference</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong class="details-product-name">
+                                        @item.ProductName
+                                    </strong>
+                                </td>
+
+                                <td>@(item.SKU ?? "—")</td>
+
+                                <td class="details-quantity">
+                                    @item.SystemQuantity.ToString("N3")
+                                </td>
+
+                                <td class="details-quantity">
+                                    @item.ActualQuantity.ToString("N3")
+                                </td>
+
+                                <td>
+                                    <span class="difference-value @differenceClass(item.Difference)">
+                                        @(item.Difference > 0 ? "+" : "")@item.Difference.ToString("N3")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.Notes) ? "—" : item.Notes)
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="products-empty-state">
+                                    <i class="bi bi-box-seam"></i>
+                                    <h6>No Adjustment Items</h6>
+                                    <p>No products have been added to this adjustment.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    @* Approval History *@
+    <div class="products-table-card">
+
+        <div class="products-table-header">
+            <div>
+                <h5>Approval History</h5>
+                <p>Review all recorded approval and rejection decisions.</p>
+            </div>
+
+            <div class="products-total-count">
+                Total Records:
+                <strong>@Model.ApprovalHistories.Count()</strong>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Performed By</th>
+                        <th>Date & Time</th>
+                        <th>Reason / Comments</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.ApprovalHistories.Any())
+                    {
+                        @foreach (var history in Model.ApprovalHistories.OrderByDescending(x => x.PerformedAt))
+                        {
+                            <tr>
+                                <td>
+                                    @if (history.Action == AdjustmentApprovalAction.Approved)
+                                    {
+                                        <span class="adjustment-status adjustment-status-approved">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Approved
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="adjustment-status adjustment-status-rejected">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Rejected
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <strong class="details-product-name">
+                                        @history.PerformedByName
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @history.PerformedAt.ToString("dd MMM yyyy, hh:mm tt")
+                                </td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(history.Reason)
+                                        ? "—"
+                                        : history.Reason)
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4">
+                                <div class="products-empty-state">
+                                    <i class="bi bi-clock-history"></i>
+                                    <h6>No Approval History</h6>
+                                    <p>No approval or rejection decisions have been recorded yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    @* Workflow Actions *@
+    @if (canSubmit || canApprove || canPost)
+    {
+        <div class="products-table-card">
+
+            <div class="details-card-header">
+                <div>
+                    <h5>Workflow Actions</h5>
+                    <p>Available actions based on the current adjustment status and your role.</p>
+                </div>
+            </div>
+
+            <div class="details-workflow-actions">
+
+                @if (canSubmit)
+                {
+                    <form asp-action="Submit"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          onsubmit="return confirm('Submit this adjustment for approval?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit" class="products-primary-btn">
+                            <i class="bi bi-send"></i>
+                            Submit for Approval
+                        </button>
+                    </form>
+                }
+
+                @if (canApprove)
+                {
+                    <form asp-action="Approve"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          onsubmit="return confirm('Are you sure you want to approve this adjustment?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit" class="workflow-approve-btn">
+                            <i class="bi bi-check-circle"></i>
+                            Approve
+                        </button>
+                    </form>
+                }
+
+                @if (canReject)
+                {
+                    <button type="button"
+                            class="workflow-reject-btn"
+                            onclick="openRejectModal()">
+                        <i class="bi bi-x-circle"></i>
+                        Reject
+                    </button>
+                }
+
+                @if (canPost)
+                {
+                    <form asp-action="Post"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          onsubmit="return confirm('Posting will permanently update inventory quantities. Continue?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit" class="workflow-post-btn">
+                            <i class="bi bi-database-check"></i>
+                            Post Adjustment
+                        </button>
+                    </form>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@* Reject Modal *@
+@if (canReject)
+{
+    <div class="workflow-modal-backdrop" id="rejectModal">
+
+        <div class="workflow-modal">
+
+            <div class="workflow-modal-header">
+                <h5>Reject Adjustment</h5>
+
+                <button type="button"
+                        class="workflow-modal-close"
+                        onclick="closeRejectModal()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form asp-action="Reject"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="workflow-modal-body">
+
+                    <label for="rejectionReason">
+                        Rejection Reason <span>*</span>
+                    </label>
+
+                    <textarea id="rejectionReason"
+                              name="rejectionReason"
+                              class="workflow-rejection-input"
+                              rows="4"
+                              maxlength="500"
+                              required
+                              placeholder="Explain why this adjustment is being rejected..."></textarea>
+
+                    <small>Maximum 500 characters.</small>
+
+                </div>
+
+                <div class="workflow-modal-footer">
+
+                    <button type="button"
+                            class="products-secondary-btn"
+                            onclick="closeRejectModal()">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="workflow-reject-btn">
+                        <i class="bi bi-x-circle"></i>
+                        Confirm Rejection
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+}
+
+<style>
+
+    .products-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .products-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .products-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    .details-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .products-primary-btn,
+    .products-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .products-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .products-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #FFFFFF;
+        }
+
+    .products-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .products-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    .products-alert {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+
+    .products-alert-success {
+        background: #EDF6F1;
+        border: 1px solid #D4E9DC;
+        color: #287A57;
+    }
+
+    .products-alert-error {
+        background: #FBEEEE;
+        border: 1px solid #F0D5D5;
+        color: #BD4545;
+    }
+
+    .products-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .details-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .details-card-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .details-card-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    .details-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+        padding: 22px;
+    }
+
+    .details-info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+        .details-info-item span {
+            color: #87929D;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .details-info-item strong {
+            color: #26313D;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+    .details-info-full {
+        grid-column: 1 / -1;
+    }
+
+    .adjustment-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 11px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .adjustment-status-draft {
+        background: #F0F2F4;
+        color: #687684;
+    }
+
+    .adjustment-status-pending {
+        background: #FFF5E6;
+        color: #A66A14;
+    }
+
+    .adjustment-status-approved {
+        background: #EDF3FA;
+        color: #3C6895;
+    }
+
+    .adjustment-status-posted {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .adjustment-status-rejected {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    /* Summary */
+
+    .details-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .details-summary-card {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding: 19px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+    }
+
+        .details-summary-card span {
+            color: #87929D;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .details-summary-card strong {
+            color: #26313D;
+            font-size: 23px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .details-summary-card small {
+            color: #98A2AD;
+            font-size: 11px;
+        }
+
+    .positive {
+        color: #287A57 !important;
+    }
+
+    .negative {
+        color: #BD4545 !important;
+    }
+
+    .neutral {
+        color: #687684 !important;
+    }
+
+    /* Tables */
+
+    .products-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .products-table-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .products-table-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    .products-total-count {
+        color: #7B8794;
+        font-size: 12px;
+    }
+
+        .products-total-count strong {
+            color: #26313D;
+        }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .products-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .products-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            color: #52606D;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .products-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .details-product-name {
+        color: #26313D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .details-quantity {
+        color: #26313D !important;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .difference-value {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .products-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .products-empty-state i {
+            display: block;
+            margin-bottom: 13px;
+            color: #B5BEC7;
+            font-size: 34px;
+        }
+
+        .products-empty-state h6 {
+            margin-bottom: 6px;
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .products-empty-state p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* Workflow */
+
+    .details-workflow-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 19px;
+    }
+
+        .details-workflow-actions form {
+            margin: 0;
+        }
+
+    .workflow-approve-btn,
+    .workflow-reject-btn,
+    .workflow-post-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .workflow-approve-btn {
+        background: #287A57;
+        border: 1px solid #287A57;
+        color: #FFFFFF;
+    }
+
+        .workflow-approve-btn:hover {
+            background: #206447;
+            color: #FFFFFF;
+        }
+
+    .workflow-reject-btn {
+        background: #FFFFFF;
+        border: 1px solid #E3C6C6;
+        color: #BD4545;
+    }
+
+        .workflow-reject-btn:hover {
+            background: #FBEEEE;
+            color: #BD4545;
+        }
+
+    .workflow-post-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+        .workflow-post-btn:hover {
+            background: #182433;
+            color: #FFFFFF;
+        }
+
+    /* Reject Modal */
+
+    .workflow-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(20, 30, 40, 0.45);
+    }
+
+        .workflow-modal-backdrop.show {
+            display: flex;
+        }
+
+    .workflow-modal {
+        width: 100%;
+        max-width: 470px;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+    }
+
+    .workflow-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+        .workflow-modal-header h5 {
+            margin: 0;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+    .workflow-modal-close {
+        width: 30px;
+        height: 30px;
+        border: none;
+        background: transparent;
+        color: #87929D;
+        cursor: pointer;
+    }
+
+    .workflow-modal-body {
+        padding: 20px;
+    }
+
+        .workflow-modal-body label {
+            display: block;
+            margin-bottom: 8px;
+            color: #52606D;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+            .workflow-modal-body label span {
+                color: #BD4545;
+            }
+
+    .workflow-rejection-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        color: #26313D;
+        font-size: 12px;
+        resize: vertical;
+        outline: none;
+    }
+
+        .workflow-rejection-input:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+        }
+
+    .workflow-modal-body small {
+        display: block;
+        margin-top: 7px;
+        color: #98A2AD;
+        font-size: 11px;
+    }
+
+    .workflow-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 15px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    /* Responsive */
+
+    @@media (max-width: 992px) {
+        .details-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .details-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .details-header-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .details-card-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .products-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .details-info-grid,
+        .details-summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .details-workflow-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+            .details-workflow-actions form,
+            .details-workflow-actions form button,
+            .details-workflow-actions > button {
+                width: 100%;
+            }
+
+        .workflow-modal-footer {
+            flex-direction: column-reverse;
+        }
+
+            .workflow-modal-footer button {
+                width: 100%;
+            }
+    }
+
+</style>
+
+@section Scripts {
+    <script>
+        function openRejectModal() {
+            document.getElementById("rejectModal")?.classList.add("show");
+        }
+
+        function closeRejectModal() {
+            document.getElementById("rejectModal")?.classList.remove("show");
+        }
+
+        document.getElementById("rejectModal")?.addEventListener("click", function (event) {
+            if (event.target === this) {
+                closeRejectModal();
+            }
+        });
+    </script>
+}
