@@ -17,8 +17,8 @@ namespace Orvanta.Services.Implementations
         }
 
         // Get All Products
-        public async Task<ProductListViewModel> GetAllAsync(
-            ProductFilterViewModel filter)
+        public async Task<ProductListViewModel> GetAllAsync(ProductFilterViewModel filter)
+
         {
             filter.PageNumber = Math.Max(1, filter.PageNumber);
             filter.PageSize = Math.Clamp(filter.PageSize, 1, 100);
@@ -27,16 +27,21 @@ namespace Orvanta.Services.Implementations
                 filter.SearchTerm,
                 filter.CategoryId,
                 filter.IsActive,
+                filter.MinCostPrice,
+                filter.MaxCostPrice,
+                filter.MinSellingPrice,
+                filter.MaxSellingPrice,
                 filter.PageNumber,
                 filter.PageSize);
+
+            var categories = await _unitOfWork.Categories.GetAllForDropdownAsync();
+
 
             var model = new ProductListViewModel
             {
                 Filter = filter,
-
-                Products = result.Products.Select(p =>
-                    new ProductItemViewModel
-                    {
+                Products = result.Products.Select(p => new ProductItemViewModel
+                {
                         Id = p.Id,
                         Name = p.Name,
                         SKU = p.SKU,
@@ -48,11 +53,13 @@ namespace Orvanta.Services.Implementations
                         IsActive = p.IsActive
                     }).ToList(),
 
+                Categories = categories.Select(c => new SelectListItem
+                {
+                        Value = c.Id.ToString(),
+                        Text = c.Name
+                    }).ToList(),
                 TotalCount = result.TotalCount,
-
-                TotalPages = (int)Math.Ceiling(
-                    result.TotalCount / (double)filter.PageSize),
-
+                TotalPages = (int)Math.Ceiling(result.TotalCount / (double)filter.PageSize),
                 CurrentPage = filter.PageNumber
             };
 
@@ -108,9 +115,7 @@ namespace Orvanta.Services.Implementations
             if (product == null)
                 return null;
 
-            var categories =
-                await _unitOfWork.Categories.GetAllForDropdownAsync();
-
+            var categories = await _unitOfWork.Categories.GetAllForDropdownAsync();
             return new UpdateProductViewModel
             {
                 Id = product.Id,
@@ -214,7 +219,7 @@ namespace Orvanta.Services.Implementations
 
             if (product == null)
                 return false;
-
+                
             product.IsActive = isActive;
 
             _unitOfWork.Products.Update(product);

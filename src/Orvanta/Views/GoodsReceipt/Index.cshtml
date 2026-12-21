@@ -1,0 +1,856 @@
+﻿@model Orvanta.ViewModels.Purchasing.GoodsReceiptIndexViewModel
+
+@using Orvanta.Models.Enums
+
+@{
+    ViewData["Title"] = "Goods Receipts";
+}
+
+<div class="goods-receipts-page">
+
+    <!-- Page Header -->
+    <div class="gr-page-header">
+        <div>
+            <h2 class="gr-page-title">Goods Receipts</h2>
+            <p class="gr-page-subtitle">
+                Manage received goods, track deliveries and monitor receipt approvals.
+            </p>
+        </div>
+
+        @if (User.IsInRole("Admin") ||
+             User.IsInRole("Manager") ||
+             User.IsInRole("WarehouseEmployee"))
+        {
+            <a asp-action="Create" class="gr-primary-btn">
+                <i class="bi bi-plus-lg"></i>
+                Create Goods Receipt
+            </a>
+        }
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="gr-alert gr-alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="gr-alert gr-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Search & Filters -->
+    <div class="gr-filter-card">
+
+        <div class="gr-section-heading">
+            <h5>Search & Filters</h5>
+            <p>Filter goods receipts using the available criteria.</p>
+        </div>
+
+        <form asp-action="Index" method="get">
+
+            <div class="gr-filter-row">
+
+                <div class="gr-filter-group gr-search-group">
+                    <label asp-for="SearchTerm" class="gr-filter-label">
+                        Search
+                    </label>
+
+                    <input asp-for="SearchTerm"
+                           class="gr-filter-control"
+                           placeholder="Receipt number..." />
+                </div>
+
+                <div class="gr-filter-group">
+                    <label asp-for="PurchaseOrderId" class="gr-filter-label">
+                        Purchase Order
+                    </label>
+
+                    <select asp-for="PurchaseOrderId"
+                            asp-items="Model.PurchaseOrders"
+                            class="gr-filter-control">
+                        <option value="">All Orders</option>
+                    </select>
+                </div>
+
+                <div class="gr-filter-group">
+                    <label asp-for="WarehouseId" class="gr-filter-label">
+                        Warehouse
+                    </label>
+
+                    <select asp-for="WarehouseId"
+                            asp-items="Model.Warehouses"
+                            class="gr-filter-control">
+                        <option value="">All Warehouses</option>
+                    </select>
+                </div>
+
+                <div class="gr-filter-group">
+                    <label asp-for="Status" class="gr-filter-label">
+                        Status
+                    </label>
+
+                    <select asp-for="Status"
+                            class="gr-filter-control"
+                            asp-items="Html.GetEnumSelectList<GoodsReceiptStatus>()">
+                        <option value="">All Statuses</option>
+                    </select>
+                </div>
+
+                <div class="gr-filter-group">
+                    <label asp-for="FromDate" class="gr-filter-label">
+                        From Date
+                    </label>
+
+                    <input asp-for="FromDate"
+                           type="date"
+                           class="gr-filter-control" />
+                </div>
+
+                <div class="gr-filter-group">
+                    <label asp-for="ToDate" class="gr-filter-label">
+                        To Date
+                    </label>
+
+                    <input asp-for="ToDate"
+                           type="date"
+                           class="gr-filter-control" />
+                </div>
+
+                <div class="gr-filter-group">
+                    <label asp-for="PageSize" class="gr-filter-label">
+                        Page Size
+                    </label>
+
+                    <select asp-for="PageSize" class="gr-filter-control">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+                <div class="gr-filter-actions">
+                    <button type="submit" class="gr-primary-btn">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+
+                    <a asp-action="Index" class="gr-secondary-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Goods Receipts Table -->
+    <div class="gr-table-card">
+
+        <div class="gr-table-header">
+            <div>
+                <h5>Goods Receipts List</h5>
+                <p>
+                    Showing
+                    <strong>@Model.GoodsReceipts.Count()</strong>
+                    receipts
+                </p>
+            </div>
+
+            <div class="gr-total-count">
+                Total Records:
+                <strong>@Model.TotalCount</strong>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="gr-table">
+
+                <thead>
+                    <tr>
+                        <th>Receipt Number</th>
+                        <th>Purchase Order</th>
+                        <th>Supplier</th>
+                        <th>Warehouse</th>
+                        <th>Receipt Date</th>
+                        <th>Received By</th>
+                        <th>Items</th>
+                        <th>Total Quantity</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.GoodsReceipts.Any())
+                    {
+                        @foreach (var receipt in Model.GoodsReceipts)
+                        {
+                            <tr>
+
+                                <td>
+                                    <div class="gr-receipt-number">
+                                        <strong>@receipt.ReceiptNumber</strong>
+                                    </div>
+                                </td>
+
+                                <td>@receipt.PurchaseOrderNumber</td>
+
+                                <td>@receipt.SupplierName</td>
+
+                                <td>@receipt.WarehouseName</td>
+
+                                <td>
+                                    @receipt.ReceiptDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>@receipt.ReceivedByName</td>
+
+                                <td>
+                                    <span class="gr-items-count">
+                                        @receipt.ItemsCount
+                                    </span>
+                                </td>
+
+                                <td class="gr-quantity">
+                                    @receipt.TotalReceivedQuantity.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @{
+                                        var statusClass = receipt.Status switch
+                                        {
+                                            GoodsReceiptStatus.Pending => "gr-status-pending",
+                                            GoodsReceiptStatus.Approved => "gr-status-approved",
+                                            GoodsReceiptStatus.Rejected => "gr-status-rejected",
+                                            _ => "gr-status-default"
+                                        };
+                                    }
+
+                                    <span class="gr-status @statusClass">
+                                        @receipt.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="gr-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@receipt.Id"
+                                           class="gr-action-btn"
+                                           title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10">
+
+                                <div class="gr-empty-state">
+                                    <i class="bi bi-box-seam"></i>
+
+                                    <h6>No Goods Receipts Found</h6>
+
+                                    <p>
+                                        No receipts match your current search criteria.
+                                    </p>
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="gr-pagination">
+
+                <div class="gr-pagination-info">
+                    Page <strong>@Model.PageNumber</strong>
+                    of <strong>@Model.TotalPages</strong>
+                </div>
+
+                <div class="gr-pagination-buttons">
+
+                    @if (Model.HasPreviousPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-PurchaseOrderId="@Model.PurchaseOrderId"
+                           asp-route-WarehouseId="@Model.WarehouseId"
+                           asp-route-Status="@Model.Status"
+                           asp-route-FromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-PageSize="@Model.PageSize"
+                           asp-route-PageNumber="@(Model.PageNumber - 1)"
+                           class="gr-page-btn">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="gr-page-btn disabled">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+                    }
+
+                    @for (int pageNumber = 1;
+                          pageNumber <= Model.TotalPages;
+                          pageNumber++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-PurchaseOrderId="@Model.PurchaseOrderId"
+                           asp-route-WarehouseId="@Model.WarehouseId"
+                           asp-route-Status="@Model.Status"
+                           asp-route-FromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-PageSize="@Model.PageSize"
+                           asp-route-PageNumber="@pageNumber"
+                           class="gr-page-number @(pageNumber == Model.PageNumber ? "active" : "")">
+
+                            @pageNumber
+                        </a>
+                    }
+
+                    @if (Model.HasNextPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-PurchaseOrderId="@Model.PurchaseOrderId"
+                           asp-route-WarehouseId="@Model.WarehouseId"
+                           asp-route-Status="@Model.Status"
+                           asp-route-FromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-PageSize="@Model.PageSize"
+                           asp-route-PageNumber="@(Model.PageNumber + 1)"
+                           class="gr-page-btn">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="gr-page-btn disabled">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    }
+
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+<style>
+
+    /* PAGE LAYOUT */
+
+    .goods-receipts-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .gr-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .gr-page-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .gr-page-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    /* BUTTONS */
+
+    .gr-primary-btn,
+    .gr-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+        white-space: nowrap;
+    }
+
+    .gr-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #fff;
+    }
+
+        .gr-primary-btn:hover {
+            background: #182433;
+            border-color: #182433;
+            color: #fff;
+        }
+
+    .gr-secondary-btn {
+        background: #fff;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+        .gr-secondary-btn:hover {
+            background: #F5F6F8;
+            color: #26313D;
+        }
+
+    /* ALERTS */
+
+    .gr-alert {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+
+    .gr-alert-success {
+        background: #EDF6F1;
+        border: 1px solid #D4E9DC;
+        color: #287A57;
+    }
+
+    .gr-alert-error {
+        background: #FBEEEE;
+        border: 1px solid #F0D5D5;
+        color: #BD4545;
+    }
+
+    /* FILTER CARD */
+
+    .gr-filter-card,
+    .gr-table-card {
+        background: #fff;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+
+    .gr-filter-card {
+        padding: 19px;
+    }
+
+    .gr-section-heading {
+        margin-bottom: 18px;
+    }
+
+        .gr-section-heading h5,
+        .gr-table-header h5 {
+            margin: 0 0 5px;
+            color: #26313D;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .gr-section-heading p,
+        .gr-table-header p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+  
+    /* FILTER ROW */
+
+    .gr-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .gr-filter-group {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .gr-filter-group.gr-search-group {
+            flex: 1.4 1 0;
+        }
+
+    .gr-filter-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .gr-filter-control {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 8px 7px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #fff;
+        color: #26313D;
+        font-size: 11px;
+        outline: none;
+    }
+
+        .gr-filter-control:focus {
+            border-color: #263B50;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, .08);
+        }
+
+    .gr-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+        .gr-filter-actions .gr-primary-btn,
+        .gr-filter-actions .gr-secondary-btn {
+            height: 40px;
+            min-height: 40px;
+            padding: 0 10px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+    /* Small screens: horizontal scrolling instead of wrapping */
+
+    .gr-filter-card {
+        overflow-x: auto;
+    }
+
+        .gr-filter-card form {
+            min-width: 1050px;
+        }
+
+
+    /* TABLE HEADER */
+
+    .gr-table-card {
+        overflow: hidden;
+    }
+
+    .gr-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 19px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .gr-total-count {
+        color: #7B8794;
+        font-size: 12px;
+    }
+
+        .gr-total-count strong {
+            color: #26313D;
+            font-weight: 700;
+        }
+
+    /* TABLE */
+
+    .gr-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+        .gr-table thead th {
+            padding: 13px 16px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E5E9EE;
+            color: #687684;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .gr-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #EEF0F2;
+            color: #52606D;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .gr-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .gr-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .gr-receipt-number strong {
+        color: #26313D;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .gr-items-count {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 27px;
+        padding: 5px 8px;
+        border-radius: 4px;
+        background: #EEF2F6;
+        color: #344F69;
+        font-weight: 700;
+    }
+
+    .gr-quantity {
+        color: #26313D !important;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* STATUS */
+
+    .gr-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .gr-status-pending {
+        background: #FFF4D9;
+        color: #A87513;
+    }
+
+    .gr-status-approved {
+        background: #EDF6F1;
+        color: #287A57;
+    }
+
+    .gr-status-rejected {
+        background: #FCEEEE;
+        color: #BD4545;
+    }
+
+    .gr-status-default {
+        background: #EEF1F4;
+        color: #687684;
+    }
+
+    /* ACTIONS */
+
+    .gr-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .gr-action-btn {
+        width: 31px;
+        height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #fff;
+        color: #52606D;
+        font-size: 13px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .gr-action-btn:hover {
+            background: #F5F6F8;
+            color: #263B50;
+            border-color: #CBD3DC;
+        }
+
+    /* EMPTY STATE */
+
+    .gr-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .gr-empty-state i {
+            display: block;
+            margin-bottom: 13px;
+            color: #B5BEC7;
+            font-size: 34px;
+        }
+
+        .gr-empty-state h6 {
+            margin-bottom: 6px;
+            color: #26313D;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .gr-empty-state p {
+            margin: 0;
+            color: #87929D;
+            font-size: 12px;
+        }
+
+    /* PAGINATION */
+
+    .gr-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 19px;
+        border-top: 1px solid #E5E9EE;
+    }
+
+    .gr-pagination-info {
+        color: #87929D;
+        font-size: 12px;
+    }
+
+        .gr-pagination-info strong {
+            color: #26313D;
+        }
+
+    .gr-pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .gr-page-btn,
+    .gr-page-number {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        background: #fff;
+        color: #52606D;
+        font-size: 11px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .gr-page-btn:hover,
+        .gr-page-number:hover {
+            background: #F5F6F8;
+            color: #263B50;
+        }
+
+        .gr-page-number.active {
+            background: #263B50;
+            border-color: #263B50;
+            color: #fff;
+        }
+
+        .gr-page-btn.disabled {
+            opacity: .45;
+            pointer-events: none;
+        }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 768px) {
+
+        .gr-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .gr-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .gr-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .gr-pagination-buttons {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .gr-filter-group {
+            flex: 1 1 100%;
+        }
+
+        .gr-filter-actions {
+            width: 100%;
+        }
+
+            .gr-filter-actions .gr-primary-btn,
+            .gr-filter-actions .gr-secondary-btn {
+                flex: 1;
+            }
+
+        .gr-filter-card {
+            padding: 14px;
+        }
+    }
+
+</style>

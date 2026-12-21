@@ -70,16 +70,23 @@
 
                 <div class="products-filter-group">
                     <label class="products-filter-label" for="CategoryId">
-                        Category ID
+                        Category
                     </label>
 
-                    <input type="number"
-                           id="CategoryId"
-                           name="CategoryId"
-                           value="@Model.Filter.CategoryId"
-                           min="1"
-                           class="products-filter-control"
-                           placeholder="Category ID" />
+                    <select id="CategoryId"
+                            name="CategoryId"
+                            class="products-filter-control">
+
+                        <option value="">All Categories</option>
+
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Value"
+                                    selected="@(Model.Filter.CategoryId?.ToString() == category.Value)">
+                                @category.Text
+                            </option>
+                        }
+                    </select>
                 </div>
 
                 <div class="products-filter-group">

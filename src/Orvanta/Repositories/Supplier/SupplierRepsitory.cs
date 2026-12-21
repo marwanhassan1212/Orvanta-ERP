@@ -107,5 +107,31 @@ namespace Orvanta.Repositories.Implementations
                 }).FirstOrDefaultAsync();
         }
 
+        // Search Active Suppliers For Purchase Order
+        public async Task<List<Supplier>> SearchForPurchaseAsync(string term)
+        {
+            term = term.Trim();
+
+            return await _context.Suppliers
+                .AsNoTracking()
+                .Where(s =>
+                    s.IsActive &&
+                    (
+                        s.Name.Contains(term) ||
+                        (s.Email != null && s.Email.Contains(term)) ||
+                        (s.Phone != null && s.Phone.Contains(term)) ||
+                        (s.TaxNumber != null && s.TaxNumber.Contains(term))
+                    )).OrderBy(s => s.Name)
+                .ThenBy(s => s.Id).Take(20).ToListAsync();
+        }
+
+        public async Task<IEnumerable<Supplier>> GetAllForDropdownAsync()
+        {
+            return await _context.Suppliers
+                .Where(s => s.IsActive)
+                .OrderBy(s => s.Name)
+                .ToListAsync();
+        }
+
     }
 }

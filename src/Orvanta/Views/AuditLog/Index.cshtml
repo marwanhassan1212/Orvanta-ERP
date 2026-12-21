@@ -1,0 +1,344 @@
+﻿@model Orvanta.ViewModels.AuditLogs.AuditLogIndexViewModel
+
+@{
+    ViewData["Title"] = "Audit Logs";
+    ViewData["Subtitle"] = "Monitor and review system activities";
+
+    var startRecord = Model.TotalRecords == 0
+        ? 0
+        : ((Model.CurrentPage - 1) * Model.PageSize) + 1;
+
+    var endRecord = Math.Min(
+        Model.CurrentPage * Model.PageSize,
+        Model.TotalRecords);
+}
+
+<div class="products-page">
+
+    <!-- Header -->
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Audit Logs</h2>
+            <p class="products-page-subtitle">
+                Monitor user activities and track system changes.
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="products-stats-grid">
+
+        <div class="products-stat-card">
+            <div class="products-stat-info">
+                <span class="products-stat-label">Total Records</span>
+                <h3 class="products-stat-value">
+                    @Model.TotalRecords
+                </h3>
+            </div>
+        </div>
+
+        <div class="products-stat-card">
+            <div class="products-stat-info">
+                <span class="products-stat-label">Current Page</span>
+                <h3 class="products-stat-value">
+                    @Model.CurrentPage / @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
+                </h3>
+            </div>
+        </div>
+
+        <div class="products-stat-card">
+            <div class="products-stat-info">
+                <span class="products-stat-label">Displayed Records</span>
+                <h3 class="products-stat-value">
+                    @Model.AuditLogs.Count
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="products-content-card">
+
+        <div class="products-section-header">
+            <div>
+                <h3 class="products-section-title">Filter Audit Logs</h3>
+                <p class="products-section-subtitle">
+                    Search and filter recorded system activities.
+                </p>
+            </div>
+        </div>
+
+        <form asp-action="Index"
+              asp-controller="AuditLogs"
+              method="get">
+
+            <div class="products-form-grid">
+
+                <div class="form-group">
+                    <label asp-for="SearchTerm" class="form-label">
+                        Search
+                    </label>
+
+                    <input asp-for="SearchTerm"
+                           class="form-control"
+                           placeholder="Search user, action, entity or IP..." />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Action" class="form-label">
+                        Action
+                    </label>
+
+                    <select asp-for="Action"
+                            asp-items="Model.Actions"
+                            class="form-select">
+                        <option value="">All Actions</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EntityType" class="form-label">
+                        Entity Type
+                    </label>
+
+                    <select asp-for="EntityType"
+                            asp-items="Model.EntityTypes"
+                            class="form-select">
+                        <option value="">All Entities</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="UserId" class="form-label">
+                        User
+                    </label>
+
+                    <select asp-for="UserId"
+                            asp-items="Model.Users"
+                            class="form-select">
+                        <option value="">All Users</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FromDate" class="form-label">
+                        From Date
+                    </label>
+
+                    <input asp-for="FromDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ToDate" class="form-label">
+                        To Date
+                    </label>
+
+                    <input asp-for="ToDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <input type="hidden"
+                       name="PageSize"
+                       value="@Model.PageSize" />
+
+            </div>
+
+            <div class="products-form-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                    Apply Filters
+                </button>
+
+                <a asp-action="Index"
+                   asp-controller="AuditLogs"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="products-content-card">
+
+        <div class="products-section-header">
+            <div>
+                <h3 class="products-section-title">Activity History</h3>
+                <p class="products-section-subtitle">
+                    Showing @startRecord - @endRecord of @Model.TotalRecords records
+                </p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table products-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>USER</th>
+                        <th>ACTION</th>
+                        <th>ENTITY</th>
+                        <th>ENTITY ID</th>
+                        <th>IP ADDRESS</th>
+                        <th>DATE & TIME (UTC)</th>
+                        <th class="text-end">ACTION</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.AuditLogs.Any())
+                    {
+                        foreach (var log in Model.AuditLogs)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="product-name">
+                                        @log.UserName
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @switch (log.Action.ToLower())
+                                    {
+                                        case "create":
+                                            <span class="badge bg-success-subtle text-success">
+                                                Create
+                                            </span>
+                                            break;
+
+                                        case "update":
+                                            <span class="badge bg-primary-subtle text-primary">
+                                                Update
+                                            </span>
+                                            break;
+
+                                        case "delete":
+                                            <span class="badge bg-danger-subtle text-danger">
+                                                Delete
+                                            </span>
+                                            break;
+
+                                        default:
+                                            <span class="badge bg-secondary-subtle text-secondary">
+                                                @log.Action
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td>
+                                    <span class="text-muted">
+                                        @log.EntityType
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="fw-semibold">
+                                        #@log.EntityId
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(log.IpAddress ?? "N/A")
+                                </td>
+
+                                <td>
+                                    @log.CreatedAt.ToString("dd MMM yyyy, hh:mm:ss tt")
+                                </td>
+
+                                <td class="text-end">
+                                    <a asp-action="Details"
+                                       asp-route-id="@log.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="bi bi-journal-text fs-2 text-muted"></i>
+
+                                <h5 class="mt-3">No Audit Logs Found</h5>
+
+                                <p class="text-muted mb-0">
+                                    No activities match your current filters.
+                                </p>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="products-pagination">
+
+                <div class="pagination-info">
+                    Page @Model.CurrentPage of @Model.TotalPages
+                </div>
+
+                <div class="pagination-controls">
+
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-CurrentPage="@(Model.CurrentPage - 1)"
+                           asp-route-PageSize="@Model.PageSize"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-Action="@Model.Action"
+                           asp-route-EntityType="@Model.EntityType"
+                           asp-route-UserId="@Model.UserId"
+                           asp-route-FromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </a>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-CurrentPage="@(Model.CurrentPage + 1)"
+                           asp-route-PageSize="@Model.PageSize"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-Action="@Model.Action"
+                           asp-route-EntityType="@Model.EntityType"
+                           asp-route-UserId="@Model.UserId"
+                           asp-route-FromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-ToDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           class="btn btn-outline-secondary btn-sm">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>

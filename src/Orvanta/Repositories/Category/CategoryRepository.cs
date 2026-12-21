@@ -43,7 +43,7 @@ namespace Orvanta.Repositories.Implementations
 
             // Sorting
             var isDescending = string.Equals(filter.SortDirection,
-                "desc", StringComparison.OrdinalIgnoreCase);
+                "descending", StringComparison.OrdinalIgnoreCase);
 
             IOrderedQueryable<Category> orderedQuery = filter.SortBy?.Trim().ToLowerInvariant() switch
             {

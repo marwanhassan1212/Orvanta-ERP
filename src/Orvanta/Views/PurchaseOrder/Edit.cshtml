@@ -1,0 +1,957 @@
+﻿@model Orvanta.ViewModels.Purchasing.PurchaseOrderEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Purchase Order";
+
+    var selectedSupplier = Model.Suppliers
+        .FirstOrDefault(x => x.Value == Model.SupplierId.ToString())?.Text ?? "";
+}
+
+<style>
+    .purchase-page {
+        max-width: 1250px;
+        margin: 0 auto;
+        padding: 24px 12px 45px;
+        color: #26313D;
+    }
+
+    .purchase-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+        .purchase-header h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin: 0 0 7px;
+            color: #263B50;
+        }
+
+        .purchase-header p {
+            color: #7B8794;
+            margin: 0;
+            font-size: 14px;
+        }
+
+    .purchase-back-btn,
+    .purchase-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 17px;
+        border: 1px solid #DCE2E8;
+        border-radius: 7px;
+        color: #435466;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        background: #fff;
+        transition: .2s;
+    }
+
+        .purchase-back-btn:hover,
+        .purchase-cancel-btn:hover {
+            background: #F3F6F8;
+            color: #263B50;
+        }
+
+    .purchase-card {
+        background: #fff;
+        border: 1px solid #E4E9EE;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(38, 59, 80, .035);
+    }
+
+    .purchase-section-title {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 24px;
+    }
+
+    .purchase-section-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: #EDF2F6;
+        color: #263B50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .purchase-section-title h4 {
+        margin: 0 0 5px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #263B50;
+    }
+
+    .purchase-section-title p {
+        margin: 0;
+        font-size: 12px;
+        color: #8A96A3;
+    }
+
+    .purchase-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .purchase-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .purchase-label {
+        color: #435466;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .purchase-input {
+        width: 100%;
+        min-height: 43px;
+        border: 1px solid #DCE3E9;
+        border-radius: 7px;
+        padding: 10px 12px;
+        color: #26313D;
+        background: #fff;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+        .purchase-input:focus {
+            border-color: #526F89;
+            box-shadow: 0 0 0 3px rgba(82, 111, 137, .10);
+        }
+
+        .purchase-input::placeholder {
+            color: #A3ADB7;
+        }
+
+        .purchase-input.is-invalid {
+            border-color: #DC3545;
+        }
+
+    .purchase-textarea {
+        resize: vertical;
+        min-height: 110px;
+    }
+
+    .purchase-search-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .purchase-search-results {
+        display: none;
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: #fff;
+        border: 1px solid #DCE3E9;
+        border-radius: 8px;
+        box-shadow: 0 7px 20px rgba(38, 59, 80, .12);
+        max-height: 230px;
+        overflow-y: auto;
+    }
+
+    .purchase-search-result {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        padding: 12px 14px;
+        border: 0;
+        border-bottom: 1px solid #EDF0F3;
+        background: #fff;
+        text-align: left;
+        cursor: pointer;
+        transition: background .15s;
+    }
+
+        .purchase-search-result:last-child {
+            border-bottom: 0;
+        }
+
+        .purchase-search-result:hover {
+            background: #F3F6F8;
+        }
+
+        .purchase-search-result strong {
+            color: #263B50;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .purchase-search-result small {
+            color: #8A96A3;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+    .purchase-search-empty {
+        padding: 14px;
+        text-align: center;
+        font-size: 12px;
+        color: #8995A1;
+    }
+
+    .purchase-items-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+        .purchase-items-header .purchase-section-title {
+            margin-bottom: 0;
+        }
+
+    .purchase-add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 0;
+        border-radius: 7px;
+        padding: 11px 16px;
+        background: #263B50;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+        .purchase-add-btn:hover {
+            background: #344F69;
+        }
+
+    .purchase-item {
+        border: 1px solid #E4E9EE;
+        border-radius: 9px;
+        padding: 20px;
+        margin-bottom: 15px;
+        background: #FBFCFD;
+        transition: border-color .2s;
+    }
+
+    .purchase-item-invalid {
+        border-color: #DC3545;
+    }
+
+    .purchase-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+        .purchase-item-header h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            color: #344B61;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+            .purchase-item-header h5 i {
+                font-size: 16px;
+            }
+
+    .purchase-remove-btn {
+        width: 34px;
+        height: 34px;
+        border: 1px solid #F0D9DC;
+        border-radius: 7px;
+        background: #FFF8F8;
+        color: #C34E5A;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .purchase-remove-btn:hover {
+            background: #FCE9EB;
+            border-color: #E8BFC4;
+        }
+
+    .purchase-item-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 15px;
+    }
+
+    .purchase-item-total {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 15px;
+        padding-top: 15px;
+        margin-top: 18px;
+        border-top: 1px solid #E8EDF1;
+        color: #73808D;
+        font-size: 12px;
+    }
+
+        .purchase-item-total strong {
+            color: #263B50;
+            font-size: 14px;
+            font-weight: 700;
+            min-width: 115px;
+            text-align: right;
+        }
+
+    .purchase-empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        border: 1px dashed #D9E0E6;
+        border-radius: 8px;
+        color: #8995A1;
+    }
+
+        .purchase-empty-state i {
+            font-size: 30px;
+            display: block;
+            margin-bottom: 12px;
+            color: #A8B3BD;
+        }
+
+        .purchase-empty-state p {
+            margin: 0 0 5px;
+            color: #526171;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .purchase-empty-state span {
+            font-size: 12px;
+        }
+
+    .purchase-summary-card {
+        background: #F9FBFC;
+    }
+
+    .purchase-summary-content {
+        max-width: 430px;
+        margin-left: auto;
+    }
+
+    .purchase-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        color: #71808D;
+        font-size: 13px;
+    }
+
+        .purchase-summary-row strong {
+            color: #344B61;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+    .purchase-summary-divider {
+        border-top: 1px solid #DCE3E9;
+        margin: 5px 0;
+    }
+
+    .purchase-grand-total {
+        padding-top: 17px;
+    }
+
+        .purchase-grand-total span {
+            color: #263B50;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .purchase-grand-total strong {
+            color: #263B50;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+    .purchase-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .purchase-submit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border: 0;
+        border-radius: 7px;
+        background: #263B50;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .purchase-submit-btn:hover {
+            background: #344F69;
+        }
+
+    .purchase-validation-summary {
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .field-validation-error {
+        font-size: 11px;
+        color: #DC3545;
+    }
+
+    .field-validation-valid {
+        display: block;
+        min-height: 0;
+    }
+
+    @@media (max-width: 992px) {
+        .purchase-item-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .purchase-page {
+            padding: 16px 8px 30px;
+        }
+
+        .purchase-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .purchase-card {
+            padding: 18px;
+        }
+
+        .purchase-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .purchase-items-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .purchase-item-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .purchase-summary-content {
+            max-width: 100%;
+        }
+
+        .purchase-form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .purchase-submit-btn,
+        .purchase-cancel-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="purchase-page">
+
+    <div class="purchase-header">
+        <div>
+            <h2>Edit Purchase Order</h2>
+            <p>Update supplier information and purchase order items.</p>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="purchase-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Details
+        </a>
+    </div>
+
+    <form asp-action="Edit"
+          method="post"
+          id="purchaseOrderForm"
+          data-products-url="@Url.Action("SearchProducts", "PurchaseOrder")"
+          data-suppliers-url="@Url.Action("SearchSuppliers", "PurchaseOrder")">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger purchase-validation-summary">
+        </div>
+
+        <!-- Supplier Information -->
+        <section class="purchase-card">
+
+            <div class="purchase-section-title">
+                <div class="purchase-section-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <div>
+                    <h4>Supplier Information</h4>
+                    <p>Select the supplier for this purchase order.</p>
+                </div>
+            </div>
+
+            <div class="purchase-form-group">
+                <label class="purchase-label" for="supplierSearch">
+                    Supplier <span class="text-danger">*</span>
+                </label>
+
+                <input type="hidden"
+                       asp-for="SupplierId"
+                       id="SupplierId" />
+
+                <div class="purchase-search-wrapper">
+                    <input type="text"
+                           id="supplierSearch"
+                           class="purchase-input"
+                           placeholder="Search supplier by name, email or phone..."
+                           value="@selectedSupplier"
+                           autocomplete="off" />
+
+                    <div id="supplierSearchResults"
+                         class="purchase-search-results">
+                    </div>
+                </div>
+
+                <span asp-validation-for="SupplierId"
+                      class="text-danger">
+                </span>
+            </div>
+
+        </section>
+
+        <!-- Order Information -->
+        <section class="purchase-card">
+
+            <div class="purchase-section-title">
+                <div class="purchase-section-icon">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+
+                <div>
+                    <h4>Order Information</h4>
+                    <p>Purchase order dates and additional information.</p>
+                </div>
+            </div>
+
+            <div class="purchase-form-grid">
+
+                <div class="purchase-form-group">
+                    <label asp-for="OrderDate" class="purchase-label">
+                        Order Date <span class="text-danger">*</span>
+                    </label>
+
+                    <input asp-for="OrderDate"
+                           type="date"
+                           class="purchase-input" />
+
+                    <span asp-validation-for="OrderDate"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="purchase-form-group">
+                    <label asp-for="ExpectedDeliveryDate"
+                           class="purchase-label">
+                        Expected Delivery Date
+                    </label>
+
+                    <input asp-for="ExpectedDeliveryDate"
+                           type="date"
+                           class="purchase-input" />
+
+                    <span asp-validation-for="ExpectedDeliveryDate"
+                          class="text-danger">
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Purchase Items -->
+        <section class="purchase-card">
+
+            <div class="purchase-items-header">
+
+                <div class="purchase-section-title">
+                    <div class="purchase-section-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <div>
+                        <h4>Purchase Items</h4>
+                        <p>Add products and update their quantities and prices.</p>
+                    </div>
+                </div>
+
+                <button type="button"
+                        id="addPurchaseItem"
+                        class="purchase-add-btn">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Product
+                </button>
+
+            </div>
+
+            <div id="purchaseItemsContainer">
+
+                @for (int i = 0; i < Model.Items.Count; i++)
+                {
+                    var item = Model.Items[i];
+
+                    <div class="purchase-item" data-index="@i">
+
+                        <input type="hidden"
+                               name="Items[@i].Id"
+                               value="@item.Id"
+                               class="item-id" />
+
+                        <input type="hidden"
+                               name="Items[@i].ProductId"
+                               value="@item.ProductId"
+                               class="product-id" />
+
+                        <div class="purchase-item-header">
+                            <h5>
+                                <i class="bi bi-box"></i>
+                                Product <span class="item-number">@(i + 1)</span>
+                            </h5>
+
+                            <button type="button"
+                                    class="purchase-remove-btn remove-purchase-item">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+
+                        <div class="purchase-item-grid">
+
+                            <div class="purchase-form-group">
+                                <label class="purchase-label">
+                                    Product <span class="text-danger">*</span>
+                                </label>
+
+                                <div class="purchase-search-wrapper">
+                                    <input type="text"
+                                           class="purchase-input product-search"
+                                           value="@item.ProductName"
+                                           placeholder="Search product by name or SKU..."
+                                           autocomplete="off" />
+
+                                    <div class="purchase-search-results product-search-results">
+                                    </div>
+                                </div>
+
+                                <span class="text-danger field-validation-valid"
+                                      data-valmsg-for="Items[@i].ProductId"
+                                      data-valmsg-replace="true">
+                                </span>
+                            </div>
+
+                            <div class="purchase-form-group">
+                                <label class="purchase-label">
+                                    Quantity <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="number"
+                                       name="Items[@i].Quantity"
+                                       value="@item.Quantity"
+                                       class="purchase-input item-quantity"
+                                       min="0.001"
+                                       step="0.001" />
+
+                                <span class="text-danger field-validation-valid"
+                                      data-valmsg-for="Items[@i].Quantity"
+                                      data-valmsg-replace="true">
+                                </span>
+                            </div>
+
+                            <div class="purchase-form-group">
+                                <label class="purchase-label">
+                                    Unit Price (EGP) <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="number"
+                                       name="Items[@i].UnitPrice"
+                                       value="@item.UnitPrice"
+                                       class="purchase-input item-unit-price"
+                                       min="0.01"
+                                       step="0.01" />
+
+                                <span class="text-danger field-validation-valid"
+                                      data-valmsg-for="Items[@i].UnitPrice"
+                                      data-valmsg-replace="true">
+                                </span>
+                            </div>
+
+                            <div class="purchase-form-group">
+                                <label class="purchase-label">
+                                    Discount (EGP)
+                                </label>
+
+                                <input type="number"
+                                       name="Items[@i].Discount"
+                                       value="@item.Discount"
+                                       class="purchase-input item-discount"
+                                       min="0"
+                                       step="0.01" />
+
+                                <span class="text-danger field-validation-valid"
+                                      data-valmsg-for="Items[@i].Discount"
+                                      data-valmsg-replace="true">
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="purchase-item-total">
+                            <span>Line Total</span>
+                            <strong class="item-line-total">EGP 0.00</strong>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <div id="noPurchaseItems"
+                 class="purchase-empty-state"
+                 style="display:none;">
+
+                <i class="bi bi-cart-x"></i>
+                <p>No products added yet.</p>
+                <span>Click Add Product to add items to this purchase order.</span>
+
+            </div>
+
+        </section>
+
+        <!-- Financial Summary -->
+        <section class="purchase-card purchase-summary-card">
+
+            <div class="purchase-section-title">
+                <div class="purchase-section-icon">
+                    <i class="bi bi-calculator"></i>
+                </div>
+
+                <div>
+                    <h4>Financial Summary</h4>
+                    <p>Automatically calculated based on purchase items.</p>
+                </div>
+            </div>
+
+            <div class="purchase-summary-content">
+
+                <div class="purchase-summary-row">
+                    <span>Subtotal</span>
+                    <strong id="purchaseSubtotal">EGP 0.00</strong>
+                </div>
+
+                <div class="purchase-summary-row">
+                    <span>Total Discount</span>
+                    <strong id="purchaseTotalDiscount">EGP 0.00</strong>
+                </div>
+
+                <div class="purchase-summary-divider"></div>
+
+                <div class="purchase-summary-row purchase-grand-total">
+                    <span>Total Amount</span>
+                    <strong id="purchaseTotalAmount">EGP 0.00</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Notes -->
+        <section class="purchase-card">
+
+            <div class="purchase-section-title">
+                <div class="purchase-section-icon">
+                    <i class="bi bi-card-text"></i>
+                </div>
+
+                <div>
+                    <h4>Additional Notes</h4>
+                    <p>Add any additional information about this purchase order.</p>
+                </div>
+            </div>
+
+            <div class="purchase-form-group">
+
+                <label asp-for="Notes" class="purchase-label">
+                    Notes
+                </label>
+
+                <textarea asp-for="Notes"
+                          class="purchase-input purchase-textarea"
+                          rows="4"
+                          placeholder="Enter additional notes..."></textarea>
+
+                <span asp-validation-for="Notes"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- Actions -->
+        <div class="purchase-form-actions">
+
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="purchase-cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="purchase-submit-btn">
+                <i class="bi bi-check-lg"></i>
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- New Purchase Item Template -->
+<template id="purchaseItemTemplate">
+
+    <div class="purchase-item" data-index="__index__">
+
+        <input type="hidden"
+               name="Items[__index__].Id"
+               value=""
+               class="item-id" />
+
+        <input type="hidden"
+               name="Items[__index__].ProductId"
+               value=""
+               class="product-id" />
+
+        <div class="purchase-item-header">
+            <h5>
+                <i class="bi bi-box"></i>
+                Product <span class="item-number"></span>
+            </h5>
+
+            <button type="button"
+                    class="purchase-remove-btn remove-purchase-item">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+
+        <div class="purchase-item-grid">
+
+            <div class="purchase-form-group">
+                <label class="purchase-label">
+                    Product <span class="text-danger">*</span>
+                </label>
+
+                <div class="purchase-search-wrapper">
+                    <input type="text"
+                           class="purchase-input product-search"
+                           placeholder="Search product by name or SKU..."
+                           autocomplete="off" />
+
+                    <div class="purchase-search-results product-search-results">
+                    </div>
+                </div>
+
+                <span class="text-danger field-validation-valid"
+                      data-valmsg-for="Items[__index__].ProductId"
+                      data-valmsg-replace="true">
+                </span>
+            </div>
+
+            <div class="purchase-form-group">
+                <label class="purchase-label">
+                    Quantity <span class="text-danger">*</span>
+                </label>
+
+                <input type="number"
+                       name="Items[__index__].Quantity"
+                       value="1"
+                       class="purchase-input item-quantity"
+                       min="0.001"
+                       step="0.001" />
+            </div>
+
+            <div class="purchase-form-group">
+                <label class="purchase-label">
+                    Unit Price (EGP) <span class="text-danger">*</span>
+                </label>
+
+                <input type="number"
+                       name="Items[__index__].UnitPrice"
+                       value=""
+                       class="purchase-input item-unit-price"
+                       min="0.01"
+                       step="0.01" />
+            </div>
+
+            <div class="purchase-form-group">
+                <label class="purchase-label">
+                    Discount (EGP)
+                </label>
+
+                <input type="number"
+                       name="Items[__index__].Discount"
+                       value="0"
+                       class="purchase-input item-discount"
+                       min="0"
+                       step="0.01" />
+            </div>
+
+        </div>
+
+        <div class="purchase-item-total">
+            <span>Line Total</span>
+            <strong class="item-line-total">EGP 0.00</strong>
+        </div>
+
+    </div>
+
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/purchase-order-edit.js" asp-append-version="true"></script>
+}

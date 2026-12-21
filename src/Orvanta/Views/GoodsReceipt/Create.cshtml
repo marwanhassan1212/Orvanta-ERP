@@ -1,0 +1,389 @@
+﻿@model Orvanta.ViewModels.Purchasing.GoodsReceiptCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Goods Receipt";
+}
+
+<div class="gr-create-page">
+
+    <div class="gr-create-header">
+        <div>
+            <h2>Create Goods Receipt</h2>
+            <p>Receive products against an existing purchase order.</p>
+        </div>
+
+        <a asp-action="Index" class="gr-btn gr-btn-light">
+            <i class="bi bi-arrow-left"></i>
+            Back to Goods Receipts
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post" id="goodsReceiptForm">
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <!-- Receipt Information -->
+        <div class="gr-card">
+
+            <div class="gr-card-header">
+                <h5>Receipt Information</h5>
+            </div>
+
+            <div class="gr-card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="PurchaseOrderId" class="gr-label">
+                            Purchase Order <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="PurchaseOrderId"
+                                asp-items="Model.PurchaseOrders"
+                                class="form-select gr-input"
+                                id="purchaseOrderSelect">
+                            <option value="">Select Purchase Order</option>
+                        </select>
+
+                        <span asp-validation-for="PurchaseOrderId"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="WarehouseId" class="gr-label">
+                            Warehouse <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="WarehouseId"
+                                asp-items="Model.Warehouses"
+                                class="form-select gr-input">
+                            <option value="">Select Warehouse</option>
+                        </select>
+
+                        <span asp-validation-for="WarehouseId"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ReceiptDate" class="gr-label">
+                            Receipt Date <span class="text-danger">*</span>
+                        </label>
+
+                        <input asp-for="ReceiptDate"
+                               type="date"
+                               class="form-control gr-input" />
+
+                        <span asp-validation-for="ReceiptDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Notes" class="gr-label">
+                            Notes
+                        </label>
+
+                        <textarea asp-for="Notes"
+                                  class="form-control gr-input"
+                                  rows="2"
+                                  placeholder="Optional receipt notes..."></textarea>
+
+                        <span asp-validation-for="Notes"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Receipt Items -->
+        <div class="gr-card mt-4">
+
+            <div class="gr-card-header gr-items-header">
+                <div>
+                    <h5>Receipt Items</h5>
+                    <p>Select a purchase order to load its products.</p>
+                </div>
+
+                <span class="gr-items-count" id="itemsCount">0 Items</span>
+            </div>
+
+            <div id="itemsLoading" class="gr-loading d-none">
+                <div class="spinner-border spinner-border-sm"></div>
+                Loading purchase order items...
+            </div>
+
+            <div id="itemsError" class="alert alert-danger m-3 d-none"></div>
+
+            <div id="emptyItems" class="gr-empty-state">
+                <i class="bi bi-box-seam"></i>
+                <h6>No Items Available</h6>
+                <p>Select a purchase order to display its products.</p>
+            </div>
+
+            <div class="table-responsive d-none" id="itemsTableContainer">
+                <table class="table gr-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Ordered</th>
+                            <th>Previously Received</th>
+                            <th>Remaining</th>
+                            <th>Receiving Quantity</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="receiptItemsBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noRemainingItems" class="gr-empty-state d-none">
+                <i class="bi bi-check-circle"></i>
+                <h6>Nothing to Receive</h6>
+                <p>All products in this purchase order have already been received.</p>
+            </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="gr-form-actions">
+            <a asp-action="Index" class="gr-btn gr-btn-light">
+                Cancel
+            </a>
+
+            <button type="submit" class="gr-btn gr-btn-primary" id="submitButton">
+                <i class="bi bi-check-lg"></i>
+                Create Goods Receipt
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<style>
+    .gr-create-page {
+        color: #26313D;
+    }
+
+    .gr-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .gr-create-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 5px;
+            color: #263B50;
+        }
+
+        .gr-create-header p {
+            font-size: 13px;
+            color: #84909C;
+            margin: 0;
+        }
+
+    .gr-card {
+        background: #fff;
+        border: 1px solid #E8ECF0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .gr-card-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid #E8ECF0;
+    }
+
+        .gr-card-header h5 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #263B50;
+            margin: 0;
+        }
+
+    .gr-card-body {
+        padding: 22px 20px;
+    }
+
+    .gr-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #536273;
+        margin-bottom: 7px;
+    }
+
+    .gr-input {
+        font-size: 13px;
+        border: 1px solid #DDE3E9;
+        border-radius: 5px;
+        padding: 9px 12px;
+    }
+
+        .gr-input:focus {
+            border-color: #526E87;
+            box-shadow: 0 0 0 2px rgba(38, 59, 80, .08);
+        }
+
+    .gr-items-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .gr-items-header p {
+            color: #84909C;
+            font-size: 12px;
+            margin: 5px 0 0;
+        }
+
+    .gr-items-count {
+        background: #EEF2F6;
+        color: #263B50;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .gr-table {
+        font-size: 12px;
+        vertical-align: middle;
+        min-width: 900px;
+    }
+
+        .gr-table thead th {
+            background: #F7F9FB;
+            color: #647386;
+            font-weight: 600;
+            padding: 13px 15px;
+            border-bottom: 1px solid #E8ECF0;
+            white-space: nowrap;
+        }
+
+        .gr-table tbody td {
+            padding: 13px 15px;
+            border-color: #EEF1F4;
+        }
+
+    .gr-product-name {
+        font-weight: 600;
+        color: #263B50;
+    }
+
+    .gr-product-sku {
+        display: block;
+        font-size: 11px;
+        color: #84909C;
+        margin-top: 3px;
+    }
+
+    .gr-quantity-input {
+        width: 115px;
+        font-size: 12px;
+    }
+
+    .gr-item-notes {
+        min-width: 150px;
+        font-size: 12px;
+    }
+
+    .gr-empty-state {
+        text-align: center;
+        padding: 45px 20px;
+        color: #84909C;
+    }
+
+        .gr-empty-state i {
+            font-size: 30px;
+            color: #AAB5C0;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .gr-empty-state h6 {
+            font-size: 14px;
+            color: #263B50;
+            font-weight: 600;
+        }
+
+        .gr-empty-state p {
+            font-size: 12px;
+            margin: 5px 0 0;
+        }
+
+    .gr-loading {
+        padding: 25px;
+        text-align: center;
+        font-size: 13px;
+        color: #647386;
+    }
+
+    .gr-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .gr-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+
+    .gr-btn-primary {
+        background: #263B50;
+        color: #fff;
+    }
+
+        .gr-btn-primary:hover {
+            background: #1D2E40;
+            color: #fff;
+        }
+
+    .gr-btn-light {
+        background: #fff;
+        color: #536273;
+        border-color: #DDE3E9;
+    }
+
+        .gr-btn-light:hover {
+            background: #F7F9FB;
+            color: #263B50;
+        }
+
+    @@media (max-width: 768px) {
+        .gr-create-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .gr-form-actions {
+            flex-direction: column-reverse;
+        }
+
+            .gr-form-actions .gr-btn {
+                width: 100%;
+            }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/goods-receipts-create.js" asp-append-version="true"></script>
+}

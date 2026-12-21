@@ -157,19 +157,19 @@
                 <div class="sidebar-section">
                     <div class="sidebar-section-label">PURCHASING</div>
 
-                    <a asp-controller="PurchaseOrders" asp-action="Index"
+                    <a asp-controller="PurchaseOrder" asp-action="Index"
                        class="sidebar-link @(IsActive("PurchaseOrders") ? "active" : "")">
                         <i class="bi bi-cart-plus"></i>
                         <span>Purchase Orders</span>
                     </a>
 
-                    <a asp-controller="GoodsReceipts" asp-action="Index"
+                    <a asp-controller="GoodsReceipt" asp-action="Index"
                        class="sidebar-link @(IsActive("GoodsReceipts") ? "active" : "")">
                         <i class="bi bi-box-arrow-in-down"></i>
                         <span>Goods Receipts</span>
                     </a>
 
-                    <a asp-controller="PurchaseInvoices" asp-action="Index"
+                    <a asp-controller="PurchaseInvoice" asp-action="Index"
                        class="sidebar-link @(IsActive("PurchaseInvoices") ? "active" : "")">
                         <i class="bi bi-receipt"></i>
                         <span>Purchase Invoices</span>
@@ -267,7 +267,7 @@
                         <span>Notifications</span>
                     </a>
 
-                    <a asp-controller="AuditLogs" asp-action="Index"
+                    <a asp-controller="AuditLog " asp-action="Index"
                        class="sidebar-link @(IsActive("AuditLogs") ? "active" : "")">
                         <i class="bi bi-shield-check"></i>
                         <span>Audit Logs</span>

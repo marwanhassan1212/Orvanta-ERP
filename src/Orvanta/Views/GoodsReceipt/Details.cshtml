@@ -1,0 +1,543 @@
+﻿@model Orvanta.ViewModels.Purchasing.GoodsReceiptDetailsViewModel
+
+@{
+    ViewData["Title"] = "Goods Receipt Details";
+
+    var statusClass = Model.Status.ToString().ToLower() switch
+    {
+        "approved" => "gr-status-approved",
+        "rejected" => "gr-status-rejected",
+        _ => "gr-status-pending"
+    };
+}
+
+<div class="gr-details-page">
+
+    <div class="gr-details-header">
+        <div>
+            <h2>Goods Receipt Details</h2>
+            <p>View receipt information, received products and approval status.</p>
+        </div>
+
+        <a asp-action="Index" class="gr-btn gr-btn-light">
+            <i class="bi bi-arrow-left"></i>
+            Back to Goods Receipts
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Receipt Header -->
+    <div class="gr-card">
+
+        <div class="gr-card-header gr-main-header">
+            <div>
+                <span class="gr-muted-label">Receipt Number</span>
+                <h4>@Model.ReceiptNumber</h4>
+            </div>
+
+            <span class="gr-status @statusClass">
+                @Model.Status
+            </span>
+        </div>
+
+        <div class="gr-card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <span class="gr-info-label">Purchase Order</span>
+                    <div class="gr-info-value">@Model.PurchaseOrderNumber</div>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="gr-info-label">Supplier</span>
+                    <div class="gr-info-value">@Model.SupplierName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="gr-info-label">Warehouse</span>
+                    <div class="gr-info-value">@Model.WarehouseName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="gr-info-label">Receipt Date</span>
+                    <div class="gr-info-value">@Model.ReceiptDate.ToString("dd MMM yyyy")</div>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="gr-info-label">Received By</span>
+                    <div class="gr-info-value">@Model.ReceivedByName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="gr-info-label">Created At</span>
+                    <div class="gr-info-value">@Model.CreatedAt.ToString("dd MMM yyyy hh:mm tt")</div>
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <div class="gr-notes-section">
+                    <span class="gr-info-label">Notes</span>
+                    <p>@Model.Notes</p>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Receipt Items -->
+    <div class="gr-card mt-4">
+
+        <div class="gr-card-header gr-items-header">
+            <div>
+                <h5>Received Products</h5>
+                <p>Products and quantities recorded in this receipt.</p>
+            </div>
+
+            <span class="gr-items-count">
+                @Model.Items.Count Items
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table gr-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Ordered Quantity</th>
+                        <th>Previously Received</th>
+                        <th>Received Quantity</th>
+                        <th>Remaining Quantity</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="gr-product-name">
+                                        @item.ProductName
+                                    </span>
+
+                                    <span class="gr-product-sku">
+                                        @item.SKU
+                                    </span>
+                                </td>
+
+                                <td>@item.OrderedQuantity</td>
+
+                                <td>@item.PreviouslyReceivedQuantity</td>
+
+                                <td>
+                                    <span class="gr-received-quantity">
+                                        @item.ReceivedQuantity
+                                    </span>
+                                </td>
+
+                                <td>@item.RemainingQuantity</td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                No receipt items found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="gr-total-section">
+            <span>Total Received Quantity</span>
+            <strong>@Model.TotalReceivedQuantity</strong>
+        </div>
+
+    </div>
+
+    <!-- Approval Information -->
+    @if (Model.Status.ToString() == "Approved")
+    {
+        <div class="gr-card mt-4">
+            <div class="gr-card-header">
+                <h5>Approval Information</h5>
+            </div>
+
+            <div class="gr-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <span class="gr-info-label">Approved By</span>
+                        <div class="gr-info-value">
+                            @(Model.ApprovedByName ?? "-")
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="gr-info-label">Approved At</span>
+                        <div class="gr-info-value">
+                            @(Model.ApprovedAt?.ToString("dd MMM yyyy hh:mm tt") ?? "-")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Rejection Information -->
+    @if (Model.Status.ToString() == "Rejected")
+    {
+        <div class="gr-card mt-4">
+            <div class="gr-card-header">
+                <h5>Rejection Information</h5>
+            </div>
+
+            <div class="gr-card-body">
+                <span class="gr-info-label">Rejection Reason</span>
+                <p class="gr-rejection-reason">
+                    @(Model.RejectionReason ?? "No reason provided.")
+                </p>
+            </div>
+        </div>
+    }
+
+    <!-- Actions -->
+    @if (Model.Status.ToString() == "Pending")
+    {
+        <div class="gr-card mt-4">
+            <div class="gr-card-header">
+                <h5>Receipt Actions</h5>
+            </div>
+
+            <div class="gr-card-body">
+
+                <div class="gr-actions">
+
+                    <form asp-action="Approve" method="post"
+                          onsubmit="return confirm('Are you sure you want to approve this goods receipt?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        <button type="submit" class="gr-btn gr-btn-approve">
+                            <i class="bi bi-check-circle"></i>
+                            Approve Receipt
+                        </button>
+                    </form>
+
+                    <form asp-action="Reject" method="post" class="gr-reject-form">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="GoodsReceiptId"
+                               value="@Model.Id" />
+
+                        <div class="gr-reject-input">
+                            <label class="gr-info-label">Rejection Reason</label>
+
+                            <textarea name="RejectionReason"
+                                      class="form-control"
+                                      rows="2"
+                                      placeholder="Enter the reason for rejection..."
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit" class="gr-btn gr-btn-reject">
+                            <i class="bi bi-x-circle"></i>
+                            Reject Receipt
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+<style>
+    .gr-details-page {
+        color: #26313D;
+    }
+
+    .gr-details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .gr-details-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #263B50;
+            margin: 0 0 5px;
+        }
+
+        .gr-details-header p {
+            font-size: 13px;
+            color: #84909C;
+            margin: 0;
+        }
+
+    .gr-card {
+        background: #fff;
+        border: 1px solid #E8ECF0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .gr-card-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid #E8ECF0;
+    }
+
+    .gr-main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .gr-main-header h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #263B50;
+            margin: 5px 0 0;
+        }
+
+    .gr-muted-label,
+    .gr-info-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #84909C;
+        margin-bottom: 6px;
+    }
+
+    .gr-info-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: #263B50;
+    }
+
+    .gr-card-body {
+        padding: 22px 20px;
+    }
+
+    .gr-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .gr-status-pending {
+        background: #FFF5DC;
+        color: #A66B00;
+    }
+
+    .gr-status-approved {
+        background: #E4F5EA;
+        color: #23834A;
+    }
+
+    .gr-status-rejected {
+        background: #FCE8E8;
+        color: #C03939;
+    }
+
+    .gr-notes-section {
+        border-top: 1px solid #EEF1F4;
+        margin-top: 22px;
+        padding-top: 18px;
+    }
+
+        .gr-notes-section p,
+        .gr-rejection-reason {
+            font-size: 13px;
+            color: #536273;
+            margin: 0;
+        }
+
+    .gr-items-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .gr-items-header h5,
+        .gr-card-header h5 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #263B50;
+            margin: 0;
+        }
+
+        .gr-items-header p {
+            font-size: 12px;
+            color: #84909C;
+            margin: 5px 0 0;
+        }
+
+    .gr-items-count {
+        background: #EEF2F6;
+        color: #263B50;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .gr-table {
+        font-size: 12px;
+        vertical-align: middle;
+        min-width: 850px;
+    }
+
+        .gr-table thead th {
+            background: #F7F9FB;
+            color: #647386;
+            font-weight: 600;
+            padding: 13px 15px;
+            white-space: nowrap;
+            border-bottom: 1px solid #E8ECF0;
+        }
+
+        .gr-table tbody td {
+            padding: 13px 15px;
+            border-color: #EEF1F4;
+        }
+
+    .gr-product-name {
+        display: block;
+        font-weight: 600;
+        color: #263B50;
+    }
+
+    .gr-product-sku {
+        display: block;
+        font-size: 11px;
+        color: #84909C;
+        margin-top: 3px;
+    }
+
+    .gr-received-quantity {
+        font-weight: 700;
+        color: #23834A;
+    }
+
+    .gr-total-section {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 25px;
+        padding: 17px 20px;
+        background: #F7F9FB;
+        font-size: 12px;
+        color: #647386;
+    }
+
+        .gr-total-section strong {
+            font-size: 15px;
+            color: #263B50;
+        }
+
+    .gr-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .gr-reject-form {
+        border-top: 1px solid #EEF1F4;
+        padding-top: 18px;
+    }
+
+    .gr-reject-input {
+        max-width: 550px;
+        margin-bottom: 12px;
+    }
+
+        .gr-reject-input textarea {
+            font-size: 12px;
+        }
+
+    .gr-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+
+    .gr-btn-light {
+        background: #fff;
+        color: #536273;
+        border-color: #DDE3E9;
+    }
+
+    .gr-btn-approve {
+        background: #23834A;
+        color: #fff;
+    }
+
+    .gr-btn-reject {
+        background: #C03939;
+        color: #fff;
+    }
+
+    .gr-btn-approve:hover {
+        background: #196C3A;
+        color: #fff;
+    }
+
+    .gr-btn-reject:hover {
+        background: #A82F2F;
+        color: #fff;
+    }
+
+    @@media (max-width: 768px) {
+        .gr-details-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>

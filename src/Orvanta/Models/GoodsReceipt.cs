@@ -1,4 +1,6 @@
-﻿namespace Orvanta.Models
+﻿using Orvanta.Models.Enums;
+
+namespace Orvanta.Models
 {
     public class GoodsReceipt
     {
@@ -10,6 +12,11 @@
         public string? Notes { get; set; }
         public string ReceivedByUserId { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
+        public GoodsReceiptStatus Status { get; set; }
+        public string? ApprovedByUserId { get; set; }
+        public DateTime? ApprovedAt { get; set; }
+        public string? RejectionReason { get; set; }
+        public ApplicationUser? ApprovedByUser { get; set; }
         public PurchaseOrder PurchaseOrder { get; set; } = null!;
         public Warehouse Warehouse { get; set; } = null!;
         public ApplicationUser ReceivedByUser { get; set; } = null!;

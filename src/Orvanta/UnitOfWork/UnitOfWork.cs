@@ -20,6 +20,12 @@ namespace Orvanta.Repositories.Implementations
         public IStockTransferItemRepository StockTransferItems { get; }
         public IInventoryAdjustmentRepository InventoryAdjustments { get; }
         public IInventoryAdjustmentItemRepository InventoryAdjustmentItems { get; }
+        public IAuditLogRepository AuditLogs { get; }
+        public IPurchaseOrderRepository PurchaseOrders { get; }
+        public IPurchaseOrderItemRepository PurchaseOrderItems { get; }
+        public IGoodsReceiptRepository GoodsReceipts { get; }
+        public IGoodsReceiptItemRepository GoodsReceiptItems { get; }
+        public IPurchaseInvoiceRepository PurchaseInvoices { get; }
 
         public UnitOfWork(AppDbContext db,
             ICategoryRepository categoryRepository,
@@ -33,7 +39,13 @@ namespace Orvanta.Repositories.Implementations
             IStockTransferRepository stockTransferRepository,
             IStockTransferItemRepository stockTransferItemRepository,
             IInventoryAdjustmentRepository inventoryAdjustmentRepository,
-            IInventoryAdjustmentItemRepository inventoryAdjustmentItemRepository)
+            IInventoryAdjustmentItemRepository inventoryAdjustmentItemRepository,
+            IAuditLogRepository auditLogs,
+            IPurchaseOrderRepository purchaseOrders,
+            IPurchaseOrderItemRepository purchaseOrderItems,
+            IGoodsReceiptRepository goodsReceipts,
+            IGoodsReceiptItemRepository goodsReceiptItems,
+            IPurchaseInvoiceRepository purchaseInvoices)
         {
             _db = db;
             Categories = categoryRepository;
@@ -48,6 +60,12 @@ namespace Orvanta.Repositories.Implementations
             StockTransferItems = stockTransferItemRepository;
             InventoryAdjustments = inventoryAdjustmentRepository;
             InventoryAdjustmentItems = inventoryAdjustmentItemRepository;
+            AuditLogs = auditLogs;
+            PurchaseOrders = purchaseOrders;
+            PurchaseOrderItems = purchaseOrderItems;
+            GoodsReceipts = goodsReceipts;
+            GoodsReceiptItems = goodsReceiptItems;
+            PurchaseInvoices = purchaseInvoices;
         }
 
         public async Task<int> SaveChangesAsync()

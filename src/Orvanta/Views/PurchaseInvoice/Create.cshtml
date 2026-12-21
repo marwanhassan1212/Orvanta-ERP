@@ -1,0 +1,680 @@
+﻿
+@model Orvanta.ViewModels.Purchasing.PurchaseInvoiceCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Purchase Invoice";
+}
+
+<div class="pi-create-page">
+
+    <div class="pi-create-header">
+        <div>
+            <h2 class="pi-create-title">Create Purchase Invoice</h2>
+            <p class="pi-create-subtitle">
+                Create a supplier invoice from an approved goods receipt.
+            </p>
+        </div>
+
+        <a asp-controller="PurchaseInvoice"
+           asp-action="Index"
+           class="pi-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Invoices
+        </a>
+    </div>
+
+    <form asp-controller="PurchaseInvoice"
+          asp-action="Create"
+          method="post"
+          id="purchaseInvoiceForm">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="pi-validation-summary"></div>
+
+        @* Invoice Information *@
+        <div class="pi-create-card">
+
+            <div class="pi-card-heading">
+                <div>
+                    <h5>Invoice Information</h5>
+                    <p>Enter the supplier invoice details.</p>
+                </div>
+            </div>
+
+            <div class="pi-form-grid">
+
+                <div class="pi-form-group pi-form-full">
+                    <label asp-for="GoodsReceiptId" class="pi-form-label">
+                        Goods Receipt <span class="required">*</span>
+                    </label>
+
+                    <select asp-for="GoodsReceiptId"
+                            asp-items="Model.GoodsReceipts"
+                            class="pi-form-control"
+                            id="goodsReceiptSelect"
+                            data-items-url="@Url.Action("GetGoodsReceiptItems", "PurchaseInvoice")">
+                        <option value="">Select Goods Receipt</option>
+                    </select>
+
+                    <span asp-validation-for="GoodsReceiptId"
+                          class="pi-field-error"></span>
+                </div>
+
+                <div class="pi-form-group">
+                    <label class="pi-form-label">Supplier</label>
+                    <input type="text"
+                           id="supplierName"
+                           class="pi-form-control"
+                           value="@Model.SupplierName"
+                           placeholder="Will be loaded from receipt"
+                           readonly />
+                </div>
+
+                <div class="pi-form-group">
+                    <label class="pi-form-label">Goods Receipt Number</label>
+                    <input type="text"
+                           id="receiptNumber"
+                           class="pi-form-control"
+                           value="@Model.ReceiptNumber"
+                           placeholder="Will be loaded from receipt"
+                           readonly />
+                </div>
+
+             <div class="pi-form-group">
+                <label asp-for="SupplierInvoiceNumber" class="pi-form-label">
+                    Supplier Invoice Number
+                </label>
+
+                <input asp-for="SupplierInvoiceNumber"
+                       class="pi-form-control"
+                       placeholder="Enter supplier invoice number"
+                       autocomplete="off" />
+
+                <span asp-validation-for="SupplierInvoiceNumber"
+                      class="pi-field-error"></span>
+
+                <small style="margin-top: 5px; color: #87929D; font-size: 11px;">
+                    Enter the invoice reference provided by the supplier.
+                </small>
+            </div>
+
+
+                <div class="pi-form-group">
+                    <label asp-for="InvoiceDate" class="pi-form-label">
+                        Invoice Date <span class="required">*</span>
+                    </label>
+
+                    <input asp-for="InvoiceDate"
+                           type="date"
+                           class="pi-form-control" />
+
+                    <span asp-validation-for="InvoiceDate"
+                          class="pi-field-error"></span>
+                </div>
+
+                <div class="pi-form-group">
+                    <label asp-for="DueDate" class="pi-form-label">
+                        Due Date
+                    </label>
+
+                    <input asp-for="DueDate"
+                           type="date"
+                           class="pi-form-control" />
+
+                    <span asp-validation-for="DueDate"
+                          class="pi-field-error"></span>
+                </div>
+
+                <div class="pi-form-group">
+                    <label asp-for="Discount" class="pi-form-label">
+                        Invoice Discount (EGP)
+                    </label>
+
+                    <input asp-for="Discount"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="pi-form-control"
+                           id="invoiceDiscount" />
+
+                    <span asp-validation-for="Discount"
+                          class="pi-field-error"></span>
+                </div>
+
+            </div>
+        </div>
+
+        @* Receipt Items *@
+        <div class="pi-create-card">
+
+            <div class="pi-card-heading pi-items-heading">
+                <div>
+                    <h5>Invoice Items</h5>
+                    <p>
+                        Select the received products you want to include in this invoice.
+                    </p>
+                </div>
+
+                <span class="pi-items-count" id="selectedItemsCount">
+                    0 Selected
+                </span>
+            </div>
+
+            <div id="itemsEmptyState" class="pi-items-empty">
+                <i class="bi bi-box-seam"></i>
+                <h6>Select a Goods Receipt</h6>
+                <p>
+                    Choose an approved goods receipt to load its available products.
+                </p>
+            </div>
+
+            <div id="itemsLoading" class="pi-items-loading" hidden>
+                <span class="pi-spinner"></span>
+                Loading receipt items...
+            </div>
+
+            <div id="itemsError" class="pi-items-error" hidden></div>
+
+            <div class="table-responsive" id="itemsTableContainer" hidden>
+
+                <table class="pi-items-table">
+
+                    <thead>
+                        <tr>
+                            <th>Select</th>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Received</th>
+                            <th>Previously Invoiced</th>
+                            <th>Available</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Discount</th>
+                            <th>Tax</th>
+                            <th>Line Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="invoiceItemsBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        @* Invoice Summary *@
+        <div class="pi-create-card pi-summary-card">
+
+            <div class="pi-card-heading">
+                <div>
+                    <h5>Invoice Summary</h5>
+                    <p>Review the calculated invoice totals.</p>
+                </div>
+            </div>
+
+            <div class="pi-summary-content">
+
+                <div class="pi-summary-row">
+                    <span>Subtotal</span>
+                    <strong id="summarySubTotal">0.00 EGP</strong>
+                </div>
+
+                <div class="pi-summary-row">
+                    <span>Items Discount</span>
+                    <strong id="summaryItemsDiscount">0.00 EGP</strong>
+                </div>
+
+                <div class="pi-summary-row">
+                    <span>Invoice Discount</span>
+                    <strong id="summaryInvoiceDiscount">0.00 EGP</strong>
+                </div>
+
+                <div class="pi-summary-row">
+                    <span>Tax Amount</span>
+                    <strong id="summaryTax">0.00 EGP</strong>
+                </div>
+
+                <div class="pi-summary-total">
+                    <span>Total Amount</span>
+                    <strong id="summaryTotal">0.00 EGP</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        @* Form Actions *@
+        <div class="pi-create-actions">
+
+            <a asp-controller="PurchaseInvoice"
+               asp-action="Index"
+               class="pi-secondary-btn">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="pi-primary-btn"
+                    id="createInvoiceButton">
+                <i class="bi bi-check-lg"></i>
+                Create Invoice
+            </button>
+
+        </div>
+
+    </form>
+</div>
+
+<style>
+
+    .pi-create-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .pi-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .pi-create-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .pi-create-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    .pi-create-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .pi-card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .pi-card-heading h5 {
+        margin: 0 0 5px;
+        color: #26313D;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .pi-card-heading p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .pi-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .pi-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .pi-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .pi-form-label {
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .pi-form-label .required {
+        color: #BD4545;
+    }
+
+    .pi-form-control {
+        width: 100%;
+        height: 41px;
+        padding: 9px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pi-form-control:focus {
+        border-color: #263B50;
+        box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+    }
+
+    .pi-form-control[readonly] {
+        background: #F8F9FA;
+        color: #7B8794;
+    }
+
+    .pi-field-error {
+        margin-top: 5px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .pi-validation-summary {
+        margin-bottom: 18px;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+    .pi-validation-summary:empty {
+        display: none;
+    }
+
+    .pi-items-heading {
+        margin-bottom: 18px;
+    }
+
+    .pi-items-count {
+        padding: 6px 10px;
+        border-radius: 4px;
+        background: #EAF0F8;
+        color: #315F94;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .pi-items-empty {
+        padding: 45px 20px;
+        text-align: center;
+        border: 1px dashed #DCE2E8;
+        border-radius: 5px;
+        background: #FAFBFC;
+    }
+
+    .pi-items-empty i {
+        display: block;
+        margin-bottom: 12px;
+        color: #B5BEC7;
+        font-size: 32px;
+    }
+
+    .pi-items-empty h6 {
+        margin-bottom: 6px;
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .pi-items-empty p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .pi-items-loading {
+        padding: 25px;
+        text-align: center;
+        color: #687684;
+        font-size: 12px;
+    }
+
+    .pi-spinner {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        margin-right: 7px;
+        border: 2px solid #DCE2E8;
+        border-top-color: #263B50;
+        border-radius: 50%;
+        vertical-align: middle;
+        animation: pi-spin 0.7s linear infinite;
+    }
+
+    @@keyframes pi-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .pi-items-error {
+        padding: 12px 14px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FBEEEE;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+    .pi-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    .pi-items-table thead th {
+        padding: 12px 10px;
+        background: #F8F9FA;
+        border-bottom: 1px solid #E5E9EE;
+        color: #687684;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .pi-items-table tbody td {
+        padding: 11px 10px;
+        border-bottom: 1px solid #EEF0F2;
+        color: #52606D;
+        font-size: 11px;
+        vertical-align: middle;
+    }
+
+    .pi-items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .pi-items-table tbody tr:hover {
+        background: #FAFBFC;
+    }
+
+    .pi-item-checkbox {
+        width: 15px;
+        height: 15px;
+        accent-color: #263B50;
+        cursor: pointer;
+    }
+
+    .pi-item-input {
+        width: 85px;
+        height: 33px;
+        padding: 5px 7px;
+        border: 1px solid #E5E9EE;
+        border-radius: 4px;
+        color: #26313D;
+        font-size: 11px;
+        outline: none;
+    }
+
+    .pi-item-input:focus {
+        border-color: #263B50;
+    }
+
+    .pi-item-input:disabled {
+        background: #F3F5F7;
+        color: #A0AAB4;
+        cursor: not-allowed;
+    }
+
+    .pi-item-product {
+        color: #26313D;
+        font-weight: 600;
+    }
+
+    .pi-item-total {
+        color: #26313D !important;
+        font-weight: 700;
+    }
+
+    .pi-summary-card {
+        display: flex;
+        justify-content: space-between;
+        gap: 25px;
+    }
+
+    .pi-summary-card .pi-card-heading {
+        flex: 1;
+    }
+
+    .pi-summary-content {
+        width: 330px;
+        max-width: 100%;
+    }
+
+    .pi-summary-row,
+    .pi-summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 10px 0;
+        border-bottom: 1px solid #EEF0F2;
+        font-size: 12px;
+    }
+
+    .pi-summary-row span {
+        color: #7B8794;
+    }
+
+    .pi-summary-row strong {
+        color: #52606D;
+        font-weight: 600;
+    }
+
+    .pi-summary-total {
+        margin-top: 5px;
+        padding-top: 15px;
+        border-bottom: none;
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .pi-summary-total strong {
+        color: #263B50;
+        font-size: 17px;
+    }
+
+    .pi-create-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 25px;
+    }
+
+    .pi-primary-btn,
+    .pi-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .pi-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+    .pi-primary-btn:hover {
+        background: #182433;
+        border-color: #182433;
+        color: #FFFFFF;
+    }
+
+    .pi-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+    .pi-secondary-btn:hover {
+        background: #F5F6F8;
+        color: #26313D;
+    }
+
+    @@media (max-width: 768px) {
+        .pi-create-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .pi-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pi-form-full {
+            grid-column: auto;
+        }
+
+        .pi-summary-card {
+            flex-direction: column;
+        }
+
+        .pi-summary-content {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .pi-create-card {
+            padding: 14px;
+        }
+
+        .pi-create-actions {
+            flex-direction: column-reverse;
+        }
+
+        .pi-create-actions .pi-primary-btn,
+        .pi-create-actions .pi-secondary-btn {
+            width: 100%;
+        }
+    }
+
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/purchase-invoice-create.js"
+            asp-append-version="true"></script>
+}

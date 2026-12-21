@@ -76,8 +76,8 @@ namespace Orvanta.Repositories.Implementations
         // Get inventory stock by ID
         public async Task<InventoryStock?> GetByIdAsync(int id)
         {
-            return await _context.InventoryStocks.FirstOrDefaultAsync(s => s.Id == id);
-
+            return await _context.InventoryStocks.Include(s => s.Warehouse).Include(s => s.Product)
+                .FirstOrDefaultAsync(s => s.Id == id);
         }
 
         // Get inventory stock by Product and Warehouse

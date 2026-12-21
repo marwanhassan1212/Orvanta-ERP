@@ -21,13 +21,21 @@ namespace Orvanta.Data.Configurations
             builder.Property(gr => gr.Notes).HasMaxLength(1000);
             builder.Property(gr => gr.ReceivedByUserId).IsRequired();
             builder.Property(gr => gr.CreatedAt).IsRequired();
-
+            builder.Property(gr => gr.Status).IsRequired();
+            builder.Property(gr => gr.RejectionReason).HasMaxLength(1000);
 
             // Indexes
             builder.HasIndex(gr => gr.ReceiptNumber).IsUnique();
             builder.HasIndex(gr => gr.ReceiptDate);
             builder.HasIndex(gr => gr.PurchaseOrderId);
             builder.HasIndex(gr => gr.WarehouseId);
+            builder.HasIndex(gr => gr.Status);
+
+
+            builder.HasOne(gr => gr.ApprovedByUser)
+                .WithMany()
+                .HasForeignKey(gr => gr.ApprovedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Purchase Order Relationship
             builder.HasOne(gr => gr.PurchaseOrder).WithMany(po => po.GoodsReceipts)

@@ -1,0 +1,210 @@
+﻿@model Orvanta.ViewModels.AuditLogs.AuditLogDetailsViewModel
+
+@{
+    ViewData["Title"] = "Audit Log Details";
+    ViewData["Subtitle"] = "Review recorded system activity";
+
+    var actionClass = Model.Action.ToLower() switch
+    {
+        "create" => "bg-success-subtle text-success",
+        "update" => "bg-primary-subtle text-primary",
+        "delete" => "bg-danger-subtle text-danger",
+        _ => "bg-secondary-subtle text-secondary"
+    };
+}
+
+<div class="products-page">
+
+    <!-- Header -->
+    <div class="products-page-header">
+        <div>
+            <h2 class="products-page-title">Audit Log Details</h2>
+            <p class="products-page-subtitle">
+                Review the details of a recorded system activity.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Back to Audit Logs
+            </a>
+        </div>
+    </div>
+
+    <!-- Basic Information -->
+    <div class="products-content-card">
+
+        <div class="products-section-header">
+            <div>
+                <h3 class="products-section-title">
+                    Activity Information
+                </h3>
+                <p class="products-section-subtitle">
+                    General information about this recorded operation.
+                </p>
+            </div>
+
+            <span class="badge @actionClass fs-6">
+                @Model.Action
+            </span>
+        </div>
+
+        <div class="products-form-grid">
+
+            <div class="form-group">
+                <label class="form-label">Log ID</label>
+                <div class="form-control bg-light">
+                    #@Model.Id
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">User</label>
+                <div class="form-control bg-light">
+                    @Model.UserName
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">User ID</label>
+                <div class="form-control bg-light">
+                    @Model.UserId
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Action</label>
+                <div class="form-control bg-light">
+                    @Model.Action
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Entity Type</label>
+                <div class="form-control bg-light">
+                    @Model.EntityType
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Entity ID</label>
+                <div class="form-control bg-light">
+                    #@Model.EntityId
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">IP Address</label>
+                <div class="form-control bg-light">
+                    @(Model.IpAddress ?? "N/A")
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Created At (UTC)</label>
+                <div class="form-control bg-light">
+                    @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm:ss tt")
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Old Values -->
+    <div class="products-content-card">
+
+        <div class="products-section-header">
+            <div>
+                <h3 class="products-section-title">
+                    <i class="bi bi-clock-history text-secondary"></i>
+                    Previous Values
+                </h3>
+
+                <p class="products-section-subtitle">
+                    Data recorded before the operation.
+                </p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.OldValues))
+        {
+            <pre class="audit-json-block"><code>@Model.OldValues</code></pre>
+        }
+        else
+        {
+            <div class="text-center py-4">
+                <i class="bi bi-dash-circle fs-3 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">
+                    No previous values available.
+                </p>
+            </div>
+        }
+
+    </div>
+
+    <!-- New Values -->
+    <div class="products-content-card">
+
+        <div class="products-section-header">
+            <div>
+                <h3 class="products-section-title">
+                    <i class="bi bi-arrow-repeat text-primary"></i>
+                    New Values
+                </h3>
+
+                <p class="products-section-subtitle">
+                    Data recorded after the operation.
+                </p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.NewValues))
+        {
+            <pre class="audit-json-block"><code>@Model.NewValues</code></pre>
+        }
+        else
+        {
+            <div class="text-center py-4">
+                <i class="bi bi-dash-circle fs-3 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">
+                    No new values available.
+                </p>
+            </div>
+        }
+
+    </div>
+
+    <!-- Footer -->
+    <div class="products-form-actions">
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Audit Logs
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .audit-json-block {
+        background: #f8f9fa;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 0;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #374151;
+    }
+
+        .audit-json-block code {
+            font-family: Consolas, monospace;
+            color: inherit;
+        }
+</style>

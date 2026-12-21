@@ -15,6 +15,12 @@ namespace Orvanta.Repositories.Interfaces
         IStockTransferItemRepository StockTransferItems { get; }
         IInventoryAdjustmentRepository InventoryAdjustments { get; }
         IInventoryAdjustmentItemRepository InventoryAdjustmentItems { get; }
+        IAuditLogRepository AuditLogs { get; }
+        IPurchaseOrderRepository PurchaseOrders { get; }
+        IPurchaseOrderItemRepository PurchaseOrderItems { get; }
+        IGoodsReceiptRepository GoodsReceipts { get; }
+        IGoodsReceiptItemRepository GoodsReceiptItems { get; }
+        IPurchaseInvoiceRepository PurchaseInvoices { get; }
 
         Task<int> SaveChangesAsync();
 
