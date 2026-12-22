@@ -179,19 +179,19 @@
                 <div class="sidebar-section">
                     <div class="sidebar-section-label">SALES & DELIVERY</div>
 
-                    <a asp-controller="SalesOrders" asp-action="Index"
+                    <a asp-controller="SalesOrder" asp-action="Index"
                        class="sidebar-link @(IsActive("SalesOrders") ? "active" : "")">
                         <i class="bi bi-cart-check"></i>
                         <span>Sales Orders</span>
                     </a>
 
-                    <a asp-controller="SalesInvoices" asp-action="Index"
+                    <a asp-controller="SalesInvoice" asp-action="Index"
                        class="sidebar-link @(IsActive("SalesInvoices") ? "active" : "")">
                         <i class="bi bi-receipt-cutoff"></i>
                         <span>Sales Invoices</span>
                     </a>
 
-                    <a asp-controller="Deliveries" asp-action="Index"
+                    <a asp-controller="Delivery" asp-action="Index"
                        class="sidebar-link @(IsActive("Deliveries") ? "active" : "")">
                         <i class="bi bi-truck"></i>
                         <span>Deliveries</span>

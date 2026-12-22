@@ -1,0 +1,658 @@
+﻿
+@model Orvanta.ViewModels.Sales.SalesInvoiceCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Sales Invoice";
+}
+
+<div class="si-create-page">
+
+    <div class="si-create-header">
+        <div>
+            <h2 class="si-create-title">Create Sales Invoice</h2>
+            <p class="si-create-subtitle">
+                Create a customer invoice from a delivered sales order.
+            </p>
+        </div>
+
+        <a asp-controller="SalesInvoice"
+           asp-action="Index"
+           class="si-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Invoices
+        </a>
+    </div>
+
+    <form asp-controller="SalesInvoice"
+          asp-action="Create"
+          method="post"
+          id="salesInvoiceForm">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="si-validation-summary"></div>
+
+        @* Invoice Information *@
+
+        <div class="si-create-card">
+
+            <div class="si-card-heading">
+                <div>
+                    <h5>Invoice Information</h5>
+                    <p>Select a delivered sales order and enter invoice dates.</p>
+                </div>
+            </div>
+
+            <div class="si-form-grid">
+
+                <div class="si-form-group si-form-full">
+
+                    <label asp-for="SalesOrderId" class="si-form-label">
+                        Sales Order <span class="required">*</span>
+                    </label>
+
+                  <select asp-for="SalesOrderId"
+                        asp-items="ViewBag.InvoiceableSalesOrders"
+                        class="si-form-control"
+                        id="salesOrderSelect"
+                        data-details-url="@Url.Action("GetSalesOrderDetails", "SalesInvoice")">
+                    <option value="">Select an eligible Sales Order</option>
+                </select>
+
+                    <span asp-validation-for="SalesOrderId"
+                          class="si-field-error"></span>
+
+                  <small class="si-form-hint">
+                        Only sales orders with a picked-up, in-transit, or delivered delivery can be invoiced.
+                </small>
+
+                </div>
+
+                <div class="si-form-group">
+
+                    <label class="si-form-label">Customer</label>
+
+                    <input type="text"
+                           id="customerName"
+                           class="si-form-control"
+                           placeholder="Will be loaded from sales order"
+                           readonly />
+
+                </div>
+
+                <div class="si-form-group">
+
+                    <label class="si-form-label">Sales Order Number</label>
+
+                    <input type="text"
+                           id="orderNumber"
+                           class="si-form-control"
+                           placeholder="Will be loaded from sales order"
+                           readonly />
+
+                </div>
+
+                <div class="si-form-group">
+
+                    <label asp-for="InvoiceDate" class="si-form-label">
+                        Invoice Date <span class="required">*</span>
+                    </label>
+
+                    <input asp-for="InvoiceDate"
+                           type="date"
+                           class="si-form-control" />
+
+                    <span asp-validation-for="InvoiceDate"
+                          class="si-field-error"></span>
+
+                </div>
+
+                <div class="si-form-group">
+
+                    <label asp-for="DueDate" class="si-form-label">
+                        Due Date
+                    </label>
+
+                    <input asp-for="DueDate"
+                           type="date"
+                           class="si-form-control" />
+
+                    <span asp-validation-for="DueDate"
+                          class="si-field-error"></span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* Sales Order Items *@
+
+        <div class="si-create-card">
+
+            <div class="si-card-heading si-items-heading">
+
+                <div>
+                    <h5>Invoice Items</h5>
+                    <p>
+                        Products and quantities are loaded from the selected sales order.
+                    </p>
+                </div>
+
+                <span class="si-items-count" id="selectedItemsCount">
+                    0 Items
+                </span>
+
+            </div>
+
+            <div id="itemsEmptyState" class="si-items-empty">
+
+                <i class="bi bi-receipt"></i>
+
+                <h6>Select a Sales Order</h6>
+
+                <p>
+                    Choose a delivered sales order to load its products.
+                </p>
+
+            </div>
+
+            <div id="itemsLoading" class="si-items-loading" hidden>
+
+                <span class="si-spinner"></span>
+
+                Loading sales order items...
+
+            </div>
+
+            <div id="itemsError" class="si-items-error" hidden></div>
+
+            <div class="table-responsive"
+                 id="itemsTableContainer"
+                 hidden>
+
+                <table class="si-items-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Discount</th>
+                            <th>Line Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="invoiceItemsBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        @* Invoice Summary *@
+
+        <div class="si-create-card si-summary-card">
+
+            <div class="si-card-heading">
+                <div>
+                    <h5>Invoice Summary</h5>
+                    <p>Review the totals from the selected sales order.</p>
+                </div>
+            </div>
+
+            <div class="si-summary-content">
+
+                <div class="si-summary-row">
+                    <span>Subtotal</span>
+                    <strong id="summarySubTotal">0.00 EGP</strong>
+                </div>
+
+                <div class="si-summary-row">
+                    <span>Discount</span>
+                    <strong id="summaryDiscount">0.00 EGP</strong>
+                </div>
+
+                <div class="si-summary-row">
+                    <span>Tax Amount</span>
+                    <strong id="summaryTax">0.00 EGP</strong>
+                </div>
+
+                <div class="si-summary-total">
+                    <span>Total Amount</span>
+                    <strong id="summaryTotal">0.00 EGP</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        @* Form Actions *@
+
+        <div class="si-create-actions">
+
+            <a asp-controller="SalesInvoice"
+               asp-action="Index"
+               class="si-secondary-btn">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="si-primary-btn"
+                    id="createInvoiceButton">
+
+                <i class="bi bi-check-lg"></i>
+
+                Create Invoice
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+    .si-create-page {
+        width: 100%;
+        color: #26313D;
+    }
+
+    .si-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .si-create-title {
+        margin: 0 0 6px;
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .si-create-subtitle {
+        margin: 0;
+        color: #7B8794;
+        font-size: 13px;
+    }
+
+    .si-create-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .si-card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .si-card-heading h5 {
+        margin: 0 0 5px;
+        color: #26313D;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .si-card-heading p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .si-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .si-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .si-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .si-form-label {
+        margin-bottom: 7px;
+        color: #52606D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .si-form-label .required {
+        color: #BD4545;
+    }
+
+    .si-form-control {
+        width: 100%;
+        height: 41px;
+        padding: 9px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .si-form-control:focus {
+        border-color: #263B50;
+        box-shadow: 0 0 0 2px rgba(38, 59, 80, 0.08);
+    }
+
+    .si-form-control[readonly] {
+        background: #F8F9FA;
+        color: #7B8794;
+    }
+
+    .si-form-hint {
+        margin-top: 5px;
+        color: #87929D;
+        font-size: 11px;
+    }
+
+    .si-field-error {
+        margin-top: 5px;
+        color: #BD4545;
+        font-size: 11px;
+    }
+
+    .si-validation-summary {
+        margin-bottom: 18px;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+    .si-validation-summary:empty {
+        display: none;
+    }
+
+    .si-items-heading {
+        margin-bottom: 18px;
+    }
+
+    .si-items-count {
+        padding: 6px 10px;
+        border-radius: 4px;
+        background: #EAF0F8;
+        color: #315F94;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .si-items-empty {
+        padding: 45px 20px;
+        text-align: center;
+        border: 1px dashed #DCE2E8;
+        border-radius: 5px;
+        background: #FAFBFC;
+    }
+
+    .si-items-empty i {
+        display: block;
+        margin-bottom: 12px;
+        color: #B5BEC7;
+        font-size: 32px;
+    }
+
+    .si-items-empty h6 {
+        margin-bottom: 6px;
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .si-items-empty p {
+        margin: 0;
+        color: #87929D;
+        font-size: 12px;
+    }
+
+    .si-items-loading {
+        padding: 25px;
+        text-align: center;
+        color: #687684;
+        font-size: 12px;
+    }
+
+    .si-spinner {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        margin-right: 7px;
+        border: 2px solid #DCE2E8;
+        border-top-color: #263B50;
+        border-radius: 50%;
+        vertical-align: middle;
+        animation: si-spin 0.7s linear infinite;
+    }
+
+    @@keyframes si-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .si-items-error {
+        padding: 12px 14px;
+        border: 1px solid #F0D5D5;
+        border-radius: 5px;
+        background: #FBEEEE;
+        color: #BD4545;
+        font-size: 12px;
+    }
+
+    .si-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    .si-items-table thead th {
+        padding: 12px 10px;
+        background: #F8F9FA;
+        border-bottom: 1px solid #E5E9EE;
+        color: #687684;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .si-items-table tbody td {
+        padding: 11px 10px;
+        border-bottom: 1px solid #EEF0F2;
+        color: #52606D;
+        font-size: 11px;
+        vertical-align: middle;
+    }
+
+    .si-items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .si-items-table tbody tr:hover {
+        background: #FAFBFC;
+    }
+
+    .si-item-product {
+        color: #26313D !important;
+        font-weight: 600;
+    }
+
+    .si-item-total {
+        color: #26313D !important;
+        font-weight: 700;
+    }
+
+    .si-summary-card {
+        display: flex;
+        justify-content: space-between;
+        gap: 25px;
+    }
+
+    .si-summary-card .si-card-heading {
+        flex: 1;
+    }
+
+    .si-summary-content {
+        width: 330px;
+        max-width: 100%;
+    }
+
+    .si-summary-row,
+    .si-summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 10px 0;
+        border-bottom: 1px solid #EEF0F2;
+        font-size: 12px;
+    }
+
+    .si-summary-row span {
+        color: #7B8794;
+    }
+
+    .si-summary-row strong {
+        color: #52606D;
+        font-weight: 600;
+    }
+
+    .si-summary-total {
+        margin-top: 5px;
+        padding-top: 15px;
+        border-bottom: none;
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .si-summary-total strong {
+        color: #263B50;
+        font-size: 17px;
+    }
+
+    .si-create-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 25px;
+    }
+
+    .si-primary-btn,
+    .si-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .si-primary-btn {
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+    .si-primary-btn:hover {
+        background: #182433;
+        border-color: #182433;
+        color: #FFFFFF;
+    }
+
+    .si-primary-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .si-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+    .si-secondary-btn:hover {
+        background: #F5F6F8;
+        color: #26313D;
+    }
+
+    @@media (max-width: 768px) {
+
+        .si-create-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .si-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .si-form-full {
+            grid-column: auto;
+        }
+
+        .si-summary-card {
+            flex-direction: column;
+        }
+
+        .si-summary-content {
+            width: 100%;
+        }
+
+    }
+
+    @@media (max-width: 576px) {
+
+        .si-create-card {
+            padding: 14px;
+        }
+
+        .si-create-actions {
+            flex-direction: column-reverse;
+        }
+
+        .si-create-actions .si-primary-btn,
+        .si-create-actions .si-secondary-btn {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/sales-invoice-create.js"
+            asp-append-version="true"></script>
+
+}

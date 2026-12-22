@@ -1,0 +1,1090 @@
+﻿
+@model Orvanta.ViewModels.Deliveries.DeliveryCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Delivery";
+}
+
+<div class="sales-create-page">
+
+    <!-- Page Header -->
+    <div class="sales-create-header">
+        <div>
+            <div class="sales-breadcrumb">
+                <a asp-controller="Delivery" asp-action="Index">Deliveries</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Create Delivery</span>
+            </div>
+
+            <h2>Create Delivery</h2>
+            <p>Create a delivery for a sales order and assign its warehouse and driver.</p>
+        </div>
+
+        <a asp-controller="Delivery"
+           asp-action="Index"
+           class="sales-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Deliveries
+        </a>
+    </div>
+
+    <form asp-controller="Delivery"
+          asp-action="Create"
+          method="post"
+          id="deliveryForm">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger sales-validation-summary">
+        </div>
+
+        <div class="sales-create-layout">
+
+            <!-- Main Content -->
+            <div class="sales-create-main">
+
+                <!-- Delivery Information -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+                        <div class="sales-card-heading">
+                            <span class="sales-card-icon">
+                                <i class="bi bi-truck"></i>
+                            </span>
+
+                            <div>
+                                <h5>Delivery Information</h5>
+                                <p>Select the sales order, warehouse, driver and delivery date.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-form-grid">
+
+                       <div class="sales-form-group">
+                            <label asp-for="SalesOrderId" class="sales-form-label">
+                                Sales Order <span class="required-star">*</span>
+                            </label>
+
+                            <select asp-for="SalesOrderId"
+                                    asp-items="Model.SalesOrders"
+                                    class="form-select"
+                                    id="salesOrderSelect"
+                                    data-items-url="@Url.Action("GetSalesOrderItems", "Delivery")">
+
+                                <option value="">Select an Approved Sales Order</option>
+
+                            </select>
+
+                            <span asp-validation-for="SalesOrderId"
+                                  class="sales-validation-message"></span>
+                        </div>
+
+                            <div class="sales-form-group">
+                                <label asp-for="WarehouseId" class="sales-form-label">
+                                    Warehouse <span class="required-star">*</span>
+                                </label>
+
+                                <select asp-for="WarehouseId"
+                                asp-items="Model.Warehouses"
+                                class="sales-form-control"
+                                id="warehouseSelect">
+                            <option value="">Select a warehouse</option>
+                        </select>
+
+                                <span asp-validation-for="WarehouseId"
+                                      class="sales-validation-message"></span>
+                            </div>
+
+                            <div class="sales-form-group">
+                                <label asp-for="DriverId" class="sales-form-label">
+                                    Driver <span class="required-star">*</span>
+                                </label>
+
+                                <select asp-for="DriverId"
+                                        asp-items="Model.Drivers"
+                                        class="sales-form-control">
+                                    <option value="">Select a driver</option>
+                                </select>
+
+                                <span asp-validation-for="DriverId"
+                                      class="sales-validation-message"></span>
+                            </div>
+
+                            <div class="sales-form-group">
+                                <label asp-for="DeliveryDate" class="sales-form-label">
+                                    Delivery Date <span class="required-star">*</span>
+                                </label>
+
+                                <input asp-for="DeliveryDate"
+                                       type="date"
+                                       class="sales-form-control" />
+
+                                <span asp-validation-for="DeliveryDate"
+                                      class="sales-validation-message"></span>
+                            </div>
+
+                        </div>
+
+                        <!-- Sales Order Information -->
+                        <div class="delivery-order-info">
+
+                            <div>
+                                <span>Order Number</span>
+                                <strong id="orderNumber">@Model.OrderNumber</strong>
+                            </div>
+
+                            <div>
+                                <span>Customer</span>
+                                <strong id="customerName">@Model.CustomerName</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Delivery Items -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header sales-items-header">
+
+                        <div class="sales-card-heading">
+                            <span class="sales-card-icon">
+                                <i class="bi bi-box-seam"></i>
+                            </span>
+
+                            <div>
+                                <h5>Delivery Items</h5>
+                                <p>Select the quantities to deliver from the sales order.</p>
+                            </div>
+                        </div>
+
+                        <div class="sales-items-count">
+                            <span id="selectedItemsCount">0</span> Items
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div id="itemsPlaceholder" class="delivery-items-placeholder">
+                            <i class="bi bi-cart3"></i>
+                            <h6>Select a Sales Order</h6>
+                            <p>Choose a sales order to display its available items.</p>
+                        </div>
+
+                        <div class="table-responsive"
+                             id="itemsTableContainer"
+                             style="display:none;">
+
+                            <table class="delivery-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>SKU</th>
+                                        <th>Ordered</th>
+                                        <th>Previously Allocated</th>
+                                        <th>Remaining</th>
+                                        <th>Delivery Quantity</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="deliveryItemsBody">
+
+                                    @for (int i = 0; i < Model.Items.Count; i++)
+                                    {
+                                        <tr class="delivery-item-row">
+
+                                            <td>
+                                                <input type="hidden"
+                                                       asp-for="Items[i].SalesOrderItemId" />
+
+                                                <input type="hidden"
+                                                       asp-for="Items[i].ProductId" />
+
+                                                <input type="hidden"
+                                                       asp-for="Items[i].ProductName" />
+
+                                                <strong>@Model.Items[i].ProductName</strong>
+                                            </td>
+
+                                            <td>
+                                                @Model.Items[i].SKU
+
+                                                <input type="hidden"
+                                                       asp-for="Items[i].SKU" />
+                                            </td>
+
+                                            <td>
+                                                @Model.Items[i].OrderedQuantity
+
+                                                <input type="hidden"
+                                                       asp-for="Items[i].OrderedQuantity" />
+                                            </td>
+
+                                            <td>
+                                                @Model.Items[i].PreviouslyAllocatedQuantity
+
+                                                <input type="hidden"
+                                                       asp-for="Items[i].PreviouslyAllocatedQuantity" />
+                                            </td>
+
+                                            <td>
+                                                <strong class="delivery-remaining">
+                                                    @Model.Items[i].RemainingQuantity
+                                                </strong>
+
+                                                <input type="hidden"
+                                                       asp-for="Items[i].RemainingQuantity" />
+                                            </td>
+
+                                            <td>
+                                                <input asp-for="Items[i].Quantity"
+                                                       type="number"
+                                                       min="0"
+                                                       max="@Model.Items[i].RemainingQuantity"
+                                                       step="0.001"
+                                                       class="sales-form-control delivery-quantity-input"
+                                                       data-remaining="@Model.Items[i].RemainingQuantity" />
+
+                                                <span asp-validation-for="Items[i].Quantity"
+                                                      class="sales-validation-message"></span>
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="delivery-items-hint">
+                            <i class="bi bi-info-circle"></i>
+                            Only the remaining quantities from the selected sales order can be delivered.
+                        </div>
+
+                        <div class="delivery-items-footer"
+                             id="itemsFooter"
+                             style="display:none;">
+
+                            <div class="sales-overview-item">
+                                <span>Selected Items</span>
+                                <strong id="footerSelectedItemsCount">0</strong>
+                            </div>
+
+                            <div class="sales-overview-item">
+                                <span>Total Quantity</span>
+                                <strong id="totalQuantity">0.000</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+
+                        <div class="sales-card-heading">
+                            <span class="sales-card-icon">
+                                <i class="bi bi-chat-left-text"></i>
+                            </span>
+
+                            <div>
+                                <h5>Additional Notes</h5>
+                                <p>Provide any additional information about this delivery.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-form-group">
+
+                            <label asp-for="Notes" class="sales-form-label">
+                                Delivery Notes
+                            </label>
+
+                            <textarea asp-for="Notes"
+                                      class="sales-form-control sales-notes"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Enter delivery notes..."></textarea>
+
+                            <div class="sales-notes-footer">
+
+                                <span asp-validation-for="Notes"
+                                      class="sales-validation-message"></span>
+
+                                <span class="sales-character-count">
+                                    Maximum 1000 characters
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sales-create-sidebar">
+
+                <!-- Delivery Overview -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+
+                        <div class="sales-card-heading">
+                            <span class="sales-card-icon">
+                                <i class="bi bi-calculator"></i>
+                            </span>
+
+                            <div>
+                                <h5>Delivery Overview</h5>
+                                <p>Review the delivery before saving.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-overview-item">
+                            <span>Sales Order</span>
+                            <strong id="summaryOrderNumber">
+                                @(string.IsNullOrWhiteSpace(Model.OrderNumber) ? "-" : Model.OrderNumber)
+                            </strong>
+                        </div>
+
+                        <div class="sales-overview-item">
+                            <span>Selected Products</span>
+                            <strong id="summaryItemCount">0</strong>
+                        </div>
+
+                        <div class="sales-overview-item">
+                            <span>Total Quantity</span>
+                            <strong id="summaryQuantity">0.000</strong>
+                        </div>
+
+                        <div class="sales-overview-divider"></div>
+
+                        <div class="sales-overview-total">
+                            <span>Delivery Status</span>
+                            <strong>Pending</strong>
+                        </div>
+
+                        <div class="sales-overview-note">
+                            <i class="bi bi-info-circle"></i>
+                            Delivery quantities must not exceed the remaining quantities of the sales order.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Guidelines -->
+                <div class="sales-card sales-guidelines-card">
+
+                    <div class="sales-card-header">
+
+                        <div class="sales-card-heading">
+                            <span class="sales-card-icon">
+                                <i class="bi bi-lightbulb"></i>
+                            </span>
+
+                            <div>
+                                <h5>Before You Submit</h5>
+                                <p>Important delivery information.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <ul class="sales-guidelines">
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Select a valid sales order.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Select the responsible warehouse.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Assign a driver to the delivery.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Add at least one delivery item.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Delivery quantity must be greater than zero.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Do not exceed the remaining quantity.
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+                <!-- Form Actions -->
+                <div class="sales-form-actions">
+
+                    <button type="submit"
+                            class="sales-submit-btn"
+                            id="saveDeliveryBtn">
+
+                        <i class="bi bi-check-lg"></i>
+                        Create Delivery
+
+                    </button>
+
+                    <a asp-controller="Delivery"
+                       asp-action="Index"
+                       class="sales-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+    /* ==============================
+       Page Layout
+    ============================== */
+
+    .sales-create-page {
+        width: 100%;
+        color: #26313D;
+        padding-bottom: 30px;
+    }
+
+    .sales-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .sales-create-header h2 {
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+        margin: 0 0 6px;
+    }
+
+    .sales-create-header p {
+        color: #7B8794;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .sales-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 11px;
+        color: #87929D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .sales-breadcrumb a {
+        color: #87929D;
+        text-decoration: none;
+    }
+
+    .sales-breadcrumb a:hover {
+        color: #263B50;
+    }
+
+    .sales-breadcrumb i {
+        font-size: 9px;
+    }
+
+    .sales-breadcrumb span {
+        color: #263B50;
+    }
+
+    /* ==============================
+       Layout Grid
+    ============================== */
+
+    .sales-create-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+        gap: 20px;
+    }
+
+    .sales-create-main,
+    .sales-create-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    /* ==============================
+       Cards
+    ============================== */
+
+    .sales-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+    .sales-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .sales-card-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .sales-card-icon {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 6px;
+        background: #EDF1F5;
+        color: #405B75;
+        font-size: 16px;
+    }
+
+    .sales-card-heading h5 {
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .sales-card-heading p {
+        color: #87929D;
+        font-size: 11px;
+        margin: 0;
+    }
+
+    .sales-card-body {
+        padding: 20px;
+    }
+
+    /* ==============================
+       Form Fields
+    ============================== */
+
+    .sales-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .sales-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .sales-form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .required-star {
+        color: #BD5757;
+    }
+
+    .sales-form-control {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        transition: all .2s ease;
+    }
+
+    .sales-form-control:focus {
+        border-color: #536F89;
+        box-shadow: 0 0 0 2px rgba(83, 111, 137, .09);
+    }
+
+    .sales-form-control::placeholder {
+        color: #A0AAB4;
+        font-size: 11px;
+    }
+
+    .sales-form-control.input-validation-error {
+        border-color: #BD5757;
+    }
+
+    .sales-validation-message {
+        display: block;
+        min-height: 15px;
+        margin-top: 5px;
+        color: #BD5757;
+        font-size: 10px;
+    }
+
+    .sales-validation-summary:empty {
+        display: none;
+    }
+
+    .sales-validation-summary {
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    .sales-validation-summary ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    /* ==============================
+       Delivery Order Information
+    ============================== */
+
+    .delivery-order-info {
+        display: flex;
+        gap: 35px;
+        margin-top: 22px;
+        padding: 14px;
+        background: #F5F7F9;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+    }
+
+    .delivery-order-info > div {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .delivery-order-info span {
+        color: #87929D;
+        font-size: 10px;
+    }
+
+    .delivery-order-info strong {
+        color: #26313D;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* ==============================
+       Delivery Items
+    ============================== */
+
+    .sales-items-header {
+        flex-wrap: wrap;
+    }
+
+    .sales-items-count {
+        padding: 6px 10px;
+        background: #EDF1F5;
+        border-radius: 4px;
+        color: #405B75;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .delivery-items-placeholder {
+        padding: 40px 15px;
+        text-align: center;
+        color: #87929D;
+        border: 1px dashed #E5E9EE;
+        border-radius: 5px;
+    }
+
+    .delivery-items-placeholder i {
+        display: block;
+        margin-bottom: 12px;
+        color: #A0AAB4;
+        font-size: 32px;
+    }
+
+    .delivery-items-placeholder h6 {
+        margin-bottom: 6px;
+        color: #26313D;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .delivery-items-placeholder p {
+        margin: 0;
+        font-size: 11px;
+    }
+
+    .delivery-items-table {
+        width: 100%;
+        min-width: 780px;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    .delivery-items-table thead th {
+        padding: 13px 10px;
+        background: #F8F9FA;
+        border-bottom: 1px solid #E5E9EE;
+        color: #52606D;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    .delivery-items-table tbody td {
+        padding: 13px 10px;
+        border-bottom: 1px solid #E5E9EE;
+        color: #52606D;
+        vertical-align: middle;
+    }
+
+    .delivery-items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .delivery-items-table tbody strong {
+        color: #26313D;
+        font-weight: 600;
+    }
+
+    .delivery-items-table .delivery-remaining {
+        color: #38835D;
+    }
+
+    .delivery-quantity-input {
+        min-width: 100px;
+        max-width: 130px;
+    }
+
+    .delivery-items-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 14px;
+        color: #98A2AD;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .delivery-items-hint i {
+        color: #536F89;
+        font-size: 12px;
+    }
+
+    .delivery-items-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin-top: 18px;
+        padding: 15px 14px 2px;
+        background: #F5F7F9;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+    }
+
+    .delivery-items-footer .sales-overview-item {
+        margin-bottom: 12px;
+    }
+
+    /* ==============================
+       Notes
+    ============================== */
+
+    .sales-notes {
+        min-height: 105px;
+        height: auto;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .sales-notes-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .sales-character-count {
+        color: #98A2AD;
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    /* ==============================
+       Delivery Overview
+    ============================== */
+
+    .sales-overview-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+        color: #7B8794;
+        font-size: 11px;
+    }
+
+    .sales-overview-item strong {
+        color: #394957;
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .sales-overview-divider {
+        height: 1px;
+        background: #E9EDF1;
+        margin: 19px 0;
+    }
+
+    .sales-overview-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: #263B50;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sales-overview-total strong {
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .sales-overview-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 17px;
+        padding: 11px;
+        background: #F5F7F9;
+        border-radius: 5px;
+        color: #7B8794;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .sales-overview-note i {
+        color: #536F89;
+        font-size: 13px;
+        margin-top: 1px;
+    }
+
+    /* ==============================
+       Guidelines
+    ============================== */
+
+    .sales-guidelines {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .sales-guidelines li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #687684;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .sales-guidelines li i {
+        color: #38835D;
+        font-size: 13px;
+        margin-top: 1px;
+    }
+
+    /* ==============================
+       Form Actions
+    ============================== */
+
+    .sales-form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .sales-submit-btn,
+    .sales-cancel-btn,
+    .sales-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 41px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .sales-submit-btn {
+        width: 100%;
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+    .sales-submit-btn:hover {
+        background: #182433;
+        border-color: #182433;
+        color: #FFFFFF;
+    }
+
+    .sales-submit-btn:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    .sales-cancel-btn,
+    .sales-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+    .sales-cancel-btn:hover,
+    .sales-secondary-btn:hover {
+        background: #F5F6F8;
+        color: #263B50;
+    }
+
+    /* ==============================
+       Responsive
+    ============================== */
+
+    @@media (max-width: 1100px) {
+
+        .sales-create-layout {
+            grid-template-columns: minmax(0, 1fr) 270px;
+        }
+
+    }
+
+    @@media (max-width: 850px) {
+
+        .sales-create-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sales-create-sidebar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sales-form-actions {
+            grid-column: 1 / -1;
+        }
+
+    }
+
+    @@media (max-width: 600px) {
+
+        .sales-create-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .sales-form-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .sales-create-sidebar {
+            display: flex;
+        }
+
+        .sales-card-header,
+        .sales-card-body {
+            padding: 15px;
+        }
+
+        .delivery-order-info {
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .sales-notes-footer {
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .delivery-items-footer {
+            padding: 13px 11px 1px;
+        }
+
+    }
+
+</style>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/delivery-create.js"
+            asp-append-version="true"></script>
+
+}

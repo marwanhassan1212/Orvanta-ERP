@@ -97,5 +97,12 @@ namespace Orvanta.Repositories.Implementations
         {
             _context.InventoryStocks.Update(inventoryStock);
         }
+
+        public async Task<List<InventoryStock>> GetAvailableStocksByProductAsync(int productId)
+        {
+            return await _context.InventoryStocks.Where(s => s.ProductId == productId && s.QuantityOnHand > s.QuantityReserved)
+                .OrderByDescending(s => s.QuantityOnHand - s.QuantityReserved).ThenBy(s => s.WarehouseId)
+                .ToListAsync();
+        }
     }
 }

@@ -1618,6 +1618,49 @@ namespace Orvanta.Migrations
                     b.ToTable("SalesOrderItems", (string)null);
                 });
 
+            modelBuilder.Entity("Orvanta.Models.SalesOrderReservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("InventoryStockId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("QuantityDispatched")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("QuantityReleased")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("QuantityReserved")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("SalesOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SalesOrderItemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryStockId");
+
+                    b.HasIndex("SalesOrderId");
+
+                    b.HasIndex("SalesOrderItemId");
+
+                    b.ToTable("SalesOrderReservations", (string)null);
+                });
+
             modelBuilder.Entity("Orvanta.Models.StockTransfer", b =>
                 {
                     b.Property<int>("Id")
@@ -2481,6 +2524,33 @@ namespace Orvanta.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("SalesOrder");
+                });
+
+            modelBuilder.Entity("Orvanta.Models.SalesOrderReservation", b =>
+                {
+                    b.HasOne("Orvanta.Models.InventoryStock", "InventoryStock")
+                        .WithMany()
+                        .HasForeignKey("InventoryStockId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Orvanta.Models.SalesOrder", "SalesOrder")
+                        .WithMany()
+                        .HasForeignKey("SalesOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Orvanta.Models.SalesOrderItem", "SalesOrderItem")
+                        .WithMany()
+                        .HasForeignKey("SalesOrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("InventoryStock");
+
+                    b.Navigation("SalesOrder");
+
+                    b.Navigation("SalesOrderItem");
                 });
 
             modelBuilder.Entity("Orvanta.Models.StockTransfer", b =>

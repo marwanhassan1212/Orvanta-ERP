@@ -10,6 +10,7 @@ namespace Orvanta.Repositories.Interfaces
             int pageNumber, int pageSize);
         Task<InventoryStock?> GetByIdAsync(int id);
         Task<InventoryStock?> GetByProductAndWarehouseAsync(int productId, int warehouseId);
+        Task<List<InventoryStock>> GetAvailableStocksByProductAsync(int productId);
         Task AddAsync(InventoryStock inventoryStock);
 
         void Update(InventoryStock inventoryStock);

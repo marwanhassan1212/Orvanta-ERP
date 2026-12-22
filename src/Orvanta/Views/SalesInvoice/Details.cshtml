@@ -1,0 +1,904 @@
+﻿@using Orvanta.Models.Enums
+@model Orvanta.ViewModels.Sales.SalesInvoiceDetailsViewModel
+
+@{
+    ViewData["Title"] = "Sales Invoice Details";
+
+    var status = Model.Status.ToString();
+
+    var statusClass = status switch
+    {
+        "Draft" => "si-status-draft",
+        "PendingApproval" => "si-status-pending",
+        "Approved" => "si-status-approved",
+        "Posted" => "si-status-posted",
+        "Rejected" => "si-status-rejected",
+        "Cancelled" => "si-status-cancelled",
+        _ => "si-status-default"
+    };
+
+    var isAdmin = User.IsInRole("Admin");
+    var isManager = User.IsInRole("Manager");
+    var isAccountant = User.IsInRole("Accountant");
+
+    var isCreator = string.Equals(
+        User.Identity?.Name,
+        Model.CreatedByName,
+        StringComparison.OrdinalIgnoreCase);
+
+    var canSubmit =
+        Model.Status == InvoiceStatus.Draft &&
+        isCreator;
+
+    var canApproveOrReject =
+        Model.Status == InvoiceStatus.PendingApproval &&
+        (isAdmin || isManager || isAccountant) &&
+        (isAdmin || !isCreator);
+
+    var canPost =
+        Model.Status == InvoiceStatus.Approved &&
+        (isAdmin || isAccountant);
+
+    var canCancel =
+        Model.Status != InvoiceStatus.Posted &&
+        Model.Status != InvoiceStatus.Cancelled &&
+        (isAdmin || isManager);
+}
+
+<style>
+    .si-details-page {
+        padding: 24px;
+        color: #26313D;
+    }
+
+    .si-details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+        .si-details-header h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #263B50;
+        }
+
+        .si-details-header p {
+            color: #7A8795;
+            margin: 0;
+        }
+
+    .si-header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .si-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: .2s;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+        .si-btn:hover {
+            opacity: .85;
+            text-decoration: none;
+        }
+
+    .si-btn-back {
+        border: 1px solid #D9E0E7;
+        color: #40546A;
+        background: #fff;
+    }
+
+    .si-btn-print,
+    .si-btn-post {
+        background: #263B50;
+        color: #fff;
+        border: 1px solid #263B50;
+    }
+
+    .si-btn-submit {
+        background: #EAF2FF;
+        color: #315FA8;
+        border: 1px solid #D4E2FA;
+    }
+
+    .si-btn-approve {
+        background: #218653;
+        color: #fff;
+        border: 1px solid #218653;
+    }
+
+    .si-btn-reject {
+        background: #FCE8E8;
+        color: #B93838;
+        border: 1px solid #F3D0D0;
+    }
+
+    .si-btn-cancel {
+        background: #fff;
+        color: #B93838;
+        border: 1px solid #E7CACA;
+    }
+
+    .si-action-form {
+        display: inline-flex;
+        margin: 0;
+    }
+
+        .si-action-form button {
+            border-radius: 7px;
+        }
+
+    .si-details-card {
+        background: #fff;
+        border: 1px solid #E5EAF0;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .si-card-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #263B50;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #EDF0F4;
+    }
+
+    .si-invoice-overview {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .si-invoice-number {
+        font-size: 22px;
+        font-weight: 700;
+        color: #263B50;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .si-invoice-meta {
+        color: #7A8795;
+        font-size: 13px;
+    }
+
+    .si-status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .si-status-draft {
+        background: #EEF1F4;
+        color: #596675;
+    }
+
+    .si-status-pending {
+        background: #FFF3D9;
+        color: #A66A00;
+    }
+
+    .si-status-approved {
+        background: #E2F5EB;
+        color: #218653;
+    }
+
+    .si-status-posted {
+        background: #E5EEFF;
+        color: #315FA8;
+    }
+
+    .si-status-rejected {
+        background: #FCE8E8;
+        color: #B93838;
+    }
+
+    .si-status-cancelled {
+        background: #F1E9E9;
+        color: #8B5555;
+    }
+
+    .si-status-default {
+        background: #EEF1F4;
+        color: #596675;
+    }
+
+    .si-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .si-info-item label {
+        display: block;
+        font-size: 12px;
+        color: #84909D;
+        margin-bottom: 7px;
+        font-weight: 600;
+    }
+
+    .si-info-item span {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #34465A;
+        overflow-wrap: anywhere;
+    }
+
+    .si-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .si-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+        .si-details-table th {
+            background: #F7F9FB;
+            color: #647386;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 13px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .si-details-table td {
+            padding: 14px 13px;
+            border-bottom: 1px solid #EDF0F4;
+            font-size: 13px;
+            color: #46576A;
+            white-space: nowrap;
+        }
+
+            .si-details-table td:first-child {
+                font-weight: 700;
+                color: #263B50;
+            }
+
+    .si-financial-layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 25px;
+        align-items: start;
+    }
+
+    .si-summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 11px 0;
+        border-bottom: 1px solid #EDF0F4;
+        font-size: 14px;
+    }
+
+        .si-summary-row span:first-child {
+            color: #758394;
+        }
+
+        .si-summary-row span:last-child {
+            color: #34465A;
+            font-weight: 600;
+            text-align: right;
+        }
+
+    .si-summary-total {
+        border-bottom: none;
+        border-top: 2px solid #263B50;
+        margin-top: 10px;
+        padding-top: 16px;
+        font-size: 17px;
+    }
+
+        .si-summary-total span {
+            color: #263B50 !important;
+            font-weight: 800 !important;
+        }
+
+    .si-summary-paid span:last-child {
+        color: #218653;
+    }
+
+    .si-summary-remaining span:last-child {
+        color: #B97816;
+    }
+
+    .si-empty {
+        color: #8995A3;
+        font-size: 13px;
+    }
+
+    .si-rejection-box {
+        background: #fff;
+        border: 1px solid #E5EAF0;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+        .si-rejection-box textarea {
+            width: 100%;
+            min-height: 100px;
+            border: 1px solid #D9E0E7;
+            border-radius: 7px;
+            padding: 12px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+            .si-rejection-box textarea:focus {
+                outline: none;
+                border-color: #718BA5;
+            }
+
+    .si-alert {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    .si-alert-success {
+        background: #E2F5EB;
+        color: #218653;
+        border: 1px solid #C9EBD8;
+    }
+
+    .si-alert-error {
+        background: #FCE8E8;
+        color: #B93838;
+        border: 1px solid #F3D0D0;
+    }
+
+    @@media (max-width: 900px) {
+        .si-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .si-financial-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .si-details-page {
+            padding: 14px;
+        }
+
+        .si-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .si-details-card {
+            padding: 16px;
+        }
+    }
+
+    @@media print {
+        .si-header-actions,
+        .si-workflow-card,
+        .si-rejection-box,
+        .si-alert {
+            display: none !important;
+        }
+
+        .si-details-page {
+            padding: 0;
+        }
+
+        .si-details-card {
+            break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="si-details-page">
+
+    <!-- Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="si-alert si-alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="si-alert si-alert-error">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Header -->
+
+    <div class="si-details-header">
+
+        <div>
+            <h2>Sales Invoice Details</h2>
+            <p>View complete information about this sales invoice.</p>
+        </div>
+
+        <div class="si-header-actions">
+
+            <a asp-controller="SalesInvoice"
+               asp-action="Index"
+               class="si-btn si-btn-back">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to Sales Invoices
+
+            </a>
+
+            <a asp-controller="SalesInvoice"
+               asp-action="Print"
+               asp-route-id="@Model.Id"
+               target="_blank"
+               class="si-btn si-btn-print">
+
+                <i class="bi bi-printer"></i>
+                Print Invoice
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Workflow Actions -->
+
+    <div class="si-details-card si-workflow-card">
+
+        <div class="si-card-title">
+            <i class="bi bi-shield-check me-2"></i>
+            Invoice Workflow
+        </div>
+
+        <div class="si-header-actions">
+
+            @if (canSubmit)
+            {
+                <form asp-controller="SalesInvoice"
+                      asp-action="Submit"
+                      method="post"
+                      class="si-action-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="si-btn si-btn-submit">
+                        <i class="bi bi-send"></i>
+                        Submit for Approval
+                    </button>
+
+                </form>
+            }
+
+            @if (canApproveOrReject)
+            {
+                <form asp-controller="SalesInvoice"
+                      asp-action="Approve"
+                      method="post"
+                      class="si-action-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit"
+                            class="si-btn si-btn-approve"
+                            onclick="return confirm('Are you sure you want to approve this invoice?')">
+
+                        <i class="bi bi-check-circle"></i>
+                        Approve
+
+                    </button>
+
+                </form>
+
+                <button type="button"
+                        class="si-btn si-btn-reject"
+                        onclick="document.getElementById('rejectionBox').style.display='block';">
+
+                    <i class="bi bi-x-circle"></i>
+                    Reject
+
+                </button>
+            }
+
+            @if (canPost)
+            {
+                <form asp-controller="SalesInvoice"
+                      asp-action="Post"
+                      method="post"
+                      class="si-action-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit"
+                            class="si-btn si-btn-post"
+                            onclick="return confirm('Are you sure you want to post this invoice?')">
+
+                        <i class="bi bi-journal-check"></i>
+                        Post Invoice
+
+                    </button>
+
+                </form>
+            }
+
+            @if (canCancel)
+            {
+                <form asp-controller="SalesInvoice"
+                      asp-action="Cancel"
+                      method="post"
+                      class="si-action-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit"
+                            class="si-btn si-btn-cancel"
+                            onclick="return confirm('Are you sure you want to cancel this invoice?')">
+
+                        <i class="bi bi-ban"></i>
+                        Cancel Invoice
+
+                    </button>
+
+                </form>
+            }
+
+            @if (!canSubmit && !canApproveOrReject && !canPost && !canCancel)
+            {
+                <p class="si-empty mb-0">
+                    No workflow actions are currently available for your account.
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Rejection Form -->
+    @if (canApproveOrReject)
+    {
+        <div id="rejectionBox"
+             class="si-rejection-box"
+             style="display:none;">
+
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Reject Sales Invoice
+            </h6>
+
+            <form asp-controller="SalesInvoice"
+                  asp-action="Reject"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <label class="form-label fw-semibold">
+                    Rejection Reason
+                </label>
+
+                <textarea name="reason"
+                          minlength="5"
+                          maxlength="500"
+                          required
+                          placeholder="Explain why this invoice is being rejected..."></textarea>
+
+                <div class="si-header-actions mt-3">
+
+                    <button type="submit" class="si-btn si-btn-reject">
+                        <i class="bi bi-x-circle"></i>
+                        Confirm Rejection
+                    </button>
+
+                    <button type="button"
+                            class="si-btn si-btn-back"
+                            onclick="document.getElementById('rejectionBox').style.display='none';">
+
+                        Close
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    }
+
+    <!-- Invoice Overview -->
+
+    <div class="si-details-card">
+
+        <div class="si-invoice-overview">
+
+            <div>
+
+                <div class="si-invoice-number">
+                    @Model.InvoiceNumber
+                </div>
+
+                <div class="si-invoice-meta">
+                    Sales Invoice ID #@Model.Id
+                </div>
+
+                <div class="si-invoice-meta mt-2">
+                    Customer: <strong>@Model.CustomerName</strong>
+                </div>
+
+            </div>
+
+            <div>
+                <span class="si-status @statusClass">
+                    @status
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Invoice Information -->
+
+    <div class="si-details-card">
+
+        <div class="si-card-title">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Invoice Information
+        </div>
+
+        <div class="si-info-grid">
+
+            <div class="si-info-item">
+                <label>Invoice Number</label>
+                <span>@Model.InvoiceNumber</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Sales Order</label>
+                <span>@Model.OrderNumber</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Customer</label>
+                <span>@Model.CustomerName</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Customer Phone</label>
+                <span>@(string.IsNullOrWhiteSpace(Model.CustomerPhone) ? "—" : Model.CustomerPhone)</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Invoice Date</label>
+                <span>@Model.InvoiceDate.ToString("dd MMM yyyy")</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Due Date</label>
+                <span>
+                    @(Model.DueDate.HasValue
+                        ? Model.DueDate.Value.ToString("dd MMM yyyy")
+                        : "—")
+                </span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Status</label>
+                <span>@status</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Created By</label>
+                <span>@Model.CreatedByName</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Created At</label>
+                <span>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Approved By</label>
+                <span>@(Model.ApprovedByName ?? "—")</span>
+            </div>
+
+            <div class="si-info-item">
+                <label>Approved At</label>
+                <span>
+                    @(Model.ApprovedAt.HasValue
+                        ? Model.ApprovedAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                        : "—")
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Invoice Items -->
+
+    <div class="si-details-card">
+
+        <div class="si-card-title">
+            <i class="bi bi-box-seam me-2"></i>
+            Sales Invoice Items
+        </div>
+
+        @if (Model.Items != null && Model.Items.Any())
+        {
+            <div class="si-table-wrapper">
+
+                <table class="si-details-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Discount</th>
+                            <th>Tax</th>
+                            <th>Line Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+
+                                <td>@item.ProductName</td>
+
+                                <td>@item.SKU</td>
+
+                                <td>@item.Quantity.ToString("N3")</td>
+
+                                <td>@item.UnitPrice.ToString("N2") EGP</td>
+
+                                <td>@item.Discount.ToString("N2") EGP</td>
+
+                                <td>@item.TaxAmount.ToString("N2") EGP</td>
+
+                                <td>
+                                    <strong>
+                                        @item.LineTotal.ToString("N2") EGP
+                                    </strong>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <p class="si-empty">No invoice items found.</p>
+        }
+
+    </div>
+
+    <!-- Financial Overview -->
+
+    <div class="si-details-card">
+
+        <div class="si-card-title">
+            <i class="bi bi-calculator me-2"></i>
+            Financial Overview
+        </div>
+
+        <div class="si-financial-layout">
+
+            <div>
+                <p class="si-empty">
+                    Financial summary and payment information in EGP.
+                </p>
+            </div>
+
+            <div>
+
+                <div class="si-summary-row">
+                    <span>Subtotal</span>
+                    <span>@Model.SubTotal.ToString("N2") EGP</span>
+                </div>
+
+                <div class="si-summary-row">
+                    <span>Total Discount</span>
+                    <span>@Model.Discount.ToString("N2") EGP</span>
+                </div>
+
+                <div class="si-summary-row">
+                    <span>Tax Amount</span>
+                    <span>@Model.TaxAmount.ToString("N2") EGP</span>
+                </div>
+
+                <div class="si-summary-row si-summary-total">
+                    <span>Total Amount</span>
+                    <span>@Model.TotalAmount.ToString("N2") EGP</span>
+                </div>
+
+                <div class="si-summary-row si-summary-paid">
+                    <span>Total Paid</span>
+                    <span>@Model.PaidAmount.ToString("N2") EGP</span>
+                </div>
+
+                <div class="si-summary-row si-summary-remaining">
+                    <span>Outstanding Balance</span>
+                    <span>@Model.RemainingAmount.ToString("N2") EGP</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer Actions -->
+
+    <div class="si-header-actions mb-4">
+
+        <a asp-controller="SalesInvoice"
+           asp-action="Index"
+           class="si-btn si-btn-back">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Sales Invoices
+
+        </a>
+
+        <a asp-controller="SalesInvoice"
+           asp-action="Print"
+           asp-route-id="@Model.Id"
+           target="_blank"
+           class="si-btn si-btn-print">
+
+            <i class="bi bi-printer"></i>
+            Print Invoice
+
+        </a>
+
+    </div>
+
+</div>

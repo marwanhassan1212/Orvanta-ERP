@@ -1,0 +1,916 @@
+﻿@model Orvanta.ViewModels.Sales.SalesInvoiceDetailsViewModel
+
+@{
+    Layout = null;
+
+    ViewData["Title"] = "Sales Invoice";
+
+    var status = Model.Status.ToString();
+
+    var paymentStatus = Model.RemainingAmount <= 0
+        ? "Paid"
+        : Model.PaidAmount > 0
+            ? "Partially Paid"
+            : "Unpaid";
+
+    var totalQuantity = Model.Items?.Sum(x => x.Quantity) ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sales Invoice - @Model.InvoiceNumber</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        :root {
+            --navy: #20364D;
+            --navy-light: #304C68;
+            --gold: #B89555;
+            --text: #263445;
+            --muted: #738195;
+            --border: #DCE3EA;
+            --light: #F5F7FA;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #E9EDF2;
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .print-toolbar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 18px;
+        }
+
+            .print-toolbar button,
+            .print-toolbar a {
+                border: none;
+                border-radius: 6px;
+                padding: 11px 18px;
+                font-size: 13px;
+                font-weight: 700;
+                cursor: pointer;
+                text-decoration: none;
+            }
+
+        .print-button {
+            background: var(--navy);
+            color: white;
+        }
+
+        .back-button {
+            background: white;
+            color: var(--navy);
+            border: 1px solid var(--border) !important;
+        }
+
+        .invoice-paper {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 30px;
+            padding: 17mm 17mm 14mm;
+            background: white;
+            box-shadow: 0 5px 30px rgba(20, 35, 50, .10);
+            position: relative;
+        }
+
+        .top-accent {
+            height: 5px;
+            background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 72%, var(--gold) 72%, var(--gold) 100%);
+            margin: -17mm -17mm 25px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding-bottom: 22px;
+            border-bottom: 2px solid var(--navy);
+        }
+
+        .company-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--navy);
+            color: white;
+            border-radius: 9px;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--navy);
+            line-height: 1.1;
+        }
+
+        .brand-subtitle {
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .company-info {
+            text-align: right;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        .document-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin: 27px 0 23px;
+            gap: 15px;
+        }
+
+        .document-title {
+            color: var(--navy);
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .document-caption {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 30px;
+            background: #EAF2EC;
+            color: #28764B;
+            font-weight: 800;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+        }
+
+        .payment-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 30px;
+            background: #EAF2EC;
+            color: #28764B;
+            font-weight: 800;
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        .payment-partial {
+            background: #FFF4DF;
+            color: #9A6700;
+        }
+
+        .payment-unpaid {
+            background: #FCEAEA;
+            color: #B42318;
+        }
+
+        .invoice-number-box {
+            text-align: right;
+        }
+
+        .invoice-number-label {
+            color: var(--muted);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .invoice-number {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-top: 4px;
+        }
+
+        .section-heading {
+            font-size: 10px;
+            color: var(--navy);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .parties-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .party-card {
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 15px;
+            min-height: 120px;
+        }
+
+        .party-label {
+            color: var(--muted);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 9px;
+            font-weight: 700;
+        }
+
+        .party-name {
+            font-size: 15px;
+            color: var(--navy);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .party-detail {
+            font-size: 10px;
+            color: #657487;
+            margin: 3px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .meta-item {
+            padding: 12px;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+            .meta-item:nth-child(4n) {
+                border-right: none;
+            }
+
+        .meta-label {
+            color: var(--muted);
+            font-size: 9px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .meta-value {
+            font-weight: 700;
+            font-size: 11px;
+            color: var(--text);
+            overflow-wrap: anywhere;
+        }
+
+        .items-section {
+            margin-bottom: 22px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+
+            .items-table thead {
+                display: table-header-group;
+            }
+
+            .items-table th {
+                background: var(--navy);
+                color: white;
+                text-align: left;
+                padding: 11px 9px;
+                font-size: 9px;
+                text-transform: uppercase;
+                letter-spacing: .4px;
+                white-space: nowrap;
+            }
+
+            .items-table td {
+                padding: 12px 9px;
+                border-bottom: 1px solid var(--border);
+                font-size: 10px;
+                vertical-align: middle;
+            }
+
+            .items-table tbody tr:nth-child(even) {
+                background: #F8FAFC;
+            }
+
+        .product-name {
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .product-sku {
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .numeric {
+            text-align: right !important;
+            white-space: nowrap;
+        }
+
+        .financial-area {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .financial-table {
+            width: 285px;
+            border-collapse: collapse;
+        }
+
+            .financial-table td {
+                padding: 8px 5px;
+                font-size: 11px;
+                border-bottom: 1px solid var(--border);
+            }
+
+                .financial-table td:last-child {
+                    text-align: right;
+                    font-weight: 700;
+                    white-space: nowrap;
+                }
+
+            .financial-table .total-row td {
+                padding: 13px 9px;
+                background: var(--navy);
+                color: white;
+                font-size: 14px;
+                font-weight: 800;
+                border: none;
+            }
+
+            .financial-table .balance-row td {
+                color: var(--navy);
+                font-weight: 800;
+                border-top: 1px solid var(--navy);
+            }
+
+        .amount-note {
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .notes-box {
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 13px;
+            margin-top: 25px;
+            min-height: 65px;
+        }
+
+        .notes-title {
+            color: var(--navy);
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .notes-content {
+            color: #68778A;
+            font-size: 10px;
+            white-space: pre-wrap;
+        }
+
+        .signature-area {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 45px;
+            page-break-inside: avoid;
+        }
+
+        .signature-box {
+            text-align: center;
+            padding-top: 35px;
+            border-top: 1px solid #AAB5C1;
+            color: var(--muted);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .invoice-footer {
+            margin-top: 35px;
+            padding-top: 13px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .footer-brand {
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: 1px;
+        }
+
+        @@page {
+            size: A4;
+            margin: 0;
+        }
+
+        @@media print {
+            html, body {
+                width: 210mm;
+                margin: 0;
+                padding: 0;
+                background: white;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .print-toolbar {
+                display: none !important;
+            }
+
+            .invoice-paper {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 17mm 17mm 14mm;
+                box-shadow: none;
+            }
+
+            .top-accent {
+                margin-top: -17mm;
+            }
+
+            .items-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .financial-area,
+            .notes-box,
+            .signature-area {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-toolbar">
+
+        <a asp-controller="SalesInvoice"
+           asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="back-button">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Invoice
+
+        </a>
+
+        <button type="button"
+                class="print-button"
+                onclick="window.print()">
+
+            <i class="bi bi-file-earmark-pdf"></i>
+            Print / Save as PDF
+
+        </button>
+
+    </div>
+
+    <main class="invoice-paper">
+
+        <div class="top-accent"></div>
+
+        <!-- Company Header -->
+
+        <header class="invoice-header">
+
+            <div class="company-brand">
+
+                <div class="brand-mark">O</div>
+
+                <div>
+                    <div class="brand-name">ORVANTA</div>
+                    <div class="brand-subtitle">
+                        Business Management
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="company-info">
+                <strong>ORVANTA ERP</strong><br />
+                Sales & Customer Management<br />
+                Currency: Egyptian Pound (EGP)<br />
+                Generated: @DateTime.Now.ToString("dd MMM yyyy")
+            </div>
+
+        </header>
+
+        <!-- Document Heading -->
+
+        <section class="document-heading">
+
+            <div>
+                <h1 class="document-title">SALES INVOICE</h1>
+
+                <div class="document-caption">
+                    Official customer invoice record
+                </div>
+
+                <div style="margin-top: 12px;">
+                    <span class="status-badge">@status</span>
+                </div>
+            </div>
+
+            <div class="invoice-number-box">
+
+                <div class="invoice-number-label">
+                    Internal Invoice Number
+                </div>
+
+                <div class="invoice-number">
+                    @Model.InvoiceNumber
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Customer Information -->
+
+        <section>
+
+            <div class="section-heading">
+                Customer & Invoice Information
+            </div>
+
+            <div class="parties-grid">
+
+                <div class="party-card">
+
+                    <div class="party-label">
+                        Customer / Billed To
+                    </div>
+
+                    <div class="party-name">
+                        @Model.CustomerName
+                    </div>
+
+                    <div class="party-detail">
+                        Phone:
+                        <strong>
+                            @(string.IsNullOrWhiteSpace(Model.CustomerPhone)
+                                ? "—"
+                                : Model.CustomerPhone)
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="party-card">
+
+                    <div class="party-label">
+                        Invoice Reference
+                    </div>
+
+                    <div class="party-detail">
+                        Internal Invoice:
+                        <strong>@Model.InvoiceNumber</strong>
+                    </div>
+
+                    <div class="party-detail">
+                        Sales Order:
+                        <strong>@Model.OrderNumber</strong>
+                    </div>
+
+                    <div class="party-detail">
+                        Status:
+                        <strong>@status</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Invoice Metadata -->
+
+        <section>
+
+            <div class="section-heading">
+                Document Details
+            </div>
+
+            <div class="meta-grid">
+
+                <div class="meta-item">
+                    <div class="meta-label">Invoice Date</div>
+                    <div class="meta-value">
+                        @Model.InvoiceDate.ToString("dd MMM yyyy")
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Due Date</div>
+                    <div class="meta-value">
+                        @(Model.DueDate.HasValue
+                            ? Model.DueDate.Value.ToString("dd MMM yyyy")
+                            : "—")
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Created By</div>
+                    <div class="meta-value">
+                        @Model.CreatedByName
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Created At</div>
+                    <div class="meta-value">
+                        @Model.CreatedAt.ToString("dd MMM yyyy")
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Approved By</div>
+                    <div class="meta-value">
+                        @(Model.ApprovedByName ?? "—")
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Approved At</div>
+                    <div class="meta-value">
+                        @(Model.ApprovedAt.HasValue
+                            ? Model.ApprovedAt.Value.ToString("dd MMM yyyy")
+                            : "—")
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Total Items</div>
+                    <div class="meta-value">
+                        @(Model.Items?.Count ?? 0)
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Total Quantity</div>
+                    <div class="meta-value">
+                        @totalQuantity.ToString("N2")
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Items -->
+
+        <section class="items-section">
+
+            <div class="section-heading">
+                Invoice Items
+            </div>
+
+            <table class="items-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product Description</th>
+                        <th>SKU</th>
+                        <th class="numeric">Quantity</th>
+                        <th class="numeric">Unit Price</th>
+                        <th class="numeric">Discount</th>
+                        <th class="numeric">Tax</th>
+                        <th class="numeric">Line Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        var index = 1;
+
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+
+                                <td>@index</td>
+
+                                <td>
+                                    <div class="product-name">
+                                        @item.ProductName
+                                    </div>
+                                </td>
+
+                                <td>@item.SKU</td>
+
+                                <td class="numeric">
+                                    @item.Quantity.ToString("N3")
+                                </td>
+
+                                <td class="numeric">
+                                    @item.UnitPrice.ToString("N2")
+                                </td>
+
+                                <td class="numeric">
+                                    @item.Discount.ToString("N2")
+                                </td>
+
+                                <td class="numeric">
+                                    @item.TaxAmount.ToString("N2")
+                                </td>
+
+                                <td class="numeric">
+                                    <strong>
+                                        @item.LineTotal.ToString("N2")
+                                    </strong>
+                                </td>
+
+                            </tr>
+
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" style="text-align:center;">
+                                No invoice items found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+        <!-- Financial Summary -->
+
+        <section>
+
+            <div class="section-heading">
+                Financial Summary
+            </div>
+
+            <div class="financial-area">
+
+                <table class="financial-table">
+
+                    <tbody>
+
+                        <tr>
+                            <td>Subtotal</td>
+                            <td>@Model.SubTotal.ToString("N2") EGP</td>
+                        </tr>
+
+                        <tr>
+                            <td>Total Discount</td>
+                            <td>- @Model.Discount.ToString("N2") EGP</td>
+                        </tr>
+
+                        <tr>
+                            <td>Tax Amount</td>
+                            <td>@Model.TaxAmount.ToString("N2") EGP</td>
+                        </tr>
+
+                        <tr class="total-row">
+                            <td>Total Amount</td>
+                            <td>@Model.TotalAmount.ToString("N2") EGP</td>
+                        </tr>
+
+                        <tr>
+                            <td>Total Paid</td>
+                            <td>@Model.PaidAmount.ToString("N2") EGP</td>
+                        </tr>
+
+                        <tr class="balance-row">
+                            <td>Outstanding Balance</td>
+                            <td>@Model.RemainingAmount.ToString("N2") EGP</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="amount-note">
+                All amounts are expressed in Egyptian Pounds (EGP).
+            </div>
+
+        </section>
+
+        <!-- Payment Information -->
+
+        <section class="notes-box">
+
+            <div class="notes-title">
+                Payment Information
+            </div>
+
+            <div class="notes-content">
+                Payment Status: @paymentStatus
+
+                This invoice currently records @Model.PaidAmount.ToString("N2") EGP as paid,
+                with an outstanding balance of @Model.RemainingAmount.ToString("N2") EGP.
+            </div>
+
+        </section>
+
+        <!-- Signatures -->
+
+        <section class="signature-area">
+
+            <div class="signature-box">
+                Prepared By
+            </div>
+
+            <div class="signature-box">
+                Reviewed By
+            </div>
+
+            <div class="signature-box">
+                Customer Signature
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+
+        <footer class="invoice-footer">
+
+            <div>
+                <span class="footer-brand">ORVANTA</span>
+                <span> | Business Management</span>
+            </div>
+
+            <div>
+                Computer-generated document
+            </div>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

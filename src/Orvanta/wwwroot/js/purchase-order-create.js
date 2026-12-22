@@ -153,23 +153,28 @@
 
         function showMessage(container, message) {
 
+            if (!container) return;
+
             container.replaceChildren();
 
             const messageElement = document.createElement("div");
 
-            messageElement.className = "purchase-product-no-results";
+            messageElement.className = "sales-search-empty";
             messageElement.textContent = message;
 
             container.appendChild(messageElement);
-            container.hidden = false;
 
+            container.hidden = false;
+            container.classList.add("show");
         }
 
         function hideResults(container) {
 
+            if (!container) return;
+
+            container.classList.remove("show");
             container.hidden = true;
             container.replaceChildren();
-
         }
 
         // ==========================================

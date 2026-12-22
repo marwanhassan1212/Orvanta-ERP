@@ -6,5 +6,7 @@
     Processing,
     PartiallyDelivered,
     Delivered,
-    Cancelled
+    Cancelled,
+    Rejected
+
 }

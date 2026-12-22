@@ -1,0 +1,856 @@
+﻿ @model Orvanta.ViewModels.Sales.SalesOrderEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Sales Order";
+}
+
+<style>
+    .sales-page {
+        color: #26313D;
+    }
+
+    .sales-page .page-title {
+        font-weight: 700;
+        color: #263B50;
+    }
+
+    .sales-page .page-subtitle {
+        color: #87929D;
+        font-size: 14px;
+    }
+
+    .sales-card {
+        background: #fff;
+        border: 1px solid #E8ECF0;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(38, 49, 61, .035);
+        margin-bottom: 22px;
+        overflow: visible;
+    }
+
+    .sales-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #EDF0F2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sales-card-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #263B50;
+        margin: 0;
+    }
+
+    .sales-card-header i {
+        color: #526B82;
+    }
+
+    .sales-card-body {
+        padding: 22px;
+    }
+
+    .sales-page .form-label {
+        color: #374656;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .sales-page .form-control,
+    .sales-page .form-select {
+        min-height: 43px;
+        border: 1px solid #DEE4E9;
+        border-radius: 7px;
+        font-size: 13px;
+        color: #26313D;
+        box-shadow: none;
+    }
+
+    .sales-page .form-control:focus,
+    .sales-page .form-select:focus {
+        border-color: #526F8B;
+        box-shadow: 0 0 0 3px rgba(82, 111, 139, .10);
+    }
+
+    .sales-page textarea.form-control {
+        min-height: 95px;
+        resize: vertical;
+    }
+
+    .sales-page .btn-primary {
+        background: #263B50;
+        border-color: #263B50;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 18px;
+    }
+
+    .sales-page .btn-primary:hover {
+        background: #1D2E40;
+        border-color: #1D2E40;
+    }
+
+    .sales-page .btn-light {
+        background: #F8F9FA;
+        border-radius: 7px;
+        font-size: 13px;
+        padding: 10px 18px;
+    }
+
+    .sales-page .btn-outline-secondary {
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    .sales-page .table {
+        margin-bottom: 0;
+    }
+
+    .sales-page .table thead th {
+        background: #F7F9FA;
+        color: #697785;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 13px 12px;
+        border-bottom: 1px solid #E9EDF0;
+        white-space: nowrap;
+    }
+
+    .sales-page .table tbody td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #EDF0F2;
+        vertical-align: middle;
+    }
+
+    .sales-page .table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .sales-page .item-quantity,
+    .sales-page .item-discount {
+        min-width: 95px;
+        min-height: 38px;
+    }
+
+    .sales-page .product-name {
+        color: #263B50;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .sales-page .product-sku {
+        color: #929CA6;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .sales-page .item-price,
+    .sales-page .item-total {
+        color: #34495E;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sales-page .remove-item {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 6px;
+    }
+
+    .sales-page .search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: #fff;
+        border: 1px solid #E2E7EB;
+        border-radius: 7px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        margin-top: 5px;
+        max-height: 280px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    .sales-page .search-result-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        border-bottom: 1px solid #F0F2F4;
+        transition: background .15s;
+    }
+
+    .sales-page .search-result-item:last-child {
+        border-bottom: 0;
+    }
+
+    .sales-page .search-result-item:hover {
+        background: #F7F9FA;
+    }
+
+    .sales-page .search-result-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #263B50;
+    }
+
+    .sales-page .search-result-sku {
+        font-size: 11px;
+        color: #929CA6;
+        margin-top: 3px;
+    }
+
+    .sales-page .search-result-price {
+        font-size: 12px;
+        font-weight: 700;
+        color: #263B50;
+        white-space: nowrap;
+    }
+
+    .sales-page .search-empty {
+        padding: 15px;
+        text-align: center;
+        color: #89939D;
+        font-size: 12px;
+    }
+
+    .sales-summary-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .summary-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        padding: 14px;
+        background: #F8F9FA;
+        border: 1px solid #EEF0F2;
+        border-radius: 8px;
+    }
+
+    .summary-icon {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #E9EEF3;
+        color: #405B75;
+        border-radius: 8px;
+        font-size: 17px;
+    }
+
+    .summary-content {
+        min-width: 0;
+    }
+
+    .summary-label {
+        color: #87929D;
+        font-size: 11px;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        color: #263B50;
+        font-size: 15px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-top: 18px;
+        margin-top: 18px;
+        border-top: 1px solid #E9EDF0;
+    }
+
+    .summary-total-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #526170;
+    }
+
+    .summary-total-value {
+        color: #263B50;
+        font-size: 20px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .summary-submit {
+        margin-top: 22px;
+    }
+
+    .summary-submit button {
+        width: 100%;
+    }
+
+    .order-number {
+        background: #F5F7F9 !important;
+        color: #667788 !important;
+        font-weight: 600;
+    }
+
+    .empty-items {
+        padding: 35px 15px;
+        text-align: center;
+        color: #929CA6;
+    }
+
+    .empty-items i {
+        font-size: 30px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .validation-error {
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    @@media (max-width: 991px) {
+        .sales-summary-card {
+            position: static !important;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .sales-card-body {
+            padding: 15px;
+        }
+
+        .sales-card-header {
+            padding: 15px;
+        }
+
+        .sales-page .page-title {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="container-fluid sales-page">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h3 class="page-title mb-1">Edit Sales Order</h3>
+            <p class="page-subtitle mb-0">
+                Update order information and manage selected products.
+            </p>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Details
+        </a>
+
+    </div>
+
+    <form asp-action="Edit"
+          method="post"
+          id="salesOrderForm">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="OrderNumber" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger mb-4"></div>
+
+        <div class="row g-4">
+
+            <!-- Main Content -->
+            <div class="col-lg-8">
+
+                <!-- Order Information -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+                        <h5>
+                            <i class="bi bi-receipt me-2"></i>
+                            Order Information
+                        </h5>
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Order Number
+                                </label>
+
+                                <input type="text"
+                                       class="form-control order-number"
+                                       value="@Model.OrderNumber"
+                                       readonly />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="CustomerId"
+                                       class="form-label">
+                                    Customer <span class="text-danger">*</span>
+                                </label>
+
+                                <select asp-for="CustomerId"
+                                        asp-items="Model.Customers"
+                                        class="form-select">
+                                    <option value="">Select Customer</option>
+                                </select>
+
+                                <span asp-validation-for="CustomerId"
+                                      class="text-danger validation-error"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="OrderDate"
+                                       class="form-label">
+                                    Order Date
+                                </label>
+
+                                <input asp-for="OrderDate"
+                                       type="date"
+                                       class="form-control" />
+
+                                <span asp-validation-for="OrderDate"
+                                      class="text-danger validation-error"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="ExpectedDeliveryDate"
+                                       class="form-label">
+                                    Expected Delivery Date
+                                </label>
+
+                                <input asp-for="ExpectedDeliveryDate"
+                                       type="date"
+                                       class="form-control" />
+
+                                <span asp-validation-for="ExpectedDeliveryDate"
+                                      class="text-danger validation-error"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Notes"
+                                       class="form-label">
+                                    Notes
+                                </label>
+
+                                <textarea asp-for="Notes"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Enter additional notes..."></textarea>
+
+                                <span asp-validation-for="Notes"
+                                      class="text-danger validation-error"></span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Products -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+
+                        <h5>
+                            <i class="bi bi-box-seam me-2"></i>
+                            Order Products
+                        </h5>
+
+                        <span class="badge bg-light text-dark"
+                              id="itemCount">
+                            @Model.Items.Count Items
+                        </span>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <!-- Search -->
+                        <div class="mb-4 position-relative">
+
+                            <label class="form-label">
+                                Search Products
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text bg-white">
+                                    <i class="bi bi-search"></i>
+                                </span>
+
+                                <input type="text"
+                                       id="productSearch"
+                                       class="form-control"
+                                       placeholder="Search by product name or SKU..." />
+
+                            </div>
+
+                            <div id="productSearchResults"
+                                 class="search-results">
+                            </div>
+
+                        </div>
+
+                        <!-- Products Table -->
+                        <div class="table-responsive">
+
+                            <table class="table align-middle"
+                                   id="orderItemsTable">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Discount</th>
+                                        <th>Total</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="orderItemsBody">
+
+                                    @for (int i = 0; i < Model.Items.Count; i++)
+                                    {
+                                        var item = Model.Items[i];
+
+                                        var product = Model.Products
+                                            .FirstOrDefault(p => p.Value == item.ProductId.ToString());
+
+                                        <tr class="order-item-row"
+                                            data-product-id="@item.ProductId">
+
+                                            <td>
+
+                                                <input type="hidden"
+                                                       name="Items[@i].Id"
+                                                       value="@item.Id"
+                                                       class="item-id" />
+
+                                                <input type="hidden"
+                                                       name="Items[@i].ProductId"
+                                                       value="@item.ProductId"
+                                                       class="product-id" />
+
+                                                <div class="product-name">
+                                                    @(product?.Text ?? $"Product #{item.ProductId}")
+                                                </div>
+
+                                                <div class="product-sku">
+                                                    Product ID: @item.ProductId
+                                                </div>
+
+                                            </td>
+
+                                            <td>
+                                                <span class="item-price"
+                                                      data-price="0">
+                                                    0.00 EGP
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <input type="number"
+                                                       name="Items[@i].Quantity"
+                                                       value="@item.Quantity"
+                                                       class="form-control item-quantity"
+                                                       min="0.001"
+                                                       step="0.001"
+                                                       required />
+                                            </td>
+
+                                            <td>
+                                                <input type="number"
+                                                       name="Items[@i].Discount"
+                                                       value="@item.Discount"
+                                                       class="form-control item-discount"
+                                                       min="0"
+                                                       step="0.01"
+                                                       required />
+                                            </td>
+
+                                            <td>
+                                                <span class="item-total">
+                                                    0.00 EGP
+                                                </span>
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                <button type="button"
+                                                        class="btn btn-outline-danger remove-item">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div id="emptyItemsMessage"
+                             class="empty-items"
+                             style="display:none;">
+
+                            <i class="bi bi-cart-x"></i>
+
+                            <div class="fw-semibold">
+                                No Products Added
+                            </div>
+
+                            <small>
+                                Search for products to add them to this order.
+                            </small>
+
+                        </div>
+
+                        <span asp-validation-for="Items"
+                              class="text-danger validation-error"></span>
+
+                    </div>
+                </div>
+
+                <!-- Order Discount -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+                        <h5>
+                            <i class="bi bi-tag me-2"></i>
+                            Additional Discount
+                        </h5>
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <label asp-for="Discount"
+                               class="form-label">
+                            Order Discount (EGP)
+                        </label>
+
+                        <input asp-for="Discount"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               class="form-control"
+                               id="orderDiscount" />
+
+                        <span asp-validation-for="Discount"
+                              class="text-danger validation-error"></span>
+
+                        <small class="text-muted d-block mt-2">
+                            Additional discount applied to the entire order.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="d-flex justify-content-end gap-2 mb-4">
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Summary -->
+            <div class="col-lg-4">
+
+                <div class="sales-card sales-summary-card sticky-top"
+                     style="top:20px;">
+
+                    <div class="sales-card-header">
+
+                        <h5>
+                            <i class="bi bi-calculator me-2"></i>
+                            Order Summary
+                        </h5>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-summary-list">
+
+                            <div class="summary-item">
+
+                                <div class="summary-icon">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
+
+                                <div class="summary-content">
+
+                                    <div class="summary-label">
+                                        Selected Products
+                                    </div>
+
+                                    <div class="summary-value"
+                                         id="summaryItemCount">
+                                        0
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <div class="summary-icon">
+                                    <i class="bi bi-boxes"></i>
+                                </div>
+
+                                <div class="summary-content">
+
+                                    <div class="summary-label">
+                                        Total Quantity
+                                    </div>
+
+                                    <div class="summary-value"
+                                         id="summaryQuantity">
+                                        0.000
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <div class="summary-icon">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+
+                                <div class="summary-content">
+
+                                    <div class="summary-label">
+                                        Subtotal
+                                    </div>
+
+                                    <div class="summary-value"
+                                         id="summarySubtotal">
+                                        0.00 EGP
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <div class="summary-icon">
+                                    <i class="bi bi-tag"></i>
+                                </div>
+
+                                <div class="summary-content">
+
+                                    <div class="summary-label">
+                                        Total Discount
+                                    </div>
+
+                                    <div class="summary-value"
+                                         id="summaryDiscount">
+                                        0.00 EGP
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="summary-total">
+
+                            <span class="summary-total-label">
+                                Grand Total
+                            </span>
+
+                            <span class="summary-total-value"
+                                  id="summaryGrandTotal">
+                                0.00 EGP
+                            </span>
+
+                        </div>
+
+                        <div class="summary-submit">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Save Sales Order
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/sales-order-edit.js"
+            asp-append-version="true"></script>
+
+}

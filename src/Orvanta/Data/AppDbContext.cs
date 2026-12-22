@@ -43,6 +43,7 @@ namespace Orvanta.Data
         public DbSet<SalesOrderItem> SalesOrderItems { get; set; }
         public DbSet<SalesInvoice> SalesInvoices { get; set; }
         public DbSet<SalesInvoiceItem> SalesInvoiceItems { get; set; }
+        public DbSet<SalesOrderReservation> SalesOrderReservations { get; set; }
 
         // Delivery
         public DbSet<Driver> Drivers { get; set; }

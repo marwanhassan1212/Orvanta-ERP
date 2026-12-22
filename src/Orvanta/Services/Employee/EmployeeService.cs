@@ -60,26 +60,21 @@ namespace Orvanta.Services.Implementations
             var roleName = model.Role.Trim();
 
             if (!EmployeeRoles.AllowedRoles.Contains(roleName))
-            {
                 return Failed("InvalidRole", "Invalid employee role.");
-            }
 
             if (!await _roleManager.RoleExistsAsync(roleName))
-            {
                 return Failed("RoleNotFound", "Selected role does not exist.");
-            }
 
             var email = model.Email.Trim();
 
             var existingUser = await _userManager.FindByEmailAsync(email);
 
-
             if (existingUser != null)
-            {
                 return Failed("DuplicateEmail", "An employee with this email already exists.");
-            }
 
-            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
             var employee = new ApplicationUser
             {
                 FullName = model.FullName.Trim(),
@@ -90,96 +85,130 @@ namespace Orvanta.Services.Implementations
             };
 
             var createResult = await _userManager.CreateAsync(employee, model.Password);
+
             if (!createResult.Succeeded)
-            {
                 return createResult;
-            }
 
             var roleResult = await _userManager.AddToRoleAsync(employee, roleName);
+
             if (!roleResult.Succeeded)
-            {
                 return roleResult;
+
+            // Create Driver profile automatically
+            if (roleName == "Driver")
+            {
+                await EnsureDriverProfileAsync(employee.Id);
             }
 
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
             return IdentityResult.Success;
         }
 
+
         // Update Employee
-        public async Task<IdentityResult?> UpdateAsync(EditEmployeeViewModel model, string currentUserId)
+        public async Task<IdentityResult?> UpdateAsync(
+            EditEmployeeViewModel model,
+            string currentUserId)
         {
-            var employee =
-                await _userManager.FindByIdAsync(model.Id);
+            var employee = await _userManager.FindByIdAsync(model.Id);
 
             if (employee == null)
-            {
                 return null;
-            }
 
             var newRole = model.Role.Trim();
 
             if (!EmployeeRoles.AllowedRoles.Contains(newRole))
-            {
                 return Failed("InvalidRole", "Invalid employee role.");
-            }
 
             if (!await _roleManager.RoleExistsAsync(newRole))
-            {
                 return Failed("RoleNotFound", "Selected role does not exist.");
-            }
 
-            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
             var currentRoles = await _userManager.GetRolesAsync(employee);
 
-
             // Prevent removing your own Admin role
-            if (employee.Id == currentUserId && currentRoles.Contains("Admin") && newRole != "Admin")
+            if (employee.Id == currentUserId &&
+                currentRoles.Contains("Admin") &&
+                newRole != "Admin")
             {
                 return Failed("SelfDemotion", "You cannot remove your own Admin role.");
             }
 
             // Prevent demoting the last active Admin
-            if (employee.IsActive && currentRoles.Contains("Admin") && newRole != "Admin")
-
-
+            if (employee.IsActive &&
+                currentRoles.Contains("Admin") &&
+                newRole != "Admin")
             {
                 var activeAdmins = await GetActiveAdminCountAsync();
+
                 if (activeAdmins <= 1)
-                {
                     return Failed("LastAdmin", "The last active Admin cannot be demoted.");
-                }
             }
 
-            var roleChanged = currentRoles.Count != 1 || !currentRoles.Contains(newRole);
+            var roleChanged =
+                currentRoles.Count != 1 ||
+                !currentRoles.Contains(newRole);
+
             if (roleChanged)
             {
                 if (currentRoles.Count > 0)
                 {
-                    var removeResult = await _userManager.RemoveFromRolesAsync(employee, currentRoles);
+                    var removeResult =
+                        await _userManager.RemoveFromRolesAsync(employee, currentRoles);
+
                     if (!removeResult.Succeeded)
-                    {
                         return removeResult;
-                    }
                 }
 
                 var addResult = await _userManager.AddToRoleAsync(employee, newRole);
+
                 if (!addResult.Succeeded)
-                {
                     return addResult;
-                }
             }
 
             employee.FullName = model.FullName.Trim();
             employee.PhoneNumber = NormalizeOptional(model.PhoneNumber);
+
             var updateResult = await _userManager.UpdateAsync(employee);
+
             if (!updateResult.Succeeded)
-            {
                 return updateResult;
+
+            // Ensure Driver profile exists, even for existing Driver employees
+            if (newRole == "Driver")
+            {
+                await EnsureDriverProfileAsync(employee.Id);
             }
 
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
             return IdentityResult.Success;
         }
+
+
+        // Ensure Driver Profile Exists
+        private async Task EnsureDriverProfileAsync(string userId)
+        {
+            var driverExists = await _context.Drivers
+                .AnyAsync(d => d.UserId == userId);
+
+            if (driverExists)
+                return;
+
+            var driver = new Driver
+            {
+                UserId = userId,
+                LicenseNumber = null,
+                LicenseExpiryDate = null
+            };
+
+            await _context.Drivers.AddAsync(driver);
+        }   
 
         // Activate / Deactivate Employee
         public async Task<IdentityResult?> SetActiveAsync(string id, bool isActive, string currentUserId)

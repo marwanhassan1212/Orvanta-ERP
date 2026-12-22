@@ -1,0 +1,1321 @@
+﻿@model Orvanta.ViewModels.Sales.SalesOrderCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Sales Order";
+}
+
+<div class="sales-create-page">
+
+    <!-- Page Header -->
+    <div class="sales-create-header">
+        <div>
+            <div class="sales-breadcrumb">
+                <a asp-controller="SalesOrder" asp-action="Index">Sales Orders</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Create Sales Order</span>
+            </div>
+
+            <h2>Create Sales Order</h2>
+            <p>Create a new sales order and add products for your customer.</p>
+        </div>
+
+        <a asp-controller="SalesOrder"
+           asp-action="Index"
+           class="sales-secondary-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Sales Orders
+        </a>
+    </div>
+
+    <form asp-controller="SalesOrder"
+          asp-action="Create"
+          method="post"
+          id="salesOrderForm"
+          data-customer-search-url="@Url.Action("SearchCustomers", "SalesOrder")"
+          data-product-search-url="@Url.Action("SearchProducts", "SalesOrder")">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger sales-validation-summary">
+        </div>
+
+        <div class="sales-create-layout">
+
+            <!-- Main Content -->
+            <div class="sales-create-main">
+
+                <!-- Customer Information -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+                        <div class="sales-card-heading">
+                            <span class="sales-card-icon">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+                            <div>
+                                <h5>Customer Information</h5>
+                                <p>Select the customer and define the sales order dates.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-form-grid">
+
+                            <!-- Customer -->
+                            <div class="sales-form-group">
+
+                                <label class="sales-form-label">
+                                    Customer <span class="required-star">*</span>
+                                </label>
+
+                                <div class="sales-customer-search sales-search-wrapper">
+
+                                    <input type="text"
+                                           id="customerSearch"
+                                           class="sales-form-control"
+                                           placeholder="Search customer by name..."
+                                           autocomplete="off" />
+
+                                    <input asp-for="CustomerId"
+                                           type="hidden"
+                                           id="CustomerId" />
+
+                                    <div id="customerSearchResults"
+                                         class="sales-customer-results"
+                                         hidden>
+                                    </div>
+
+                                </div>
+
+                                <div id="selectedCustomerInfo"
+                                     class="sales-selected-customer"
+                                     hidden>
+
+                                    <i class="bi bi-check-circle-fill"></i>
+
+                                    <span id="selectedCustomerName"></span>
+
+                                    <button type="button"
+                                            id="clearCustomer"
+                                            title="Change customer"
+                                            aria-label="Change customer">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+
+                                </div>
+
+                                <span asp-validation-for="CustomerId"
+                                      class="sales-validation-message"></span>
+
+                            </div>
+
+                            <!-- Order Date -->
+                            <div class="sales-form-group">
+
+                                <label asp-for="OrderDate" class="sales-form-label">
+                                    Order Date <span class="required-star">*</span>
+                                </label>
+
+                                <input asp-for="OrderDate"
+                                       type="date"
+                                       class="sales-form-control" />
+
+                                <span asp-validation-for="OrderDate"
+                                      class="sales-validation-message"></span>
+
+                            </div>
+
+                            <!-- Expected Delivery -->
+                            <div class="sales-form-group">
+
+                                <label asp-for="ExpectedDeliveryDate"
+                                       class="sales-form-label">
+                                    Expected Delivery Date
+                                </label>
+
+                                <input asp-for="ExpectedDeliveryDate"
+                                       type="date"
+                                       class="sales-form-control" />
+
+                                <span asp-validation-for="ExpectedDeliveryDate"
+                                      class="sales-validation-message"></span>
+
+                                <small class="sales-form-hint">
+                                    Expected date for delivering the ordered goods.
+                                </small>
+
+                            </div>
+
+                            <!-- Order Discount -->
+                            <div class="sales-form-group">
+
+                                <label asp-for="Discount" class="sales-form-label">
+                                    Order Discount (EGP)
+                                </label>
+
+                                <div class="sales-input-wrapper">
+
+                                    <input asp-for="Discount"
+                                           type="number"
+                                           min="0"
+                                           step="0.01"
+                                           class="sales-form-control"
+                                           placeholder="0.00" />
+
+                                    <span class="sales-input-suffix">EGP</span>
+
+                                </div>
+
+                                <span asp-validation-for="Discount"
+                                      class="sales-validation-message"></span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Sales Order Items -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header sales-items-header">
+
+                        <div class="sales-card-heading">
+
+                            <span class="sales-card-icon">
+                                <i class="bi bi-box-seam"></i>
+                            </span>
+
+                            <div>
+                                <h5>Sales Order Items</h5>
+                                <p>Add products, quantities and discounts.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="sales-items-count">
+                            <span id="itemCount">0</span> Items
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div id="orderItemsBody"></div>
+
+                        <div id="salesItemsError"
+                             class="sales-items-error"
+                             hidden>
+                            <i class="bi bi-exclamation-circle"></i>
+                            Add at least one product to create the sales order.
+                        </div>
+
+                        <button type="button"
+                                id="addOrderItem"
+                                class="sales-add-item-btn">
+
+                            <i class="bi bi-plus-circle"></i>
+                            Add Another Product
+
+                        </button>
+
+                        <div class="sales-items-hint">
+                            <i class="bi bi-info-circle"></i>
+                            You can add multiple products to the same sales order.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Additional Notes -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+
+                        <div class="sales-card-heading">
+
+                            <span class="sales-card-icon">
+                                <i class="bi bi-chat-left-text"></i>
+                            </span>
+
+                            <div>
+                                <h5>Additional Notes</h5>
+                                <p>Provide any additional information about this sales order.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-form-group">
+
+                            <label asp-for="Notes" class="sales-form-label">
+                                Sales Order Notes
+                            </label>
+
+                            <textarea asp-for="Notes"
+                                      class="sales-form-control sales-notes"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Enter additional notes..."></textarea>
+
+                            <div class="sales-notes-footer">
+
+                                <span asp-validation-for="Notes"
+                                      class="sales-validation-message"></span>
+
+                                <span class="sales-character-count">
+                                    Maximum 1000 characters
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sales-create-sidebar">
+
+                <!-- Order Overview -->
+                <div class="sales-card">
+
+                    <div class="sales-card-header">
+
+                        <div class="sales-card-heading">
+
+                            <span class="sales-card-icon">
+                                <i class="bi bi-calculator"></i>
+                            </span>
+
+                            <div>
+                                <h5>Order Overview</h5>
+                                <p>Review the sales order before saving.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <div class="sales-overview-item">
+                            <span>Selected Products</span>
+                            <strong id="summaryItemCount">0</strong>
+                        </div>
+
+                        <div class="sales-overview-item">
+                            <span>Total Quantity</span>
+                            <strong id="summaryQuantity">0.000</strong>
+                        </div>
+
+                        <div class="sales-overview-item">
+                            <span>Subtotal</span>
+                            <strong>
+                                <span id="summarySubtotal">0.00</span> EGP
+                            </strong>
+                        </div>
+
+                        <div class="sales-overview-item">
+                            <span>Total Discount</span>
+                            <strong class="sales-overview-discount">
+                                <span id="summaryTotalDiscount">0.00</span> EGP
+                            </strong>
+                        </div>
+
+                        <div class="sales-overview-divider"></div>
+
+                        <div class="sales-overview-total">
+                            <span>Total Amount</span>
+                            <strong>
+                                <span id="summaryTotalAmount">0.00</span> EGP
+                            </strong>
+                        </div>
+
+                        <div class="sales-overview-note">
+                            <i class="bi bi-info-circle"></i>
+                            Sales totals are calculated based on product prices,
+                            quantities and discounts.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Guidelines -->
+                <div class="sales-card sales-guidelines-card">
+
+                    <div class="sales-card-header">
+
+                        <div class="sales-card-heading">
+
+                            <span class="sales-card-icon">
+                                <i class="bi bi-lightbulb"></i>
+                            </span>
+
+                            <div>
+                                <h5>Before You Submit</h5>
+                                <p>Important sales order information.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sales-card-body">
+
+                        <ul class="sales-guidelines">
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Select a valid customer.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Add at least one product.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Enter a quantity greater than zero.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Verify the product selling price.
+                            </li>
+
+                            <li>
+                                <i class="bi bi-check-circle"></i>
+                                Discounts cannot be negative.
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+                <!-- Form Actions -->
+                <div class="sales-form-actions">
+
+                    <button type="submit"
+                            class="sales-submit-btn"
+                            id="saveOrderBtn">
+
+                        <i class="bi bi-check-lg"></i>
+                        Create Sales Order
+
+                    </button>
+
+                    <a asp-controller="SalesOrder"
+                       asp-action="Index"
+                       class="sales-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Sales Order Item Template -->
+<template id="orderItemTemplate">
+
+    <div class="order-item-row sales-item-card">
+
+        <div class="sales-item-card-header">
+
+            <div class="sales-item-title">
+
+                <div class="sales-item-number">
+                    <i class="bi bi-box"></i>
+                </div>
+
+                <strong>Sales Item</strong>
+
+            </div>
+
+            <button type="button"
+                    class="sales-remove-item">
+
+                <i class="bi bi-trash3"></i>
+                Remove
+
+            </button>
+
+        </div>
+
+        <div class="sales-item-fields">
+
+            <!-- Product -->
+            <div class="sales-form-group sales-product-field">
+
+                <label class="sales-form-label">
+                    Product <span class="required-star">*</span>
+                </label>
+
+                <div class="sales-product-search sales-search-wrapper">
+
+                    <input type="text"
+                           class="sales-form-control item-product-search"
+                           placeholder="Search by product name or SKU..."
+                           autocomplete="off" />
+
+                    <input type="hidden"
+                           name="Items[__index__].ProductId"
+                           class="item-product-id" />
+
+                    <div class="product-search-results" hidden></div>
+
+                </div>
+
+                <div class="product-selected-info" hidden></div>
+
+                <span class="sales-validation-message product-validation-message"></span>
+
+            </div>
+
+            <!-- Quantity -->
+            <div class="sales-form-group">
+
+                <label class="sales-form-label">
+                    Quantity <span class="required-star">*</span>
+                </label>
+
+                <input type="number"
+                       name="Items[__index__].Quantity"
+                       class="sales-form-control item-quantity"
+                       min="0.001"
+                       max="999999999"
+                       step="0.001"
+                       placeholder="0.001"
+                       required />
+
+            </div>
+
+            <!-- Discount -->
+            <div class="sales-form-group">
+
+                <label class="sales-form-label">
+                    Discount (EGP)
+                </label>
+
+                <div class="sales-input-wrapper">
+
+                    <input type="number"
+                           name="Items[__index__].Discount"
+                           class="sales-form-control item-discount"
+                           min="0"
+                           max="999999999"
+                           step="0.01"
+                           value="0"
+                           placeholder="0.00" />
+
+                    <span class="sales-input-suffix">EGP</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</template>
+
+
+<style>
+
+    /* ==============================
+       Page Layout
+    ============================== */
+
+    .sales-create-page {
+        width: 100%;
+        color: #26313D;
+        padding-bottom: 30px;
+    }
+
+    .sales-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .sales-create-header h2 {
+        color: #26313D;
+        font-size: 23px;
+        font-weight: 700;
+        margin: 0 0 6px;
+    }
+
+    .sales-create-header p {
+        color: #7B8794;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .sales-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 11px;
+        color: #87929D;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .sales-breadcrumb a {
+        color: #87929D;
+        text-decoration: none;
+    }
+
+    .sales-breadcrumb a:hover {
+        color: #263B50;
+    }
+
+    .sales-breadcrumb i {
+        font-size: 9px;
+    }
+
+    .sales-breadcrumb span {
+        color: #263B50;
+    }
+
+
+    /* ==============================
+       Layout Grid
+    ============================== */
+
+    .sales-create-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+        gap: 20px;
+    }
+
+    .sales-create-main,
+    .sales-create-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+
+    /* ==============================
+       Cards
+    ============================== */
+
+    .sales-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+    .sales-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .sales-card-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .sales-card-icon {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 6px;
+        background: #EDF1F5;
+        color: #405B75;
+        font-size: 16px;
+    }
+
+    .sales-card-heading h5 {
+        color: #26313D;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .sales-card-heading p {
+        color: #87929D;
+        font-size: 11px;
+        margin: 0;
+    }
+
+    .sales-card-body {
+        padding: 20px;
+    }
+
+
+    /* ==============================
+       Form Fields
+    ============================== */
+
+    .sales-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .sales-form-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .sales-form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #52606D;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .required-star {
+        color: #BD5757;
+    }
+
+    .sales-form-control {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #26313D;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        transition: all .2s ease;
+    }
+
+    .sales-form-control:focus {
+        border-color: #536F89;
+        box-shadow: 0 0 0 2px rgba(83, 111, 137, .09);
+    }
+
+    .sales-form-control::placeholder {
+        color: #A0AAB4;
+        font-size: 11px;
+    }
+
+    .sales-form-control.input-validation-error {
+        border-color: #BD5757;
+    }
+
+    .sales-validation-message {
+        display: block;
+        min-height: 15px;
+        margin-top: 5px;
+        color: #BD5757;
+        font-size: 10px;
+    }
+
+    .sales-validation-summary:empty {
+        display: none;
+    }
+
+    .sales-validation-summary {
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    .sales-validation-summary ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .sales-form-hint {
+        margin-top: 7px;
+        color: #98A2AD;
+        font-size: 10px;
+    }
+
+
+    /* ==============================
+       Customer Search
+    ============================== */
+
+    .sales-customer-search {
+        position: relative;
+    }
+
+    .sales-customer-results {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        max-height: 260px;
+        overflow-y: auto;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .sales-customer-results[hidden] {
+        display: none !important;
+    }
+
+    .sales-customer-result,
+    .sales-search-result {
+        width: 100%;
+        padding: 11px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border: none;
+        border-bottom: 1px solid #F0F2F4;
+        background: #FFFFFF;
+        text-align: left;
+        cursor: pointer;
+        color: #26313D;
+        font-size: 12px;
+    }
+
+    .sales-customer-result:hover,
+    .sales-search-result:hover {
+        background: #F5F7F9;
+    }
+
+    .sales-customer-result:last-child,
+    .sales-search-result:last-child {
+        border-bottom: none;
+    }
+
+    .sales-customer-results[hidden],
+    .product-search-results[hidden] {
+        display: none !important;
+    }
+
+    .sales-selected-customer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 9px;
+        padding: 9px 11px;
+        background: #EDF7F1;
+        color: #267348;
+        border-radius: 5px;
+        font-size: 11px;
+    }
+
+    .sales-selected-customer[hidden] {
+        display: none !important;
+    }
+
+    .sales-selected-customer button {
+        margin-left: auto;
+        border: none;
+        background: transparent;
+        color: #267348;
+        cursor: pointer;
+    }
+
+
+    /* ==============================
+       Items Header
+    ============================== */
+
+    .sales-items-header {
+        flex-wrap: wrap;
+    }
+
+    .sales-items-count {
+        padding: 6px 10px;
+        background: #EDF1F5;
+        border-radius: 4px;
+        color: #405B75;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sales-add-item-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 9px 13px;
+        background: #F3F6F8;
+        border: 1px dashed #CBD4DE;
+        border-radius: 5px;
+        color: #405B75;
+        font-size: 11px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .sales-add-item-btn:hover {
+        background: #EAF0F5;
+        border-color: #536F89;
+    }
+
+
+    /* ==============================
+       Sales Item Cards
+    ============================== */
+
+    .sales-item-card {
+        padding: 17px;
+        margin-bottom: 13px;
+        background: #FAFBFC;
+        border: 1px solid #E5E9EE;
+        border-radius: 6px;
+    }
+
+    .sales-item-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .sales-item-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #E5E9EE;
+    }
+
+    .sales-item-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .sales-item-title strong {
+        color: #26313D;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sales-item-number {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #EDF1F5;
+        border-radius: 5px;
+        color: #405B75;
+        font-size: 13px;
+    }
+
+    .sales-remove-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 9px;
+        border: 1px solid #F0DADA;
+        border-radius: 5px;
+        background: #FFFFFF;
+        color: #BD5757;
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .sales-remove-item:hover {
+        background: #BD5757;
+        color: #FFFFFF;
+        border-color: #BD5757;
+    }
+
+    .sales-item-fields {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 13px;
+    }
+
+    .sales-item-fields .sales-form-group {
+        min-width: 0;
+    }
+
+    .sales-items-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 14px;
+        color: #98A2AD;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .sales-items-hint i {
+        color: #536F89;
+        font-size: 12px;
+    }
+
+    .sales-items-error {
+        margin-top: 12px;
+        color: #BD5757;
+        font-size: 11px;
+    }
+
+    .sales-items-error[hidden] {
+        display: none !important;
+    }
+
+
+    /* ==============================
+       Product Autocomplete
+    ============================== */
+
+    .sales-product-search {
+        position: relative;
+        width: 100%;
+    }
+
+    .product-search-results {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        max-height: 260px;
+        overflow-y: auto;
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        border-radius: 5px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+
+    /* ==============================
+       Price Inputs
+    ============================== */
+
+    .sales-input-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .sales-input-wrapper .sales-form-control {
+        padding-right: 48px;
+    }
+
+    .sales-input-suffix {
+        position: absolute;
+        top: 50%;
+        right: 11px;
+        transform: translateY(-50%);
+        color: #87929D;
+        font-size: 10px;
+        font-weight: 600;
+        pointer-events: none;
+    }
+
+
+    /* ==============================
+       Notes
+    ============================== */
+
+    .sales-notes {
+        min-height: 105px;
+        height: auto;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .sales-notes-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .sales-character-count {
+        color: #98A2AD;
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+
+    /* ==============================
+       Order Overview
+    ============================== */
+
+    .sales-overview-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+        color: #7B8794;
+        font-size: 11px;
+    }
+
+    .sales-overview-item strong {
+        color: #394957;
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .sales-overview-discount {
+        color: #B18B55 !important;
+    }
+
+    .sales-overview-divider {
+        height: 1px;
+        background: #E9EDF1;
+        margin: 19px 0;
+    }
+
+    .sales-overview-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: #263B50;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sales-overview-total strong {
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .sales-overview-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 17px;
+        padding: 11px;
+        background: #F5F7F9;
+        border-radius: 5px;
+        color: #7B8794;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .sales-overview-note i {
+        color: #536F89;
+        font-size: 13px;
+        margin-top: 1px;
+    }
+
+
+    /* ==============================
+       Guidelines
+    ============================== */
+
+    .sales-guidelines {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .sales-guidelines li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #687684;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .sales-guidelines li i {
+        color: #38835D;
+        font-size: 13px;
+        margin-top: 1px;
+    }
+
+
+    /* ==============================
+       Form Actions
+    ============================== */
+
+    .sales-form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .sales-submit-btn,
+    .sales-cancel-btn,
+    .sales-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 41px;
+        padding: 0 15px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .sales-submit-btn {
+        width: 100%;
+        background: #263B50;
+        border: 1px solid #263B50;
+        color: #FFFFFF;
+    }
+
+    .sales-submit-btn:hover {
+        background: #182433;
+        border-color: #182433;
+        color: #FFFFFF;
+    }
+
+    .sales-submit-btn:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    .sales-cancel-btn,
+    .sales-secondary-btn {
+        background: #FFFFFF;
+        border: 1px solid #E5E9EE;
+        color: #52606D;
+    }
+
+    .sales-cancel-btn:hover,
+    .sales-secondary-btn:hover {
+        background: #F5F6F8;
+        color: #263B50;
+    }
+
+
+    /* ==============================
+       Responsive
+    ============================== */
+
+    @@media (max-width: 1100px) {
+
+        .sales-create-layout {
+            grid-template-columns: minmax(0, 1fr) 270px;
+        }
+
+        .sales-item-fields {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sales-product-field {
+            grid-column: 1 / -1;
+        }
+
+    }
+
+    @@media (max-width: 850px) {
+
+        .sales-create-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sales-create-sidebar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sales-form-actions {
+            grid-column: 1 / -1;
+        }
+
+    }
+
+    @@media (max-width: 600px) {
+
+        .sales-create-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .sales-form-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .sales-create-sidebar {
+            display: flex;
+        }
+
+        .sales-card-header,
+        .sales-card-body {
+            padding: 15px;
+        }
+
+        .sales-item-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .sales-product-field {
+            grid-column: auto;
+        }
+
+        .sales-item-card {
+            padding: 13px;
+        }
+
+        .sales-items-header {
+            align-items: flex-start;
+        }
+
+        .sales-notes-footer {
+            flex-direction: column;
+            gap: 3px;
+        }
+
+    }
+
+</style>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/sales-order-create.js"
+            asp-append-version="true"></script>
+
+}

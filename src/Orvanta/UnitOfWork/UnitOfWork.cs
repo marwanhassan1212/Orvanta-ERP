@@ -26,6 +26,12 @@ namespace Orvanta.Repositories.Implementations
         public IGoodsReceiptRepository GoodsReceipts { get; }
         public IGoodsReceiptItemRepository GoodsReceiptItems { get; }
         public IPurchaseInvoiceRepository PurchaseInvoices { get; }
+        public ISalesOrderRepository SalesOrders { get; }
+        public ISalesOrderItemRepository SalesOrderItems { get; }
+        public ISalesInvoiceRepository SalesInvoices { get; }
+        public ISalesInvoiceItemRepository SalesInvoiceItems { get; }
+        public IDeliveryRepository Deliveries { get; }
+        public IDeliveryItemRepository DeliveryItems { get; }
 
         public UnitOfWork(AppDbContext db,
             ICategoryRepository categoryRepository,
@@ -45,7 +51,13 @@ namespace Orvanta.Repositories.Implementations
             IPurchaseOrderItemRepository purchaseOrderItems,
             IGoodsReceiptRepository goodsReceipts,
             IGoodsReceiptItemRepository goodsReceiptItems,
-            IPurchaseInvoiceRepository purchaseInvoices)
+            IPurchaseInvoiceRepository purchaseInvoices,
+            ISalesOrderRepository salesOrders,
+            ISalesOrderItemRepository salesOrderItems,
+            ISalesInvoiceRepository salesInvoices,
+            ISalesInvoiceItemRepository salesInvoiceItems,
+            IDeliveryRepository deliveries,
+            IDeliveryItemRepository deliveryItems)
         {
             _db = db;
             Categories = categoryRepository;
@@ -66,6 +78,12 @@ namespace Orvanta.Repositories.Implementations
             GoodsReceipts = goodsReceipts;
             GoodsReceiptItems = goodsReceiptItems;
             PurchaseInvoices = purchaseInvoices;
+            SalesOrders = salesOrders;
+            SalesOrderItems = salesOrderItems;
+            SalesInvoices = salesInvoices;
+            SalesInvoiceItems = salesInvoiceItems;
+            Deliveries = deliveries;
+            DeliveryItems = deliveryItems;
         }
 
         public async Task<int> SaveChangesAsync()

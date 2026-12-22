@@ -1,0 +1,686 @@
+﻿
+@model Orvanta.ViewModels.Deliveries.DeliveryEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Delivery";
+}
+
+<div class="delivery-edit-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <div class="breadcrumb-text">
+                Sales & Delivery <span>/</span> Deliveries <span>/</span> Edit
+            </div>
+            <h2>Edit Delivery</h2>
+            <p>Update delivery assignment, schedule and allocated quantities.</p>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-secondary back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Details
+        </a>
+    </div>
+
+    <form asp-action="Edit"
+          asp-controller="Delivery"
+          method="post"
+          id="deliveryEditForm">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="Id" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="validation-summary">
+        </div>
+
+        <!-- Delivery Information -->
+        <div class="edit-card">
+
+            <div class="card-heading">
+                <div class="heading-icon">
+                    <i class="bi bi-truck"></i>
+                </div>
+
+                <div>
+                    <h5>Delivery Information</h5>
+                    <p>Basic delivery and order information</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <span>Delivery Number</span>
+                    <strong>@Model.DeliveryNumber</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Sales Order</span>
+                    <strong>@Model.OrderNumber</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Customer</span>
+                    <strong>@Model.CustomerName</strong>
+                </div>
+
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label asp-for="WarehouseId"></label>
+
+                    <select asp-for="WarehouseId"
+                            asp-items="Model.Warehouses"
+                            class="form-select">
+                        <option value="">Select warehouse</option>
+                    </select>
+
+                    <span asp-validation-for="WarehouseId"
+                          class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DriverId"></label>
+
+                    <select asp-for="DriverId"
+                            asp-items="Model.Drivers"
+                            class="form-select">
+                        <option value="">Select driver</option>
+                    </select>
+
+                    <span asp-validation-for="DriverId"
+                          class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DeliveryDate"></label>
+
+                    <input asp-for="DeliveryDate"
+                           type="date"
+                           asp-format="{0:yyyy-MM-dd}"
+                           class="form-control" />
+
+                    <span asp-validation-for="DeliveryDate"
+                          class="field-error"></span>
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="Notes"></label>
+
+                    <textarea asp-for="Notes"
+                              class="form-control notes-input"
+                              rows="3"
+                              maxlength="1000"
+                              placeholder="Add delivery notes..."></textarea>
+
+                    <div class="field-footer">
+                        <span asp-validation-for="Notes"
+                              class="field-error"></span>
+                        <small id="notesCounter">0 / 1000</small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Delivery Items -->
+        <div class="edit-card items-card">
+
+            <div class="card-heading items-heading">
+                <div class="heading-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <div>
+                    <h5>Delivery Items</h5>
+                    <p>Review and update allocated product quantities</p>
+                </div>
+
+                <div class="items-count">
+                    @Model.Items.Count Items
+                </div>
+            </div>
+
+            @if (Model.Items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table delivery-items-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Ordered</th>
+                                <th>Previously Allocated</th>
+                                <th>Remaining</th>
+                                <th class="quantity-column">Delivery Quantity</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                var item = Model.Items[i];
+
+                                <tr class="delivery-item-row">
+
+                                    <td>
+                                        <input asp-for="Items[i].Id" type="hidden" />
+                                        <input asp-for="Items[i].SalesOrderItemId" type="hidden" />
+                                        <input asp-for="Items[i].ProductId" type="hidden" />
+
+                                        <div class="product-info">
+                                            <strong>@item.ProductName</strong>
+                                            <small>Product #@item.ProductId</small>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="sku-badge">@item.SKU</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="quantity-value">
+                                            @item.OrderedQuantity.ToString("N3")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="quantity-value muted">
+                                            @item.PreviouslyAllocatedQuantity.ToString("N3")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="remaining-badge">
+                                            @item.RemainingQuantity.ToString("N3")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="quantity-input-wrapper">
+                                            <input asp-for="Items[i].Quantity"
+                                                   type="number"
+                                                   class="form-control quantity-input"
+                                                   min="0.001"
+                                                   max="@item.RemainingQuantity"
+                                                   step="0.001"
+                                                   data-remaining="@item.RemainingQuantity"
+                                                   data-product="@item.ProductName" />
+
+                                            <span asp-validation-for="Items[i].Quantity"
+                                                  class="field-error"></span>
+
+                                            <small class="quantity-hint">
+                                                Max: @item.RemainingQuantity.ToString("N3")
+                                            </small>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="items-footer">
+                    <div>
+                        <i class="bi bi-info-circle"></i>
+                        Quantities cannot exceed the remaining order quantities.
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-items">
+                    <i class="bi bi-inbox"></i>
+                    <h6>No delivery items found</h6>
+                    <p>This delivery does not contain any items.</p>
+                </div>
+            }
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn btn-light cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn btn-primary save-btn"
+                    id="saveDeliveryBtn">
+                <i class="bi bi-check2-circle"></i>
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+</div>
+
+<style>
+    .delivery-edit-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-bottom: 35px;
+        color: #252b36;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .breadcrumb-text {
+        color: #8a93a2;
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .breadcrumb-text span {
+        margin: 0 7px;
+        color: #c2c8d0;
+    }
+
+    .page-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 6px;
+        letter-spacing: -.5px;
+    }
+
+    .page-header p {
+        color: #89919e;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .back-btn {
+        border-color: #e2e6ec;
+        color: #4c5665;
+        border-radius: 8px;
+        padding: 9px 15px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .edit-card {
+        background: #fff;
+        border: 1px solid #e9edf2;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(20, 35, 60, .025);
+    }
+
+    .card-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 25px;
+    }
+
+    .heading-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f4fa;
+        color: #345b91;
+        border-radius: 10px;
+        font-size: 19px;
+    }
+
+    .card-heading h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .card-heading p {
+        font-size: 12px;
+        color: #939ba8;
+        margin: 0;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .info-item {
+        padding: 14px 16px;
+        background: #f8f9fb;
+        border: 1px solid #eef0f3;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .info-item span {
+        color: #89919e;
+        font-size: 11px;
+    }
+
+    .info-item strong {
+        font-size: 13px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .section-divider {
+        height: 1px;
+        background: #edf0f3;
+        margin: 24px 0;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        min-width: 0;
+    }
+
+    .form-group label {
+        font-size: 12px;
+        font-weight: 650;
+        color: #515b6b;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 43px;
+        border: 1px solid #e1e6ed;
+        border-radius: 7px;
+        font-size: 13px;
+        color: #303947;
+        box-shadow: none !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #7597c4;
+        box-shadow: 0 0 0 3px rgba(52, 91, 145, .08) !important;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .notes-input {
+        resize: vertical;
+        min-height: 90px;
+    }
+
+    .field-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 5px;
+    }
+
+    .field-footer small {
+        color: #9aa2ae;
+        font-size: 11px;
+    }
+
+    .field-error {
+        display: block;
+        color: #d34b4b;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .validation-summary {
+        color: #c43f3f;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .validation-summary:empty {
+        display: none;
+    }
+
+    .items-heading {
+        margin-bottom: 20px;
+    }
+
+    .items-count {
+        margin-left: auto;
+        background: #f1f4f8;
+        color: #56657a;
+        font-size: 11px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-weight: 650;
+    }
+
+    .delivery-items-table {
+        margin-bottom: 0;
+        min-width: 850px;
+    }
+
+    .delivery-items-table thead th {
+        background: #f8f9fb;
+        color: #7d8795;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 14px 12px;
+        border-bottom: 1px solid #e9edf2;
+        white-space: nowrap;
+    }
+
+    .delivery-items-table tbody td {
+        padding: 17px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f2f5;
+    }
+
+    .delivery-items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .product-info {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .product-info strong {
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .product-info small {
+        font-size: 10px;
+        color: #a0a8b4;
+    }
+
+    .sku-badge {
+        display: inline-block;
+        background: #f3f5f8;
+        color: #697587;
+        padding: 5px 8px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .quantity-value {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .quantity-value.muted {
+        color: #9099a7;
+    }
+
+    .remaining-badge {
+        display: inline-block;
+        background: #edf5ff;
+        color: #38689e;
+        border-radius: 5px;
+        padding: 6px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .quantity-input-wrapper {
+        min-width: 125px;
+    }
+
+    .quantity-input {
+        width: 120px;
+        min-height: 37px;
+        font-size: 12px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .quantity-input.is-invalid {
+        border-color: #d34b4b;
+    }
+
+    .quantity-hint {
+        display: block;
+        margin-top: 5px;
+        color: #929ba8;
+        font-size: 10px;
+    }
+
+    .items-footer {
+        padding: 15px 0 0;
+        margin-top: 5px;
+        border-top: 1px solid #f0f2f5;
+        color: #8590a0;
+        font-size: 11px;
+    }
+
+    .items-footer i {
+        margin-right: 5px;
+        color: #557da9;
+    }
+
+    .empty-items {
+        padding: 45px 15px;
+        text-align: center;
+        color: #8993a2;
+    }
+
+    .empty-items i {
+        font-size: 35px;
+        color: #c5ccd6;
+    }
+
+    .empty-items h6 {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #4c5665;
+    }
+
+    .empty-items p {
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 5px;
+    }
+
+    .cancel-btn,
+    .save-btn {
+        border-radius: 7px;
+        padding: 10px 19px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .cancel-btn {
+        border: 1px solid #e1e5eb;
+        color: #667080;
+        background: #fff;
+    }
+
+    .save-btn {
+        background: #345b91;
+        border-color: #345b91;
+    }
+
+    .save-btn:hover {
+        background: #294b7a;
+        border-color: #294b7a;
+    }
+
+    .save-btn:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+
+        .edit-card {
+            padding: 17px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/delivery-edit.js"
+            asp-append-version="true"></script>
+}
